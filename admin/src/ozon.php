@@ -115,7 +115,7 @@ function ozon_prepare_photo($dir, $original, $key) {
         CURLOPT_HTTPHEADER => array('Authorization: Bearer ' . $key, 'Content-Type: application/json'),
         CURLOPT_POSTFIELDS => json_encode($request, JSON_THROW_ON_ERROR),
         CURLOPT_CONNECTTIMEOUT => 8,
-        CURLOPT_TIMEOUT => 25,
+        CURLOPT_TIMEOUT => 50,
         CURLOPT_WRITEFUNCTION => function ($ch, $chunk) use (&$response) {
             if (strlen($response) + strlen($chunk) > 18 * 1024 * 1024) {
                 return 0;
@@ -127,9 +127,10 @@ function ozon_prepare_photo($dir, $original, $key) {
     unset($bytes, $request);
     $ok = curl_exec($ch);
     $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curl_error = curl_errno($ch);
     curl_close($ch);
     if (!$ok || $status !== 200) {
-        error_log('Ozon photo: RouterAI request failed, HTTP ' . $status);
+        error_log('Ozon photo: RouterAI request failed, HTTP ' . $status . ', cURL ' . $curl_error);
         throw new RuntimeException('RouterAI не вернул обработанное фото. Исходник сохранён.');
     }
     $data = json_decode($response, true);
