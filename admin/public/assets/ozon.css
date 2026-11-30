@@ -1,0 +1,32 @@
+.ozon-title { margin: 0; }
+.ozon-panel {
+    padding: clamp(16px, 4vw, 28px);
+    margin-bottom: 18px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: #fff;
+}
+.ozon-panel h2 { margin: 0 0 14px; color: var(--color-galaxy); font-size: 19px; }
+.ozon-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
+    border: 0;
+    margin: 0 0 14px;
+    padding: 0;
+    min-width: 0;
+}
+.ozon-fields legend { padding: 0; margin-bottom: 10px; font-weight: 700; color: var(--color-galaxy); }
+.ozon-wide { grid-column: 1 / -1; }
+.ozon-fields p { margin: 0; }
+.ozon-photo { border-top: 1px solid var(--color-border); padding: 16px 0; }
+.ozon-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: 12px; }
+.ozon-comparison figure { margin: 0; }
+.ozon-comparison img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: contain; background: var(--color-bg); }
+.ozon-comparison figcaption { margin-top: 6px; font-size: 14px; }
+.ozon-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+@media (max-width: 540px) {
+    .ozon-fields { grid-template-columns: minmax(0, 1fr); }
+    .ozon-fields input, .ozon-fields textarea { font-size: 16px; }
+    .ozon-actions button { min-height: 40px; }
+}

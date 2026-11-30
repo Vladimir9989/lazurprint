@@ -40,7 +40,7 @@ session_start();
 auth_bootstrap($is_https);
 
 // Страницы, доступные роли «менеджер» (остальные require_login() отправляют его на leads.php).
-define('MANAGER_PAGES', array('leads.php', 'lead.php', 'lead-action.php', 'samples.php', 'sample.php', 'sample-zip.php', 'life-books.php', 'life-book.php', 'life-book-file.php', 'profile.php'));
+define('MANAGER_PAGES', array('leads.php', 'lead.php', 'lead-action.php', 'samples.php', 'sample.php', 'sample-zip.php', 'life-books.php', 'life-book.php', 'life-book-file.php', 'profile.php', 'ozon.php', 'ozon-sync.php'));
 
 function h($value) {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');

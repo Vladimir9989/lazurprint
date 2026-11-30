@@ -31,6 +31,9 @@ function render_header($title, $user = null, $active_tab = null) {
             <a href="samples.php" class="<?php echo $active_tab === 'samples' ? 'is-active' : ''; ?>">Образцы</a>
             <a href="life-books.php" class="<?php echo $active_tab === 'lifebooks' ? 'is-active' : ''; ?>">Книги о жизни</a>
             <?php endif; ?>
+            <?php if (in_array($user['role'], array('admin', 'manager'), true)): ?>
+            <a href="ozon.php" class="<?php echo $active_tab === 'ozon' ? 'is-active' : ''; ?>">Озон-помощник</a>
+            <?php endif; ?>
             <?php if ($user['role'] === 'admin' || $user['role'] === 'viewer'): ?>
             <a href="report-managers.php" class="<?php echo $active_tab === 'report' ? 'is-active' : ''; ?>">Отчёт по менеджерам</a>
             <?php endif; ?>
