@@ -12,6 +12,10 @@
     let owner;
     let syncing = false;
     let saveInProgress = false;
+    let addingPhotos = false;
+    let captureOwner;
+    let captureTimer;
+    let previewUrls = [];
     let offlineReady = false;
     let authRequired = false;
     let syncAgain = false;
@@ -50,6 +54,32 @@
             document.querySelector('#ozon-local-section').hidden = rows.length === 0;
         }
         return rows;
+    }
+
+    async function restoreCapture() {
+        if (!form || captureOwner === owner) return;
+        form.hidden = true;
+        clearTimeout(captureTimer);
+        const target = owner;
+        const capture = await ozonStorage.capture(target);
+        form.reset();
+        photos = capture ? capture.photos : [];
+        for (const [name, value] of Object.entries(capture ? capture.fields : {})) {
+            if (form.elements.namedItem(name)) form.elements.namedItem(name).value = value;
+        }
+        captureOwner = target;
+        renderFiles();
+        captureStatus.textContent = photos.length ? 'Снимки восстановлены с телефона.' : '';
+    }
+
+    async function persistCapture() {
+        if (!form || !owner || captureOwner !== owner || saveInProgress) return;
+        clearTimeout(captureTimer);
+        await ozonStorage.saveCapture(owner, { fields: Object.fromEntries(new FormData(form)), photos: photos.slice() });
+    }
+
+    function captureError() {
+        captureStatus.textContent = 'Не удалось сохранить изменения на телефоне. Проверь свободное место.';
     }
 
     function showSynced(row) {
@@ -93,6 +123,7 @@
             authRequired = false;
             owner = auth.owner;
             await ozonStorage.setOwner(owner);
+            await restoreCapture();
             if (form) form.hidden = false;
             const rows = await refreshLocalList();
             if (rows.length) report('Переносим черновики в админку…');
@@ -148,39 +179,78 @@
     }
 
     function renderFiles() {
+        for (const url of previewUrls) URL.revokeObjectURL(url);
+        previewUrls = [];
         selected.replaceChildren();
         for (const [index, photo] of photos.entries()) {
             const row = document.createElement('li');
-            row.textContent = photo.name + ' ';
+            const preview = document.createElement('img');
+            preview.src = URL.createObjectURL(photo.file);
+            preview.alt = '';
+            previewUrls.push(preview.src);
+            const name = document.createElement('span');
+            name.textContent = photo.name;
             const remove = document.createElement('button');
             remove.type = 'button';
             remove.className = 'btn btn--secondary btn--sm';
             remove.textContent = 'Убрать';
             remove.addEventListener('click', () => {
+                if (saveInProgress || addingPhotos) return;
                 photos.splice(index, 1);
                 renderFiles();
+                persistCapture().catch(captureError);
             });
-            row.append(remove);
+            row.append(preview, name, remove);
             selected.append(row);
         }
     }
 
-    function selectFiles(event) {
-        const warnings = [];
-        for (const file of event.target.files) {
-            if (photos.length >= 8) {
-                warnings.push('Для одного товара можно выбрать до восьми фото.');
-                break;
-            }
-            if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || !file.size || file.size > 12 * 1024 * 1024) {
-                warnings.push(`Не добавлено: ${file.name}. Подходит JPG, PNG или WebP до 12 МБ.`);
-                continue;
-            }
-            photos.push({ id: randomId(12), file, name: file.name });
-        }
+    async function selectFiles(event) {
+        if (!owner || captureOwner !== owner || addingPhotos || saveInProgress) return;
+        const files = Array.from(event.target.files);
         event.target.value = '';
-        captureStatus.textContent = warnings.join(' ');
-        renderFiles();
+        if (!files.length) return;
+        addingPhotos = true;
+        submit.disabled = true;
+        camera.disabled = true;
+        gallery.disabled = true;
+        const warnings = [];
+        const additions = [];
+        const target = captureOwner;
+        captureStatus.textContent = 'Сохраняем снимки на телефоне…';
+        try {
+            for (const file of files) {
+                if (photos.length + additions.length >= 8) {
+                    warnings.push('Для одного товара можно выбрать до восьми фото.');
+                    break;
+                }
+                if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || !file.size || file.size > 12 * 1024 * 1024) {
+                    warnings.push(`Не добавлено: ${file.name}. Подходит JPG, PNG или WebP до 12 МБ.`);
+                    continue;
+                }
+                try {
+                    await checkPhoto(file);
+                    additions.push({ id: randomId(12), file, name: file.name });
+                } catch (error) {
+                    warnings.push(error.message);
+                }
+            }
+            if (target !== captureOwner || target !== owner) return;
+            photos = photos.concat(additions);
+            renderFiles();
+            if (additions.length) {
+                await persistCapture();
+                warnings.unshift(`Сохранено на телефоне: ${additions.length}.`);
+            }
+            captureStatus.textContent = warnings.join(' ');
+        } catch {
+            captureError();
+        } finally {
+            addingPhotos = false;
+            submit.disabled = false;
+            camera.disabled = false;
+            gallery.disabled = false;
+        }
     }
 
     function checkPhoto(file) {
@@ -196,9 +266,10 @@
 
     async function save(event) {
         event.preventDefault();
-        if (!owner || saveInProgress) return;
+        if (!owner || captureOwner !== owner || saveInProgress || addingPhotos) return;
         submit.disabled = true;
         saveInProgress = true;
+        clearTimeout(captureTimer);
         captureStatus.textContent = 'Сохраняем на телефоне…';
         const currentPhotos = photos.slice();
         const draftOwner = owner;
@@ -239,6 +310,11 @@
         gallery.addEventListener('change', selectFiles);
         camera.addEventListener('change', selectFiles);
         form.addEventListener('submit', save);
+        form.addEventListener('input', event => {
+            if (!event.target.name) return;
+            clearTimeout(captureTimer);
+            captureTimer = setTimeout(() => persistCapture().catch(captureError), 250);
+        });
     }
     navigator.serviceWorker.register('ozon-sw.js').then(() => navigator.serviceWorker.ready).then(() => {
         offlineReady = true;
@@ -246,7 +322,10 @@
     }).catch(() => {});
     window.addEventListener('online', sync);
     window.addEventListener('offline', sync);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) persistCapture().catch(captureError);
+        else sync();
+    });
     setInterval(async () => {
         if (!document.hidden && owner && navigator.onLine && (await ozonStorage.list(owner).catch(() => [])).length) sync();
     }, 30000);
@@ -255,6 +334,7 @@
         owner = pageOwner || await ozonStorage.owner();
         if (pageOwner) await ozonStorage.setOwner(pageOwner);
         if (form && owner) {
+            await restoreCapture();
             if (!navigator.onLine) form.hidden = false;
             await refreshLocalList();
         }

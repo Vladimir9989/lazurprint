@@ -25,6 +25,18 @@
 .ozon-comparison img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: contain; background: var(--color-bg); }
 .ozon-comparison figcaption { margin-top: 6px; font-size: 14px; }
 .ozon-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ozon-pickers { margin: 0 0 10px; }
+.ozon-file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+}
+.ozon-file-input:focus-visible + label { outline: 2px solid var(--color-galaxy); outline-offset: 2px; }
+.ozon-photo-list { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.ozon-photo-list li { display: flex; align-items: center; gap: 10px; overflow-wrap: anywhere; }
+.ozon-photo-list img { width: 48px; height: 48px; border-radius: 6px; object-fit: cover; background: var(--color-bg); }
 @media (max-width: 540px) {
     .ozon-fields { grid-template-columns: minmax(0, 1fr); }
     .ozon-fields input, .ozon-fields textarea { font-size: 16px; }

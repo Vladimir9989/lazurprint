@@ -27,21 +27,19 @@ function h($value) {
     <p id="ozon-sync-status" role="status">Подключаем хранилище телефона…</p>
     <noscript>Для сохранения фото на телефоне включи JavaScript.</noscript>
     <form id="ozon-capture" class="ozon-panel" hidden>
-        <?php $fields = array(); require __DIR__ . '/../templates/ozon-fields.php'; ?>
         <fieldset class="ozon-fields">
             <legend>Фотографии товара</legend>
-            <div class="field">
-                <label for="ozon-camera">Снять на камеру</label>
-                <input id="ozon-camera" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
-            </div>
-            <div class="field">
-                <label for="ozon-gallery">Выбрать из галереи</label>
-                <input id="ozon-gallery" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+            <div class="ozon-wide ozon-actions ozon-pickers">
+                <input class="ozon-file-input" id="ozon-camera" type="file" accept="image/*" capture="environment">
+                <label class="btn" for="ozon-camera">Сфотографировать</label>
+                <input class="ozon-file-input" id="ozon-gallery" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+                <label class="btn btn--secondary" for="ozon-gallery">Из галереи</label>
             </div>
             <p class="ozon-wide card__meta">До 8 снимков JPG, PNG или WebP. До 12 МБ каждый.</p>
-            <ul id="ozon-selected-photos" class="ozon-wide"></ul>
+            <ul id="ozon-selected-photos" class="ozon-wide ozon-photo-list"></ul>
         </fieldset>
         <p id="ozon-capture-status" role="status"></p>
+        <?php $fields = array(); require __DIR__ . '/../templates/ozon-fields.php'; ?>
         <button class="btn" type="submit">Сохранить на телефоне</button>
     </form>
     <section id="ozon-local-section" class="ozon-panel" hidden>

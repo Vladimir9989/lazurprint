@@ -162,8 +162,8 @@ render_header('Озон-помощник', $user, 'ozon');
     <?php if ($editing): ?>
     <a href="ozon.php">Все черновики</a>
     <?php else: ?>
-    <a class="btn btn--secondary" href="ozon-capture.php">Съёмка с телефона</a>
-    <a class="btn" href="ozon.php?new=1">Добавить товар</a>
+    <a class="btn" href="ozon-capture.php">Съёмка с телефона</a>
+    <a class="btn btn--secondary" href="ozon.php?new=1">Добавить товар</a>
     <?php endif; ?>
 </div>
 <p id="ozon-sync-status" role="status" hidden></p>

@@ -32,7 +32,18 @@ const ozonStorage = (() => {
         owner: () => run('settings', 'readonly', store => store.get('owner')),
         setOwner: owner => run('settings', 'readwrite', store => owner ? store.put(owner, 'owner') : store.delete('owner')),
         list: owner => run('drafts', 'readonly', store => store.index('owner').getAll(owner)),
-        save: draft => run('drafts', 'readwrite', store => store.add(draft)),
+        capture: owner => run('settings', 'readonly', store => store.get('capture:' + owner)),
+        saveCapture: (owner, capture) => run('settings', 'readwrite', store => store.put(capture, 'capture:' + owner)),
+        async save(draft) {
+            const db = await database();
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['settings', 'drafts'], 'readwrite');
+                transaction.objectStore('drafts').add(draft);
+                transaction.objectStore('settings').delete('capture:' + draft.owner);
+                transaction.oncomplete = resolve;
+                transaction.onabort = () => reject(transaction.error);
+            });
+        },
         remove: id => run('drafts', 'readwrite', store => store.delete(id)),
     };
 })();

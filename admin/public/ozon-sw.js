@@ -1,7 +1,7 @@
 /* global ozonStorage */
 importScripts('assets/ozon-storage.js');
 
-const cacheName = 'lazur-ozon-v1';
+const cacheName = 'lazur-ozon-v2';
 const base = self.registration.scope;
 const capture = new URL('ozon-capture.php', base).href;
 const drafts = new URL('ozon.php', base).pathname;
@@ -16,7 +16,8 @@ const files = [
 ].map(path => new URL(path, base).href);
 
 self.addEventListener('install', event => {
-    event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)).then(() => self.skipWaiting()));
+    const requests = files.map(url => new Request(url, { cache: 'reload' }));
+    event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(requests)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
