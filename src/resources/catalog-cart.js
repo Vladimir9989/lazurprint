@@ -16,10 +16,21 @@
     function loadCart() {
         try {
             const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
-            if (Array.isArray(data)) {
-                cart = data.filter(function(p) { return p && p.name && p.qty > 0; });
-            }
+            cart = Array.isArray(data) ? data.filter(function(p) { return p && p.name && p.qty > 0; }) : [];
         } catch (e) { cart = []; }
+
+        if (!cart.length) return;
+        const savedItems = new Map(cart.map(function(p) { return [JSON.stringify([p.name, p.article]), p]; }));
+        document.querySelectorAll('.catalog-item').forEach(function(item) {
+            const product = readItem(item);
+            if (!product) return;
+            const key = JSON.stringify([product.name, product.article]);
+            const saved = savedItems.get(key);
+            if (!saved) return;
+            saved.priceText = product.priceText;
+            saved.price = product.price;
+            savedItems.delete(key);
+        });
     }
 
     function saveCart() {

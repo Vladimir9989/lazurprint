@@ -641,6 +641,28 @@
         }
     }
 
+    &-item__discount {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 4;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background-color: #b51c3a;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.2;
+        pointer-events: none;
+
+        @include md {
+            top: 6px;
+            right: 6px;
+            padding: 4px 8px;
+            font-size: 11px;
+        }
+    }
+
     // Город товара (ставит catalog-suvenir.js по data-city)
     &-item__city {
         position: absolute;
@@ -750,11 +772,29 @@
         }
     }
 
+    &-item__prices {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 2px 6px;
+    }
+
+    &-item__price-old {
+        color: #5b6b86;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
     &-item__price {
         font-size: 21px;
         font-weight: 700;
         letter-spacing: -0.01em;
         color: var(--color-galaxy);
+
+        &--discount {
+            color: #b51c3a;
+            white-space: nowrap;
+        }
 
         @include md {
             font-size: 17px;
