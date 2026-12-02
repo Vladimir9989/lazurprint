@@ -111,6 +111,25 @@
         position: relative;
     }
 
+    &__media {
+        margin: 0;
+    }
+
+    &__image {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: var(--lb-radius);
+        box-shadow: var(--lb-shadow);
+    }
+
+    &__caption {
+        margin-top: 10px;
+        color: var(--lb-ink-soft);
+        font-size: 14px;
+        text-align: center;
+    }
+
     &__eyebrow {
         display: inline-block;
         padding: 6px 14px;
@@ -147,57 +166,6 @@
         flex-wrap: wrap;
         gap: 14px;
         margin-top: 24px;
-    }
-}
-
-.lb-book {
-    display: block;
-    width: 100%;
-    max-width: 380px;
-    margin: 0 auto;
-    animation: lb-float 6s ease-in-out infinite;
-
-    &__shadow {
-        stroke: rgba(43, 29, 36, 0.12);
-    }
-
-    &__page {
-        fill: #fff;
-        stroke: var(--lb-wine);
-        stroke-width: 3;
-    }
-
-    &__line {
-        stroke: var(--lb-sand-dark);
-    }
-
-    &__photo {
-        fill: var(--lb-wine-soft);
-        stroke: var(--lb-wine);
-        stroke-width: 2.5;
-    }
-
-    &__photo-dot {
-        fill: none;
-        stroke: var(--lb-wine);
-        stroke-width: 2.5;
-    }
-}
-
-@keyframes lb-float {
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-10px);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .lb-book {
-        animation: none;
     }
 }
 
@@ -497,11 +465,9 @@
 
         &__media {
             order: -1;
+            width: min(100%, 420px);
+            margin-inline: auto;
         }
-    }
-
-    .lb-book {
-        max-width: 240px;
     }
 
     .lb-cards,
