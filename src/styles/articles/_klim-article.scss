@@ -1,0 +1,232 @@
+/* Статья о кондиционировании в типографии (articles124.html).
+   Префикс .klim-. Палитра: сливовые чернила и лимонный акцент
+   на светлой бумаге, в отличие от зелёно-сафьяновой статьи о Ле Нормане. */
+
+.klim-article {
+    --klim-ink: #352038;
+    --klim-muted: #634e63;
+    --klim-paper: #fffaf3;
+    --klim-line: #dfd1db;
+    --klim-accent: #eee88f;
+    background: var(--klim-paper);
+    color: var(--klim-ink);
+    padding-top: 110px;
+    padding-bottom: clamp(42px, 7vw, 90px);
+
+    @include sm {
+        padding-top: 76px;
+    }
+
+    h1,
+    h2,
+    p,
+    figure {
+        margin: 0;
+    }
+
+    h1,
+    h2 {
+        font-family: Georgia, 'Times New Roman', serif;
+        line-height: 1.08;
+        text-wrap: balance;
+    }
+
+    h2 {
+        font-size: clamp(28px, 3.3vw, 46px);
+    }
+
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 4px;
+    }
+}
+
+.klim-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1fr);
+    overflow: hidden;
+    border-radius: 20px;
+    background: #422442;
+    color: var(--klim-paper);
+
+    &__text {
+        align-self: center;
+        padding: clamp(26px, 4vw, 64px);
+    }
+
+    &__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        margin-bottom: clamp(16px, 3vw, 34px);
+        color: var(--klim-accent);
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    h1 {
+        font-size: clamp(30px, 3.75vw, 58px);
+    }
+
+    p {
+        margin-top: 20px;
+        max-width: 46ch;
+        font-size: clamp(16px, 1.5vw, 20px);
+        line-height: 1.55;
+    }
+
+    img {
+        height: 100%;
+        object-fit: cover;
+    }
+
+    @media (max-width: 800px) {
+        grid-template-columns: 1fr;
+
+        img {
+            height: auto;
+        }
+    }
+}
+
+.klim-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 18px 0 22px;
+    border-bottom: 1px solid var(--klim-line);
+
+    a {
+        padding: 9px 14px;
+        border: 1px solid var(--klim-line);
+        border-radius: 8px;
+        color: inherit;
+        font-size: 14px;
+        font-weight: 700;
+
+        &:hover {
+            background: var(--klim-accent);
+        }
+    }
+}
+
+.klim-section {
+    padding: clamp(28px, 5vw, 68px) 0;
+    border-bottom: 1px solid var(--klim-line);
+    scroll-margin-top: 130px;
+
+    &--split {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(22px, 5vw, 72px);
+        align-items: center;
+    }
+
+    &--carrier .klim-figure {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    p {
+        font-size: clamp(16px, 1.5vw, 19px);
+        line-height: 1.65;
+    }
+
+    @media (max-width: 800px) {
+        &--split {
+            grid-template-columns: 1fr;
+        }
+
+        &--carrier .klim-figure {
+            grid-column: auto;
+            grid-row: auto;
+        }
+    }
+}
+
+.klim-copy p {
+    margin-top: 15px;
+}
+
+.klim-figure {
+    overflow: hidden;
+    border: 1px solid var(--klim-line);
+    border-radius: 12px;
+    background: #fff4e8;
+
+    figcaption {
+        padding: 10px 14px;
+        color: var(--klim-muted);
+        font-size: 14px;
+        line-height: 1.4;
+    }
+}
+
+.klim-today__copy {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px clamp(22px, 5vw, 72px);
+    margin-top: 16px;
+
+    @media (max-width: 800px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.klim-article .klim-sources {
+    margin: 18px 0 clamp(28px, 4vw, 56px);
+    color: var(--klim-muted);
+    font-size: 14px;
+    line-height: 1.6;
+
+    a {
+        color: inherit;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+}
+
+.klim-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 36px;
+    padding: clamp(22px, 4vw, 52px);
+    border-radius: 16px;
+    background: var(--klim-accent);
+
+    p {
+        max-width: 70ch;
+        margin-top: 12px;
+        font-size: 17px;
+        line-height: 1.6;
+    }
+
+    &__button {
+        min-height: 48px;
+        padding: 12px 20px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: var(--klim-ink);
+        color: var(--klim-paper);
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+
+        &:hover {
+            background: #563259;
+        }
+
+        &:focus-visible {
+            outline-color: var(--klim-ink);
+        }
+    }
+}
