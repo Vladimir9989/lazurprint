@@ -9,10 +9,13 @@
     <meta name="description" content="Ответьте на 50 вопросов о своей жизни, добавьте фото — а типография «Лазурь» вычитает, сверстает и напечатает вашу личную книгу. Подарок родителям, бабушкам и дедушкам.">
     <meta name="robots" content="noindex, follow">
     <link rel="canonical" href="https://lazurprint.ru/kniga-zhizni.html">
+    <link rel="stylesheet" href="swiper-bundle.min.css">
     <link rel="stylesheet" href="main.css">
     <link rel="icon" href="images/img/favicon.ico">
     <script defer src="inputmask.min.js"></script>
     <script defer src="just-validate.min.js"></script>
+    <script defer src="swiper-bundle.min.js"></script>
+    <script defer src="life-book.js"></script>
     <script defer src="app.js"></script>
 </head>
 
@@ -52,11 +55,34 @@
                         <a href="#lb-price" class="lb-btn lb-btn--ghost">Узнать цены</a>
                     </div>
                 </div>
-                <figure class="lb-hero__media">
-                    <img class="lb-hero__image" src="images/img/life-book-anna.webp" width="1000" height="1000"
-                        fetchpriority="high" alt="Анна Николаевна держит книгу «История моей жизни» с портретом на обложке">
-                    <figcaption class="lb-hero__caption">Пример оформления обложки</figcaption>
-                </figure>
+                <div class="lb-hero__media" role="region" aria-label="Примеры семейной книги">
+                    <div class="swiper lb-hero__slider">
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide">
+                                <img class="lb-hero__image" src="images/img/life-book-gift.webp" width="1000" height="1000"
+                                    fetchpriority="high" alt="Внучка дарит бабушке семейную книгу в коралловой обложке">
+                            </div>
+                            <div class="swiper-slide">
+                                <img class="lb-hero__image" src="images/img/life-book-together.webp" width="1000" height="1000"
+                                    loading="lazy" alt="Дедушка и внучка вместе читают семейную книгу">
+                            </div>
+                            <div class="swiper-slide">
+                                <img class="lb-hero__image" src="images/img/life-book-spread.webp" width="1000" height="1000"
+                                    loading="lazy" alt="Разворот семейной книги с текстом и фотографиями">
+                            </div>
+                            <div class="swiper-slide">
+                                <img class="lb-hero__image" src="images/img/life-book-cover.webp" width="1000" height="1000"
+                                    loading="lazy" alt="Книга в твёрдом переплёте рядом с семейными фотографиями">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lb-hero__caption">Примеры оформления книги</div>
+                    <div class="lb-hero__controls" hidden>
+                        <button class="lb-hero__prev" type="button" aria-label="Предыдущее фото">‹</button>
+                        <button class="lb-hero__autoplay" type="button">Пауза</button>
+                        <button class="lb-hero__next" type="button" aria-label="Следующее фото">›</button>
+                    </div>
+                </div>
             </div>
 
             <!-- Кому -->
