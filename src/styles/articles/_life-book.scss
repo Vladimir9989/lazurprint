@@ -79,7 +79,7 @@
     align-items: center;
     margin: 12px 0 56px;
     padding: 48px;
-    background: var(--lb-sand);
+    background: linear-gradient(130deg, #fff8ec 8%, #ffe6c3 58%, #ffc781 100%);
     border-radius: 32px;
     overflow: hidden;
 
@@ -94,7 +94,7 @@
             right: -70px;
             width: 280px;
             height: 280px;
-            background: radial-gradient(circle at 30% 30%, rgba(123, 45, 79, 0.2), rgba(123, 45, 79, 0));
+            background: radial-gradient(circle at 30% 30%, rgba(255, 139, 103, 0.45), rgba(255, 139, 103, 0));
         }
 
         &--2 {
@@ -102,7 +102,7 @@
             left: -60px;
             width: 300px;
             height: 300px;
-            background: radial-gradient(circle at 60% 40%, rgba(63, 127, 122, 0.22), rgba(63, 127, 122, 0));
+            background: radial-gradient(circle at 60% 40%, rgba(255, 185, 140, 0.4), rgba(255, 185, 140, 0));
         }
     }
 
@@ -135,8 +135,8 @@
         padding: 6px 14px;
         margin-bottom: 14px;
         border-radius: 999px;
-        background: #fff;
-        color: var(--lb-sage);
+        background: #fff6ec;
+        color: var(--lb-wine-dark);
         font-size: 14px;
         font-weight: 700;
     }
@@ -149,13 +149,14 @@
     }
 
     &__lead {
-        font-size: 21px;
-        line-height: 1.5;
-        font-weight: 600;
+        font-size: clamp(20px, 2.5vw, 26px);
+        line-height: 1.35;
+        font-weight: 700;
         margin: 0 0 14px;
     }
 
-    &__text p {
+    &__detail {
+        margin: 0 0 10px;
         font-size: 18px;
         line-height: 1.6;
         color: var(--lb-ink-soft);
@@ -209,10 +210,18 @@
 
 .lb-card {
     padding: 26px;
-    background: #fff;
+    background: #fff6ea;
     border: 1px solid var(--lb-line);
     border-radius: var(--lb-radius);
     box-shadow: var(--lb-shadow-soft);
+
+    &:nth-child(2) {
+        background: #edf7f3;
+    }
+
+    &:nth-child(3) {
+        background: #fdf0ef;
+    }
 
     &__title {
         margin: 0 0 10px;
@@ -464,7 +473,6 @@
         }
 
         &__media {
-            order: -1;
             width: min(100%, 420px);
             margin-inline: auto;
         }
