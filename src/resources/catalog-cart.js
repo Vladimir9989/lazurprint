@@ -16,6 +16,15 @@
     let orderItems, orderToken;
     let sending = false;
 
+    function productNameKey(product) {
+        return JSON.stringify([product.article, product.name]);
+    }
+
+    function productKey(product) {
+        // Один артикул и название могут относиться к кружкам с разными рисунками.
+        return product.img ? JSON.stringify([product.article, product.img]) : productNameKey(product);
+    }
+
     function loadCart() {
         try {
             const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -23,16 +32,18 @@
         } catch (e) { cart = []; }
 
         if (!cart.length) return;
-        const savedItems = new Map(cart.map(function(p) { return [JSON.stringify([p.name, p.article]), p]; }));
+        const byImage = new Map();
+        const byName = new Map();
         document.querySelectorAll('.catalog-item').forEach(function(item) {
             const product = readItem(item);
             if (!product) return;
-            const key = JSON.stringify([product.name, product.article]);
-            const saved = savedItems.get(key);
-            if (!saved) return;
-            saved.priceText = product.priceText;
-            saved.price = product.price;
-            savedItems.delete(key);
+            byImage.set(productKey(product), product);
+            const nameKey = productNameKey(product);
+            byName.set(nameKey, byName.has(nameKey) ? null : product);
+        });
+        cart.forEach(function(saved) {
+            const product = byImage.get(productKey(saved)) || byName.get(productNameKey(saved));
+            if (product) Object.assign(saved, product);
         });
     }
 
@@ -66,7 +77,8 @@
     }
 
     function addToCart(product, qty) {
-        const found = cart.find(function(p) { return p.name === product.name && p.article === product.article; });
+        const key = productKey(product);
+        const found = cart.find(function(p) { return productKey(p) === key; });
         if (found) {
             found.qty = clampQty(found.qty + qty);
         } else {
