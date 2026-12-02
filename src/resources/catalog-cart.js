@@ -1,7 +1,6 @@
 /**
  * Корзина в каталоге сувениров (catalog-suvenir.html): степпер «− 1 +» и кнопка «В корзину» на карточках,
- * панель корзины, выгрузка в .xlsx. Корзина хранится в localStorage посетителя, сервер не нужен.
- * ExcelJS (~900 КБ) грузится с CDN только при первом нажатии «Скачать Excel».
+ * Панель корзины, скачивание и отправка заказа в .xlsx. ExcelJS грузится по запросу.
  */
 (function() {
     'use strict';
@@ -9,9 +8,13 @@
     const STORAGE_KEY = 'lazurCart';
     const EXCELJS_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
     const MAX_QTY = 999999;
+    const ORDER_URL = 'mail.php?order';
+    const MAX_ORDER_FILE = 6 * 1024 * 1024;
 
     let cart = [];
-    let panel, fab, fabCount, listEl, totalEl, emptyEl, bodyEl, statusEl;
+    let panel, panelTitle, fab, fabCount, listEl, totalEl, emptyEl, bodyEl, statusEl, orderForm;
+    let orderItems, orderToken;
+    let sending = false;
 
     function loadCart() {
         try {
@@ -136,23 +139,35 @@
         panel.hidden = true;
         panel.setAttribute('role', 'dialog');
         panel.setAttribute('aria-modal', 'true');
-        panel.setAttribute('aria-label', 'Корзина');
+        panel.setAttribute('aria-labelledby', 'cart-panel-title');
         panel.innerHTML =
             '<div class="cart-panel__overlay" data-cart-close></div>' +
             '<div class="cart-panel__box">' +
-                '<div class="cart-panel__head"><h3 class="cart-panel__title">Корзина</h3>' +
+                '<div class="cart-panel__head"><h3 class="cart-panel__title" id="cart-panel-title">Корзина</h3>' +
                 '<button type="button" class="cart-panel__close" data-cart-close aria-label="Закрыть">×</button></div>' +
                 '<p class="cart-panel__empty">Корзина пуста. Укажите количество у нужных товаров и нажмите «В корзину».</p>' +
                 '<div class="cart-panel__body">' +
                     '<ul class="cart-panel__list"></ul>' +
                     '<div class="cart-panel__total"></div>' +
-                    '<p class="cart-panel__hint">Скачайте таблицу, свяжитесь с нами и отправьте этот файл — мы соберём заказ. Оплата на сайте не требуется.</p>' +
+                    '<p class="cart-panel__hint">Оплата на сайте не требуется. Вы также можете скачать Excel и передать его менеджеру.</p>' +
                     '<div class="cart-panel__actions">' +
-                        '<button type="button" class="cart-panel__btn cart-panel__btn--main" data-cart-excel>Скачать Excel</button>' +
+                        '<button type="button" class="cart-panel__btn cart-panel__btn--main" data-cart-order>Отправить заказ</button>' +
+                        '<button type="button" class="cart-panel__btn cart-panel__btn--ghost" data-cart-excel>Скачать Excel</button>' +
                         '<button type="button" class="cart-panel__btn cart-panel__btn--ghost" data-cart-clear>Очистить</button>' +
                     '</div>' +
                     '<p class="cart-panel__status" role="status"></p>' +
                 '</div>' +
+                '<form class="cart-panel__form" aria-label="Контакты для заказа" hidden>' +
+                    '<p class="cart-panel__hint">Оставьте контакт для связи. Приложим к заявке Excel со списком товаров.</p>' +
+                    '<label>Имя<input name="name" autocomplete="name" maxlength="50" required></label>' +
+                    '<label>Телефон или электронная почта<input name="contact" maxlength="254" required></label>' +
+                    '<input name="website" type="text" tabindex="-1" autocomplete="off" hidden>' +
+                    '<div class="cart-panel__actions">' +
+                        '<button type="submit" class="cart-panel__btn cart-panel__btn--main">Отправить</button>' +
+                        '<button type="button" class="cart-panel__btn cart-panel__btn--ghost" data-cart-back>Назад в корзину</button>' +
+                    '</div>' +
+                    '<p class="cart-panel__hint" role="status" tabindex="-1"></p>' +
+                '</form>' +
             '</div>';
 
         listEl = panel.querySelector('.cart-panel__list');
@@ -160,6 +175,8 @@
         emptyEl = panel.querySelector('.cart-panel__empty');
         bodyEl = panel.querySelector('.cart-panel__body');
         statusEl = panel.querySelector('.cart-panel__status');
+        orderForm = panel.querySelector('.cart-panel__form');
+        panelTitle = panel.querySelector('.cart-panel__title');
 
         document.body.appendChild(fab);
         document.body.appendChild(panel);
@@ -167,8 +184,11 @@
         fab.addEventListener('click', openPanel);
         panel.addEventListener('click', onPanelClick);
         panel.addEventListener('change', onPanelChange);
+        orderForm.addEventListener('submit', submitOrder);
         document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape' && !panel.hidden) closePanel();
+            if (e.key !== 'Escape' || panel.hidden || sending) return;
+            if (orderForm.hidden) closePanel();
+            else closeOrder();
         });
     }
 
@@ -180,13 +200,119 @@
     }
 
     function closePanel() {
+        if (sending) return;
+        if (!orderForm.hidden) closeOrder();
         panel.hidden = true;
         document.body.classList.remove('cart-open');
         fab.focus();
     }
 
+    function openOrder() {
+        if (!cart.length) return;
+        orderItems = snapshotCart();
+        orderToken = getOrderToken();
+        orderForm.querySelector('[role="status"]').textContent = '';
+        orderForm.hidden = false;
+        panelTitle.textContent = 'Отправить заказ';
+        render();
+        orderForm.querySelector('input').focus();
+    }
+
+    function closeOrder() {
+        if (sending) return;
+        orderForm.reset();
+        orderForm.hidden = true;
+        panelTitle.textContent = 'Корзина';
+        render();
+        panel.querySelector(cart.length ? '[data-cart-order]' : '.cart-panel__close').focus();
+    }
+
+    function snapshotCart() {
+        return cart.map(function(item) { return { ...item }; });
+    }
+
+    async function getOrderToken() {
+        try {
+            const response = await fetch(ORDER_URL + '&token', { cache: 'no-store', signal: AbortSignal.timeout(15000) });
+            const value = (await response.text()).trim();
+            if (response.ok && /^\d+\.[a-f0-9]{32}$/.test(value)) {
+                return { value: value, receivedAt: Date.now() };
+            }
+        } catch (e) { /* повтор при отправке */ }
+        return null;
+    }
+
+    async function submitOrder(event) {
+        event.preventDefault();
+        if (sending) return;
+        const status = orderForm.querySelector('[role="status"]');
+        const fields = new FormData(orderForm);
+        const name = fields.get('name').trim();
+        const contact = fields.get('contact').trim();
+        const digits = contact.replace(/\D/g, '');
+        const phone = /^\+?[\d ().-]+$/.test(contact) && digits.length >= 7 && digits.length <= 15;
+        const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+        if (!name || (!phone && !email)) {
+            status.textContent = name ? 'Укажите телефон или адрес электронной почты.' : 'Укажите имя.';
+            orderForm.elements.namedItem(name ? 'contact' : 'name').focus();
+            return;
+        }
+
+        fields.set('name', name);
+        fields.set('contact', contact);
+        const controls = panel.querySelectorAll('.cart-panel__form input, .cart-panel__form button, .cart-panel__close');
+        controls.forEach(function(control) { control.disabled = true; });
+        sending = true;
+        status.textContent = 'Готовим Excel для отправки…';
+        let sent = false;
+        let posting = false;
+        try {
+            let token = await orderToken;
+            if (!token || Date.now() - token.receivedAt >= 23 * 3600000) token = await getOrderToken();
+            if (!token) {
+                status.textContent = 'Отправка временно недоступна. Вы можете скачать Excel в корзине.';
+                return;
+            }
+            const blob = await buildExcel(orderItems);
+            if (blob.size > MAX_ORDER_FILE) {
+                status.textContent = 'Файл слишком большой для отправки через сайт. Скачайте Excel в корзине и свяжитесь с нами.';
+                return;
+            }
+            await new Promise(function(resolve) { setTimeout(resolve, Math.max(0, token.receivedAt + 2000 - Date.now())); });
+            fields.set('form_token', token.value);
+            fields.set('order_file', blob, 'order.xlsx');
+            status.textContent = 'Отправляем заказ…';
+            posting = true;
+            const response = await fetch(ORDER_URL, { method: 'POST', body: fields, signal: AbortSignal.timeout(60000) });
+            const message = (await response.text()).trim();
+            sent = response.ok && message === 'Заказ отправлен';
+            if (sent) return;
+            const errors = {
+                'Укажите телефон или почту': 'Проверьте телефон или адрес электронной почты.',
+                'Заполните обязательные поля': 'Укажите имя (до 50 символов).',
+                'Слишком много заявок': 'Слишком много заявок. Попробуйте позже или скачайте Excel в корзине.',
+                'Не удалось приложить Excel': 'Не удалось приложить Excel. Попробуйте ещё раз или скачайте файл в корзине.'
+            };
+            status.textContent = Object.hasOwn(errors, message) ? errors[message] : 'Не удалось отправить заказ. Попробуйте ещё раз или скачайте Excel в корзине.';
+        } catch (e) {
+            status.textContent = posting ? 'Не удалось подтвердить отправку. Свяжитесь с нами, чтобы уточнить, получили ли мы заказ.' : 'Не удалось сформировать Excel. Проверьте подключение и попробуйте ещё раз.';
+        } finally {
+            sending = false;
+            controls.forEach(function(control) { control.disabled = false; });
+            if (sent) {
+                closeOrder();
+                statusEl.textContent = 'Заказ отправлен. Мы свяжемся с вами по указанному контакту.';
+            } else {
+                orderToken = null;
+                status.focus();
+            }
+        }
+    }
+
     function onPanelClick(e) {
         if (e.target.closest('[data-cart-close]')) { closePanel(); return; }
+        if (e.target.closest('[data-cart-back]')) { closeOrder(); return; }
+        if (e.target.closest('[data-cart-order]')) { openOrder(); return; }
         const rm = e.target.closest('[data-cart-remove]');
         if (rm) {
             cart.splice(Number(rm.dataset.cartRemove), 1);
@@ -221,8 +347,8 @@
         const count = cart.length;
         fabCount.textContent = count;
         fabCount.hidden = count === 0;
-        emptyEl.hidden = count > 0;
-        bodyEl.hidden = count === 0;
+        emptyEl.hidden = count > 0 || !orderForm.hidden;
+        bodyEl.hidden = count === 0 || !orderForm.hidden;
 
         listEl.innerHTML = cart.map(function(p, i) {
             const sum = p.price !== null ? fmtMoney(p.price * p.qty) : 'цену уточнит менеджер';
@@ -290,11 +416,8 @@
         });
     }
 
-    function downloadExcel(btn) {
-        if (!cart.length) return;
-        btn.disabled = true;
-        statusEl.textContent = 'Готовим файл…';
-        Promise.all([loadExcelJS(), Promise.all(cart.map(function(p) { return imageToJpegBase64(p.img); }))]).then(function(res) {
+    function buildExcel(items) {
+        return Promise.all([loadExcelJS(), Promise.all(items.map(function(p) { return imageToJpegBase64(p.img); }))]).then(function(res) {
             const photos = res[1];
             const wb = new window.ExcelJS.Workbook();
             const ws = wb.addWorksheet('Заказ', { views: [{ state: 'frozen', ySplit: 4 }] });
@@ -321,7 +444,7 @@
 
             const thin = { style: 'thin', color: { argb: 'FFBBBBBB' } };
             let total = 0;
-            cart.forEach(function(p, i) {
+            items.forEach(function(p, i) {
                 const r = 5 + i;
                 const row = ws.getRow(r);
                 const priced = p.price !== null;
@@ -347,7 +470,7 @@
                 for (let c = 1; c <= 8; c++) row.getCell(c).border = { top: thin, left: thin, bottom: thin, right: thin };
             });
 
-            const last = 4 + cart.length;
+            const last = 4 + items.length;
             const tr = ws.getRow(last + 1);
             tr.getCell(6).value = 'Итого:';
             tr.getCell(6).alignment = { horizontal: 'right' };
@@ -361,7 +484,15 @@
 
             return wb.xlsx.writeBuffer();
         }).then(function(buf) {
-            const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            return new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        });
+    }
+
+    function downloadExcel(btn) {
+        if (!cart.length) return;
+        btn.disabled = true;
+        statusEl.textContent = 'Готовим файл…';
+        buildExcel(snapshotCart()).then(function(blob) {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;

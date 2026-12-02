@@ -3,6 +3,8 @@
 // Обработчик формы заявки (html/footer.html → src/js/main.js, XHR POST). Хостинг — PHP 7.3: без синтаксиса PHP 8.
 //
 // GET  mail.php?token — выдаёт «пропуск» формы (form-modal.js берёт его при открытии формы).
+// GET  mail.php?order&token / POST mail.php?order — отдельный маршрут корзины с Excel.
+// Успех заказа — «Заказ отправлен». «Укажите телефон или почту» и «Не удалось приложить Excel» относятся только к корзине.
 // POST mail.php       — заявка. Ответ — статус 200 и текст: при успехе — ПУСТОЙ ответ (ничего не выводить!),
 // при ошибке — одна из строк ниже. main.js считает успехом только пустой ответ и узнаёт ошибки по этим строкам:
 //   «Произошла ошибка» — сбой (нет конфига, письмо не ушло);
@@ -32,6 +34,10 @@ if (!is_array($config) || empty($config['smtp_password'])) {
 
 // Ключ подписи пропуска: свой form_secret из конфига или производный от пароля SMTP (отдельный ключ необязателен)
 $tokenKey = !empty($config['form_secret']) ? $config['form_secret'] : hash('sha256', 'lazur-form|' . $config['smtp_password']);
+$isOrder = isset($_GET['order']);
+if ($isOrder) {
+    $tokenKey = hash_hmac('sha256', 'souvenir-order', $tokenKey);
+}
 $tokenMinAge = 2;          // секунд от выдачи пропуска до отправки
 $tokenMaxAge = 24 * 3600;  // пропуск действует сутки
 
@@ -43,7 +49,7 @@ function formLog($result, $detail)
     if (!is_dir($dir)) {
         @mkdir($dir, 0700, true);
     }
-    $page = isset($_POST['page']) ? (string)$_POST['page'] : (isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '');
+    $page = isset($_GET['order']) ? 'catalog-suvenir.html' : (postField('page') ?: ($_SERVER['HTTP_REFERER'] ?? ''));
     $ua = isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '';
     $line = date('Y-m-d H:i:s') . "\t" . $_SERVER['REMOTE_ADDR'] . "\t" . $result . "\t" . $detail
         . "\t" . substr(preg_replace('/\s+/', ' ', $page), 0, 120) . "\t" . substr(preg_replace('/\s+/', ' ', $ua), 0, 160) . "\n";
@@ -69,13 +75,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 
 function postField($key)
 {
-    return trim(isset($_POST[$key]) ? (string)$_POST[$key] : '');
+    $value = $_POST[$key] ?? '';
+    return is_string($value) ? trim($value) : '';
 }
 
 // --- 1. Honeypot: скрытое поле, человек его не видит и не заполняет ---
 if (postField('website') !== '') {
     formLog('spam', 'honeypot');
-    exit;
+    exit($isOrder ? 'Произошла ошибка' : '');
 }
 
 // --- 2–3. Пропуск ---
@@ -88,7 +95,7 @@ $parts = explode('.', $token, 2);
 if (count($parts) !== 2 || !ctype_digit($parts[0])
     || !hash_equals(substr(hash_hmac('sha256', $parts[0], $tokenKey), 0, 32), $parts[1])) {
     formLog('spam', 'bad-token');
-    exit;
+    exit($isOrder ? 'Обновите страницу' : '');
 }
 $age = time() - (int)$parts[0];
 if ($age > $tokenMaxAge) {
@@ -107,7 +114,30 @@ $email = postField('email');
 $text = postField('textarea');
 $page = postField('page');
 
-if ($name === '' || $phone === '') {
+if ($isOrder) {
+    header('Content-Type: text/plain; charset=utf-8');
+    header('Cache-Control: no-store');
+    $contact = postField('contact');
+    $phone = '';
+    $email = '';
+    $text = '';
+    $page = 'catalog-suvenir.html';
+    if ($name === '' || !preg_match('/\A[^\r\n\x00-\x1F]{1,50}\z/u', $name)) {
+        formLog('error', 'order-name');
+        exit('Заполните обязательные поля');
+    }
+    if (strlen($contact) <= 254 && filter_var($contact, FILTER_VALIDATE_EMAIL)) {
+        $email = $contact;
+    } elseif (strlen($contact) <= 40 && preg_match('/\A\+?[\d ().-]+\z/', $contact)
+        && preg_match('/\A\d{7,15}\z/', preg_replace('/\D/', '', $contact))) {
+        $phone = $contact;
+    } else {
+        formLog('error', 'order-contact');
+        exit('Укажите телефон или почту');
+    }
+}
+
+if (!$isOrder && ($name === '' || $phone === '')) {
     formLog('error', 'empty-fields');
     exit('Заполните обязательные поля');
 }
@@ -122,7 +152,15 @@ if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
 $rateLimit = 5;
 $rateWindow = 3600;
-$rateFile = sys_get_temp_dir() . '/lazur_mail_' . md5($_SERVER['REMOTE_ADDR']) . '.json';
+$rateFile = sys_get_temp_dir() . ($isOrder ? '/lazur_order_' : '/lazur_mail_') . md5($_SERVER['REMOTE_ADDR']) . '.json';
+if ($isOrder) {
+    // Удерживаем блокировку до записи результата, чтобы параллельные отправки не обходили лимит.
+    $orderLock = @fopen($rateFile . '.lock', 'c');
+    if (!$orderLock || !flock($orderLock, LOCK_EX | LOCK_NB)) {
+        formLog('limit', 'order-lock');
+        exit('Слишком много заявок');
+    }
+}
 
 // Отправки с этого IP за последний час. $record = true — добавить текущую и сохранить.
 function rateTimes($file, $window, $record)
@@ -158,7 +196,7 @@ if (count(rateTimes($rateFile, $rateWindow, false)) >= $rateLimit) {
 
 // --- 5. Мягкие признаки спама: заявку не теряем, но шлём только на $suspectTo ---
 $suspect = array();
-if (postField('form_hi') === '') {
+if (!$isOrder && postField('form_hi') === '') {
     $suspect[] = 'в форме не было ни нажатий, ни касаний';
 }
 $allText = $name . ' ' . $text . ' ' . $email;
@@ -168,6 +206,19 @@ if ($links > 3) {
 }
 if (preg_match('~<\s*a\s|\[url|\[/?link~i', $allText)) {
     $suspect[] = 'HTML/BB-ссылки в тексте';
+}
+if ($isOrder && $suspect) {
+    formLog('spam', 'order-text');
+    exit('Произошла ошибка');
+}
+
+if ($isOrder) {
+    require_once __DIR__ . '/catalog-order-xlsx.php';
+    $orderFile = readOrderWorkbook($_FILES['order_file'] ?? null);
+    if ($orderFile === null) {
+        formLog('error', 'order-workbook');
+        exit('Не удалось приложить Excel');
+    }
 }
 
 // --- 6. Письмо ---
@@ -189,7 +240,15 @@ $mail->SMTPSecure = 'ssl';
 $mail->Port = 2525;
 
 $mail->setFrom('noreply@info.lazurprint.ru');
-if ($suspect) {
+if ($isOrder) {
+    $mail->addAddress('nz@lazurprint.ru');
+    $mail->Subject = 'Новый заказ сувениров с сайта «Лазурь»';
+    if (!$mail->addStringAttachment($orderFile, 'Заказ_Лазурь_' . date('Y-m-d') . '.xlsx', 'base64',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')) {
+        formLog('error', 'order-attachment');
+        exit('Не удалось приложить Excel');
+    }
+} elseif ($suspect) {
     $mail->addAddress($suspectTo);
     $mail->Subject = 'ПРОВЕРИТЬ (похоже на спам): заявка с сайта lazurprint';
 } else {
@@ -216,6 +275,10 @@ $mail->Body = ($suspect ? '<b>Антиспам сайта сомневается
     . '<br>Комментарий: ' . nl2br($h($text))
     . ($page !== '' ? '<br>Страница: ' . $h(substr($page, 0, 200)) : '');
 $mail->AltBody = '';
+if ($isOrder) {
+    $mail->Body = 'Заказ из каталога сувениров. Список товаров приложен в Excel.<br><br>'
+        . 'Имя: ' . $h($name) . '<br>' . ($email !== '' ? 'Почта: ' . $h($email) : 'Телефон: ' . $h($phone));
+}
 
 if ($email !== '') {
     // «Ответить» в почте — сразу клиенту
@@ -231,3 +294,6 @@ if (!$mail->send()) {
 
 rateTimes($rateFile, $rateWindow, true);
 formLog($suspect ? 'sent-suspect' : 'sent', $suspect ? implode('; ', $suspect) : 'ok');
+if ($isOrder) {
+    echo 'Заказ отправлен';
+}
