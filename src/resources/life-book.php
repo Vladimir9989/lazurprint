@@ -422,7 +422,7 @@ $mail->addAddress('agapovladimir89@gmail.com');
 $mail->isHTML(true);
 
 $mail->Subject = 'Книга о жизни: новая заявка — ' . $meta['heroName'];
-$adminLink = 'https://lazurprint.ru/admin/life-book.php?id=' . urlencode($id);
+$adminLink = 'https://lazurprint.ru/admin/public/life-book.php?id=' . urlencode($id);
 $mail->Body = 'Герой книги: ' . $h($meta['heroName'])
     . '<br>Заполнял: ' . ($meta['who'] === 'relative' ? 'родственник' : 'сам(а) герой книги')
     . '<br>Заказчик: ' . $h($meta['contacts']['name'])
