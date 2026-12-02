@@ -74,7 +74,7 @@
 .lb-hero {
     position: relative;
     display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     gap: 32px;
     align-items: center;
     margin: 12px 0 56px;
@@ -113,6 +113,7 @@
 
     &__media {
         margin: 0;
+        min-width: 0;
     }
 
     &__slider {
@@ -497,7 +498,7 @@
 /* ---------- адаптив ---------- */
 @media (max-width: 900px) {
     .lb-hero {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         padding: 32px 22px;
 
         &__title {
