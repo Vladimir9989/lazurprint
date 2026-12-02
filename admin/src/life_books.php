@@ -159,7 +159,12 @@ function lb_binding_label($size_id) {
             }
         }
     }
-    return (string) $size_id;
+    return isset($data['retiredSizes'][$size_id]) ? $data['retiredSizes'][$size_id] : (string) $size_id;
+}
+
+function lb_lamination_label($id) {
+    $data = lb_data();
+    return isset($data['laminations'][$id]) ? $data['laminations'][$id] : (string) $id;
 }
 
 function lb_font_label($font_id) {

@@ -51,6 +51,11 @@ flash_messages();
     <p><b>Заказчик:</b> <?php echo h($row['contacts']['name']); ?>, <?php echo h($row['contacts']['phone']); ?><?php echo $row['contacts']['email'] !== '' ? ', ' . h($row['contacts']['email']) : ''; ?></p>
     <p><b>Заполнял:</b> <?php echo $row['who'] === 'relative' ? 'родственник' : 'сам(а) герой книги'; ?></p>
     <p><b>Переплёт:</b> <?php echo h(lb_binding_label($row['design']['size'])); ?></p>
+    <?php if (isset($row['design']['quantity'], $row['design']['basePrice'], $row['design']['lamination'])): ?>
+        <p><b>Формат:</b> А5. <b>Тираж:</b> <?php echo (int)$row['design']['quantity']; ?> экз.
+            <b>Базовая цена с НДС:</b> <?php echo number_format($row['design']['basePrice'], 0, ',', ' '); ?> ₽.</p>
+        <p><b>Обложка:</b> <?php echo h(lb_lamination_label($row['design']['lamination'])); ?></p>
+    <?php endif; ?>
     <p><b>Шрифт:</b> <?php echo h(lb_font_label($row['design']['font'])); ?>. <b>Надпись на обложке:</b> <?php echo h($row['design']['coverText']); ?></p>
     <p><b>Получена:</b> <?php echo h(date('d.m.Y H:i', strtotime($row['created']))); ?></p>
 </div>

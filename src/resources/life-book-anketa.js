@@ -17,7 +17,7 @@
     function defaultState() {
         return {
             v: 1, who: 'self', heroName: '', answers: {}, skipped: {}, custom: [], pos: 0, updatedAt: 0,
-            design: { binding: '', size: '', font: 'pt-serif', coverText: '' },
+            design: { binding: '', size: '', quantity: '1', lamination: 'none', font: 'pt-serif', coverText: '' },
             contacts: { name: '', phone: '', email: '', consent: false }
         };
     }
@@ -152,6 +152,10 @@
                 name.focus();
                 return;
             }
+            if (!state.design.size) {
+                err.textContent = 'Выберите переплёт и количество страниц.';
+                return;
+            }
             state.heroName = v;
             state.who = whoRel.checked ? 'relative' : 'self';
             saveNow();
@@ -161,10 +165,10 @@
         render([
             warnBox(),
             el('h1', { class: 'lb-title', text: 'Книга о вашей жизни' }),
-            el('p', { class: 'lb-lead', text: 'Начнём с двух простых вопросов. Потом — 50 вопросов о жизни, по одному на экране. Любой можно пропустить.' }),
+            el('p', { class: 'lb-lead', text: 'Выберите книгу А5 и посмотрите ориентировочную цену перед началом анкеты. Оформление можно изменить перед отправкой.' }),
+            bookChoice(err),
             el('label', { class: 'lb-label', for: 'lb-name', text: 'Чья это книга? (имя, которое будет на обложке)' }),
             name,
-            err,
             el('p', { class: 'lb-label', text: 'Кто заполняет анкету?' }),
             el('div', { class: 'lb-radios' }, [
                 el('label', { class: 'lb-radio' }, [whoSelf, el('span', { text: 'Я сам(а), это моя книга' })]),
@@ -172,7 +176,8 @@
             ]),
             el('p', { class: 'lb-note', text: 'Не нужно писать много: на любой вопрос хватит двух-трёх предложений. Если захочется рассказать подробнее — пишите сколько угодно.' }),
             el('p', { class: 'lb-note', text: 'Все ответы сохраняются только на этом устройстве и в этом браузере. К нам они попадут, когда вы сами нажмёте «Отправить».' }),
-            btn('Продолжить', 'lb-btn--primary', go)
+            err,
+            btn('Продолжить к вопросам', 'lb-btn--primary', go)
         ]);
         name.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
     }
@@ -573,6 +578,85 @@
         return 'Так начиналась наша семейная история. Всё самое важное мы запомнили навсегда.';
     }
 
+    function bookPrice(size, quantity) {
+        return size.prices[quantity].toLocaleString('ru-RU') + ' ₽';
+    }
+
+    function bookChoice(err) {
+        var d = state.design;
+        var bindingSelect = el('select', { id: 'lb-binding', class: 'lb-input' }, [
+            el('option', { value: '', text: 'Выберите переплёт' })
+        ].concat(DATA.bindings.map(function (b) { return el('option', { value: b.id, text: b.name }); })));
+        var sizeSelect = el('select', { id: 'lb-size', class: 'lb-input' });
+        var quantitySelect = el('select', { id: 'lb-quantity', class: 'lb-input' }, [
+            el('option', { value: '1', text: '1 экземпляр' }),
+            el('option', { value: '10', text: '10 экземпляров' })
+        ]);
+        var laminationSelect = el('select', { id: 'lb-lamination', class: 'lb-input' }, Object.keys(DATA.laminations).map(function (id) {
+            return el('option', { value: id, text: DATA.laminations[id] });
+        }));
+        var price = el('p', { class: 'lb-note', role: 'status' });
+        bindingSelect.value = d.binding;
+        quantitySelect.value = d.quantity;
+
+        function selectedBinding() {
+            return DATA.bindings.find(function (b) { return b.id === d.binding; });
+        }
+
+        function drawPrice() {
+            var b = selectedBinding();
+            var size = b && b.sizes.find(function (s) { return s.id === d.size; });
+            if (!size) {
+                price.textContent = 'Выберите переплёт и количество страниц, чтобы увидеть цену с НДС.';
+                return;
+            }
+            var extra = b.cover === 'hard' ? ' Матовая ламинация входит в цену.' :
+                d.lamination !== 'none' ? ' Доплату за ламинацию рассчитает менеджер.' : '';
+            price.textContent = 'Ориентировочная цена — ' + bookPrice(size, d.quantity) + ' за ' + quantitySelect.selectedOptions[0].textContent + ' с НДС.' + extra +
+                ' Итоговую цену менеджер уточнит после отправки анкеты.';
+        }
+
+        function drawOptions() {
+            var b = selectedBinding();
+            sizeSelect.textContent = '';
+            sizeSelect.appendChild(el('option', { value: '', text: 'Выберите количество страниц' }));
+            if (b) b.sizes.forEach(function (s) { sizeSelect.appendChild(el('option', { value: s.id, text: s.name })); });
+            sizeSelect.value = d.size;
+            sizeSelect.disabled = !b;
+            laminationSelect.disabled = !b || b.cover === 'hard';
+            laminationSelect.value = d.lamination;
+            drawPrice();
+        }
+
+        function changed() {
+            sendCtx = null;
+            err.textContent = '';
+            saveNow();
+            drawPrice();
+        }
+
+        bindingSelect.addEventListener('change', function () {
+            d.binding = bindingSelect.value;
+            d.size = '';
+            var b = selectedBinding();
+            d.lamination = b && b.cover === 'hard' ? 'matte' : 'none';
+            drawOptions();
+            changed();
+        });
+        sizeSelect.addEventListener('change', function () { d.size = sizeSelect.value; changed(); });
+        quantitySelect.addEventListener('change', function () { d.quantity = quantitySelect.value; changed(); });
+        laminationSelect.addEventListener('change', function () { d.lamination = laminationSelect.value; changed(); });
+        drawOptions();
+
+        return el('div', { class: 'lb-book-choice' }, [
+            el('div', null, [el('label', { class: 'lb-label', for: 'lb-binding', text: 'Переплёт и обложка' }), bindingSelect]),
+            el('div', null, [el('label', { class: 'lb-label', for: 'lb-size', text: 'Количество страниц' }), sizeSelect]),
+            el('div', null, [el('label', { class: 'lb-label', for: 'lb-quantity', text: 'Тираж' }), quantitySelect]),
+            el('div', null, [el('label', { class: 'lb-label', for: 'lb-lamination', text: 'Ламинация обложки' }), laminationSelect]),
+            price
+        ]);
+    }
+
     function screenDesign() {
         loadFonts();
         var d = state.design;
@@ -580,19 +664,6 @@
         var coverIn = el('input', { type: 'text', class: 'lb-input', maxlength: '100', placeholder: 'Например: Анна Петровна. Моя жизнь' });
         coverIn.value = d.coverText || state.heroName;
         coverIn.addEventListener('input', function () { d.coverText = coverIn.value; saveSoon(); });
-
-        var bindings = DATA.bindings.map(function (b) {
-            var sizes = b.sizes.map(function (s) {
-                var r = el('input', { type: 'radio', name: 'lb-size', value: s.id });
-                r.checked = d.size === s.id;
-                r.addEventListener('change', function () { d.binding = b.id; d.size = s.id; saveNow(); err.textContent = ''; });
-                return el('label', { class: 'lb-radio' }, [r, el('span', { text: s.name })]);
-            });
-            return el('div', { class: 'lb-bind' }, [
-                el('h3', { class: 'lb-bind__title', text: b.name }),
-                el('div', { class: 'lb-radios' }, sizes)
-            ]);
-        });
 
         var sample = sampleText();
         var fonts = DATA.fonts.map(function (f) {
@@ -617,9 +688,7 @@
                 el('button', { type: 'button', class: 'lb-linkbtn', text: '← К оглавлению', onclick: screenToc })
             ]),
             el('h2', { class: 'lb-question', text: 'Оформление книги' }),
-            el('p', { class: 'lb-lead', text: 'Выберите переплёт и объём. Цены — на странице о книге; позже мы уточним итоговую стоимость вместе с вами.' }),
-            el('a', { class: 'lb-linkbtn', href: 'kniga-zhizni.html#lb-price', target: '_blank', rel: 'noopener', text: 'Посмотреть цены (откроется в новой вкладке)' }),
-            el('div', { class: 'lb-binds' }, bindings),
+            bookChoice(err),
             el('h3', { class: 'lb-subtitle', text: 'Шрифт' }),
             el('div', { class: 'lb-fonts' }, fonts),
             el('h3', { class: 'lb-subtitle', text: 'Надпись на обложке' }),
@@ -705,6 +774,7 @@
         var err = el('p', { class: 'lb-error' });
         var progress = el('p', { class: 'lb-lead lb-sendprogress' });
         var sendBtn = btn('Отправить нам', 'lb-btn--primary', send);
+        var backBtn = el('button', { type: 'button', class: 'lb-linkbtn', text: '← К оформлению', onclick: screenDesign });
 
         [[nameIn, 'name'], [phoneIn, 'phone'], [mailIn, 'email']].forEach(function (p) {
             p[0].addEventListener('input', function () { c[p[1]] = p[0].value; saveSoon(); });
@@ -714,6 +784,7 @@
         function fail(msg, retry) {
             err.textContent = msg;
             sendBtn.disabled = false;
+            backBtn.disabled = false;
             sendBtn.textContent = retry ? 'Повторить' : 'Отправить нам';
             progress.textContent = '';
         }
@@ -774,6 +845,7 @@
             var v = validate();
             if (v) { err.textContent = v; return; }
             sendBtn.disabled = true;
+            backBtn.disabled = true;
             saveNow();
 
             var begin = Promise.resolve({ ok: true });
@@ -812,15 +884,15 @@
 
         render([
             warnBox(),
-            el('div', { class: 'lb-qhead' }, [
-                el('button', { type: 'button', class: 'lb-linkbtn', text: '← К оформлению', onclick: screenDesign })
-            ]),
+            el('div', { class: 'lb-qhead' }, [backBtn]),
             el('h2', { class: 'lb-question', text: 'Отправить нам' }),
             el('ul', { class: 'lb-summary' }, [
                 el('li', { text: 'Книга: ' + state.heroName }),
                 el('li', { text: 'Отвечено вопросов: ' + answered + ' из ' + QUESTIONS.length + (customDone ? ', своих: ' + customDone : '') }),
                 el('li', { text: 'Фотографий: ' + photos.length }),
-                el('li', { text: 'Переплёт: ' + (bind ? bind.name + ', ' + size.name : 'не выбран') }),
+                el('li', { text: 'Книга А5: ' + (size ? bind.name + ', ' + size.name : 'выберите переплёт и объём') }),
+                size ? el('li', { text: 'Тираж: ' + d.quantity + ' экз. Ориентир ' + bookPrice(size, d.quantity) + ' с НДС.' }) : null,
+                size ? el('li', { text: DATA.laminations[d.lamination] + (bind.cover === 'hard' ? ' включена' : d.lamination === 'none' ? '' : ' — доплату уточнит менеджер') }) : null,
                 el('li', { text: 'Шрифт: ' + (font ? font.name : '—') })
             ]),
             answered < 15 ? el('p', { class: 'lb-note', text: 'Ответов пока немного — книга получится тонкой. Можно отправить и так, а можно вернуться и ответить на ещё несколько вопросов.' }) : null,
@@ -848,7 +920,7 @@
     function screenDone() {
         render([
             el('h1', { class: 'lb-title', text: 'Спасибо! Заявка отправлена' }),
-            el('p', { class: 'lb-lead', text: 'Мы получили ваши ответы и свяжемся с вами в течение 1–2 рабочих дней, чтобы уточнить детали и стоимость. Ничего не печатается без вашего утверждения макета.' }),
+            el('p', { class: 'lb-lead', text: 'Мы получили ваши ответы. Менеджер свяжется с вами для уточнения деталей и точной стоимости. Ориентир по сроку связи — от 3 дней после отправки анкеты, в зависимости от загрузки типографии.' }),
             el('p', { class: 'lb-note', text: 'Ответы пока остались на этом устройстве. Скачайте копию на память — после этого можно удалить их отсюда.' }),
             el('div', { class: 'lb-actions' }, [
                 btn('Скачать копию ответов (Word)', 'lb-btn--primary', downloadDoc),
@@ -920,9 +992,19 @@
         state = loadState();
         if (!Array.isArray(state.custom)) state.custom = [];
         state.design = Object.assign({}, defaultState().design, state.design);
+        var d = state.design;
+        var binding = DATA.bindings.find(function (b) { return b.id === d.binding; });
+        if (!binding || (d.size && !binding.sizes.some(function (s) { return s.id === d.size; }))) {
+            d.binding = '';
+            d.size = '';
+        }
+        if (d.quantity !== '10') d.quantity = '1';
+        if (binding && binding.cover === 'hard') d.lamination = 'matte';
+        else if (!d.binding || (d.lamination !== 'matte' && d.lamination !== 'gloss')) d.lamination = 'none';
         state.contacts = Object.assign({}, defaultState().contacts, state.contacts);
-        if (state.heroName) screenToc();
-        else screenStart();
+        if (!state.heroName) screenStart();
+        else if (window.location.hash === '#lb-app') screenDesign();
+        else screenToc();
     }
 
     fetch('life-book-data.json')

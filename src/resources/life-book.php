@@ -195,13 +195,22 @@ if ($action === 'start') {
 
     // Оформление: значения только из life-book-data.json
     $design = isset($in['design']) && is_array($in['design']) ? $in['design'] : array();
+    $quantity = isset($design['quantity']) && in_array($design['quantity'], array('10', 10), true) ? 10 : 1;
     $binding = '';
     $size = '';
+    $basePrice = 0;
+    $lamination = 'none';
     foreach ($data['bindings'] as $b) {
         foreach ($b['sizes'] as $s) {
             if (isset($design['size']) && $design['size'] === $s['id']) {
                 $binding = $b['id'];
                 $size = $s['id'];
+                $basePrice = $s['prices'][$quantity];
+                if ($b['cover'] === 'hard') {
+                    $lamination = 'matte';
+                } elseif (isset($design['lamination']) && in_array($design['lamination'], array('matte', 'gloss'), true)) {
+                    $lamination = $design['lamination'];
+                }
             }
         }
     }
@@ -246,6 +255,9 @@ if ($action === 'start') {
         'design' => array(
             'binding' => $binding,
             'size' => $size,
+            'quantity' => $quantity,
+            'lamination' => $lamination,
+            'basePrice' => $basePrice,
             'font' => $fontId,
             'coverText' => lb_cut(isset($design['coverText']) ? trim($design['coverText']) : '', 100),
         ),
@@ -367,15 +379,19 @@ $doc .= '</body></html>';
 file_put_contents($dir . '/answers.doc', "\xEF\xBB\xBF" . $doc);
 
 // Названия оформления для письма
-$bindName = '';
-$sizeName = '';
+$bookLabel = isset($data['retiredSizes'][$meta['design']['size']]) ? $data['retiredSizes'][$meta['design']['size']] : '';
 foreach ($data['bindings'] as $b) {
     foreach ($b['sizes'] as $s) {
         if ($s['id'] === $meta['design']['size']) {
-            $bindName = $b['name'];
-            $sizeName = $s['name'];
+            $bookLabel = $b['name'] . ', ' . $s['name'];
         }
     }
+}
+$quote = '';
+if (isset($meta['design']['basePrice'], $meta['design']['quantity'], $meta['design']['lamination'])) {
+    $quote = '<br>Формат: А5, тираж: ' . (int)$meta['design']['quantity'] . ' экз.'
+        . '<br>Базовая цена с НДС: ' . number_format($meta['design']['basePrice'], 0, ',', ' ') . ' ₽'
+        . '<br>Обложка: ' . $h($data['laminations'][$meta['design']['lamination']]);
 }
 $fontName = '';
 foreach ($data['fonts'] as $f) {
@@ -412,7 +428,7 @@ $mail->Body = 'Герой книги: ' . $h($meta['heroName'])
     . '<br>Заказчик: ' . $h($meta['contacts']['name'])
     . '<br>Телефон: ' . $h($meta['contacts']['phone'])
     . '<br>Почта: ' . ($meta['contacts']['email'] !== '' ? $h($meta['contacts']['email']) : 'не указана')
-    . '<br>Переплёт: ' . $h($bindName . ', ' . $sizeName)
+    . '<br>Переплёт: ' . $h($bookLabel) . $quote
     . '<br>Шрифт: ' . $h($fontName)
     . '<br>Надпись на обложке: ' . $h($meta['design']['coverText'])
     . '<br>Ответов: ' . (int)$meta['answers_count'] . ' из 50, своих вопросов: ' . (int)$meta['custom_count']

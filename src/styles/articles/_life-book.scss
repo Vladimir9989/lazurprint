@@ -329,16 +329,6 @@
 }
 
 /* цены */
-.lb-notice {
-    display: inline-block;
-    margin: 0 0 20px;
-    padding: 12px 18px;
-    background: #fff4d6;
-    border: 1px dashed #d2a63a;
-    border-radius: 12px;
-    font-size: 16px;
-}
-
 .lb-prices {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -881,22 +871,23 @@
     }
 }
 
-.lb-binds {
+.lb-book-choice {
     display: grid;
-    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 12px 16px;
     margin: 16px 0;
-}
-
-.lb-bind {
     padding: 16px 18px;
     border: 1px solid var(--lb-line);
     border-radius: 18px;
     background: #fff;
 
-    &__title {
-        margin: 0 0 10px;
-        font-size: 20px;
-        color: var(--lb-wine);
+    .lb-label {
+        margin-top: 0;
+    }
+
+    .lb-note {
+        grid-column: 1 / -1;
+        margin: 0;
     }
 }
 
