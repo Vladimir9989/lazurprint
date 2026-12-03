@@ -25,3 +25,7 @@ docs/ozon/
 
 # Сырые картинки от генератора (GPT) — после обработки удаляются
 docs/image-prompts/out/
+
+# Личные данные: список клиентов и переписка — в git не кладём
+docs/growth/clients-fired-managers.xls
+docs/tele7-ad/perepiska-serebrennikova.png
