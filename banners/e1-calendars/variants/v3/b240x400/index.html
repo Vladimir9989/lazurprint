@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=240">
+<title>Лазурь — календари (240x400, v3)</title>
+<style>
+html,body{margin:0;padding:0;overflow:hidden;background:#081f5c}
+*{box-sizing:border-box}
+a{display:block;position:relative;width:240px;height:400px;overflow:hidden;background:#081f5c;border:1px solid #3E77FB;font-family:Arial,Helvetica,sans-serif;text-decoration:none;color:#fff}
+.s{position:absolute;left:0;top:0;width:238px;height:398px}
+.s img{position:absolute;left:0;top:0;display:block;width:238px;height:190px;object-fit:cover}
+.s p{position:absolute;margin:0;font-weight:700}
+.s1{animation:a1 8s infinite}
+.s2{animation:a2 8s infinite}
+@keyframes a1{0%,46%{opacity:1}52%,94%{opacity:0}100%{opacity:1}}
+@keyframes a2{0%,46%{opacity:0}52%,94%{opacity:1}100%{opacity:0}}
+.f{position:absolute;margin:0}
+.qr{position:absolute}.qr img{display:block;width:99px;height:99px}
+.brand{position:absolute}.brand i{display:block;font-style:normal;color:#9fb8ff;line-height:1.2}.brand b{display:block;letter-spacing:.5px;line-height:1.05}
+.ph{position:absolute;font-weight:700;white-space:nowrap}
+.s p.h{left:12px;top:200px;width:216px;font-size:17px;line-height:1.15}
+.qr{left:12px;top:244px}.brand{left:116px;top:250px}.brand i{font-size:10px}.brand b{font-size:21px}
+.ph{left:12px;bottom:12px;font-size:15px}
+.s p.sub{font-weight:400}
+</style>
+</head>
+<body>
+<a href="%banner.reference_mrc_user1%" target="%banner.target%">
+  <div class="s s1"><img src="s1.jpg" alt=""><p class="h">Ваш бренд в каждом дне</p></div>
+  <div class="s s2"><img src="s2.jpg" alt=""><p class="h">Время печатать успех!</p></div>
+  <div class="qr"><img src="qr.svg" alt=""></div>
+  <div class="brand"><i>Типография</i><b>ЛАЗУРЬ</b></div>
+  <div class="ph">+7 (343) 227-23-23</div>
+</a>
+</body>
+</html>

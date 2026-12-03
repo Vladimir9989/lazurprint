@@ -19,3 +19,9 @@
 /ai-config.php
 
 .playwright-mcp/
+
+# Озон: рабочие материалы, в git и на хостинг не идут
+docs/ozon/
+
+# Сырые картинки от генератора (GPT) — после обработки удаляются
+docs/image-prompts/out/
