@@ -105,6 +105,7 @@ npm run new-page -- article|news "Заголовок" --prefix xyz [--desc "..."
 - `--color-primary` `#3E77FB` (фирменный синий), акцент `#6de2eb` (циан), заголовки `--color-galaxy` `#081f5c`, текст `#333`/`--color-dim-gray`. Градиент-акцент `linear-gradient(135deg, #3E77FB, #6de2eb)`.
 - Хедер белый, футер светло-голубой.
 - **Логотип:** `logo_Lazur.svg` (белый, со слоганом) — только на **тёмный** фон; `logo_Lazur_01.png` (синий) — на **светлый** (хедер/футер).
+- **Подсветка карточки за курсором:** миксин `@include spotlight()` (`_mixin.scss`, занимает `::before`) + класс `js-spotlight` на элементе (координаты пишет `src/js/components/spotlight.js` в `app.js`). Так сделаны блоки консультации, контактов главной (`_contacts-hub.scss`) и отзывов.
 
 ## Важное
 
