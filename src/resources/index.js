@@ -175,3 +175,115 @@
         if (e.key === 'Escape') benefitModal.classList.remove('benefit-modal--active');
     });
 })();
+
+// Блок «Контакты» (.contacts-hub): статус «работаем / не работаем» по времени Екатеринбурга,
+// кнопка «Скопировать» у почты, адреса-кнопки переключают карту «Наши офисы» (сама карта — map.js).
+(function () {
+    const status = document.querySelector('[data-work-status]');
+    const statusText = status && status.querySelector('[data-work-status-text]');
+
+    if (status && statusText) {
+        // нерабочие праздники с постоянной датой (переносы выходных по годам не учитываем)
+        const HOLIDAYS = ['01-01', '01-02', '01-03', '01-04', '01-05', '01-06', '01-07', '01-08',
+            '02-23', '03-08', '05-01', '05-09', '06-12', '11-04'];
+        const OPEN = 9;
+        const CLOSE = 18;
+        const DAY_NAMES = ['в воскресенье', 'в понедельник', 'во вторник', 'в среду', 'в четверг', 'в пятницу', 'в субботу'];
+
+        const pad = function (n) { return (n < 10 ? '0' : '') + n; };
+        // Екатеринбург — UTC+5 без перехода на летнее время: getUTC* этой даты = местное время
+        const ekbNow = function () { return new Date(Date.now() + 5 * 3600 * 1000); };
+        const isWorkDay = function (d) {
+            const wd = d.getUTCDay();
+            if (wd === 0 || wd === 6) return false;
+            return HOLIDAYS.indexOf(pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate())) === -1;
+        };
+
+        const update = function () {
+            const now = ekbNow();
+            const hours = now.getUTCHours() + now.getUTCMinutes() / 60;
+
+            if (isWorkDay(now) && hours >= OPEN && hours < CLOSE) {
+                status.dataset.state = 'open';
+                statusText.textContent = 'Сейчас работаем — до 18:00 по Екатеринбургу';
+                return;
+            }
+
+            // ближайший рабочий день: сегодня (если ещё утро) или следующий
+            const next = new Date(now.getTime());
+            if (!(isWorkDay(now) && hours < OPEN)) {
+                for (let i = 0; i < 20; i++) {
+                    next.setUTCDate(next.getUTCDate() + 1);
+                    if (isWorkDay(next)) break;
+                }
+            }
+            const startOf = function (d) { return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
+            const diff = Math.round((startOf(next) - startOf(now)) / 86400000);
+            const when = diff === 0 ? 'сегодня' : diff === 1 ? 'завтра' : DAY_NAMES[next.getUTCDay()];
+
+            status.dataset.state = 'closed';
+            statusText.textContent = 'Сейчас не работаем — откроемся ' + when + ' в 9:00 по Екатеринбургу';
+        };
+
+        update();
+        setInterval(update, 60 * 1000);
+    }
+
+    // «Скопировать» почту
+    const copyFallback = function (text) {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(area);
+        return ok;
+    };
+
+    document.querySelectorAll('[data-copy]').forEach(function (btn) {
+        const label = btn.querySelector('[data-copy-text]') || btn;
+        const initial = label.textContent;
+        let timer = null;
+
+        const show = function (text, done) {
+            label.textContent = text;
+            btn.classList.toggle('is-done', done);
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+                label.textContent = initial;
+                btn.classList.remove('is-done');
+            }, 2000);
+        };
+
+        btn.addEventListener('click', function () {
+            const text = btn.dataset.copy;
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(function () {
+                    show('Скопировано ✓', true);
+                }, function () {
+                    const ok = copyFallback(text);
+                    show(ok ? 'Скопировано ✓' : 'Не получилось', ok);
+                });
+            } else {
+                const ok = copyFallback(text);
+                show(ok ? 'Скопировано ✓' : 'Не получилось', ok);
+            }
+        });
+    });
+
+    // Адрес → выбрать офис на карте и прокрутить к ней
+    const mapBlock = document.getElementById('map');
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    document.querySelectorAll('[data-show-office]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const office = document.querySelector('.offices__item[data-office="' + btn.dataset.showOffice + '"]');
+            if (office) office.click();
+            if (mapBlock) mapBlock.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+        });
+    });
+})();

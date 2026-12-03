@@ -1,14 +1,28 @@
+// Отзывы (html/reviews.html, 25 страниц): слайдер карточек с буквой-аватаркой.
+// Длинный отзыв обрезан до 4 строк; «Читать дальше» открывает полную карточку поверх страницы
+// (.reviews-pop, абсолютная, создаётся в resources/work.js) — соседние блоки не сдвигаются.
+
+$rv-ease: cubic-bezier(0.22, 1, 0.36, 1);
+$rv-accent: #3E77FB;
+
 .reviews {
-    padding: 50px 0 70px;
+    padding: 56px 0 50px;
     background: linear-gradient(180deg, #ffffff 0%, #f4f8ff 100%);
 
     @include md {
-        padding: 30px 0 45px;
+        padding: 34px 0 30px;
+    }
+
+    &__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
     }
 
     &__title {
         position: relative;
-        margin: 0 0 6px;
+        margin: 0;
         padding-left: 30px;
         font-size: 28px;
         font-weight: 800;
@@ -32,86 +46,262 @@
         }
     }
 
-    &__list {
-        @include listReset;
-        box-sizing: border-box;
+    &__nav {
         display: flex;
-        align-items: start;
-        flex-wrap: wrap;
-        gap: 20px;
-        padding: 30px 15px;
-        overflow: hidden;
+        gap: 10px;
+    }
 
-        @include lg {
-            flex-direction: column;
+    &__arrow {
+        @include btnReset;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        color: $rv-accent;
+        background: #fff;
+        border: 1px solid #dfe7fb;
+        border-radius: 50%;
+        box-shadow: 0 10px 24px -16px rgba(30, 60, 150, 0.45);
+        transition: background 0.3s ease, color 0.3s ease, transform 0.35s $rv-ease, opacity 0.3s ease;
+
+        svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        &:hover,
+        &:focus-visible {
+            color: #fff;
+            background: linear-gradient(135deg, #3E77FB, #6de2eb);
+            border-color: transparent;
+            transform: translateY(-2px);
+        }
+
+        &:focus-visible {
+            outline: 3px solid rgba(62, 119, 251, 0.45);
+            outline-offset: 2px;
+        }
+
+        &--disabled {
+            opacity: 0.35;
+            pointer-events: none;
+        }
+
+        @include md {
+            width: 40px;
+            height: 40px;
         }
     }
 
-    &__item {
+    // контейнер Swiper; отступы сверху/снизу — чтобы тени и подъём карточки при наведении не обрезались
+    &__list {
+        box-sizing: border-box;
+        padding: 26px 15px 34px;
+    }
+
+    &__swiper-wrapper {
+        align-items: stretch;
+    }
+
+    &__item.swiper-slide {
+        display: flex;
+        height: auto;
+    }
+
+    &__card {
+        @include spotlight(rgba(62, 119, 251, 0.12));
         display: flex;
         flex-direction: column;
-        box-sizing: border-box;
-        flex-shrink: 0;
-        gap: 20px;
-        padding: 20px;
-        background: #ffffff;
-        border-radius: 16px;
-        box-shadow: 0 10px 30px rgba(62, 119, 251, 0.08);
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-        cursor: pointer;
+        gap: 14px;
+        width: 100%;
+        padding: 24px 24px 20px;
+        background: #fff;
+        border: 1px solid #e3e9fb;
+        border-radius: 22px;
+        transition: transform 0.45s $rv-ease, box-shadow 0.35s ease, border-color 0.3s ease;
+
+        // декоративная кавычка в углу
+        &::after {
+            content: '\201D';
+            position: absolute;
+            top: 6px;
+            right: 20px;
+            z-index: -1;
+            font-family: Georgia, serif;
+            font-size: 76px;
+            line-height: 1;
+            color: rgba(62, 119, 251, 0.12);
+            pointer-events: none;
+        }
 
         &:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 16px 40px rgba(62, 119, 251, 0.14);
+            transform: translateY(-5px);
+            border-color: rgba(62, 119, 251, 0.4);
+            box-shadow: 0 26px 44px -24px rgba(30, 60, 150, 0.32);
         }
 
-        @include lg {
-            width: calc(100% - 20px);
+        @include md {
+            padding: 20px 18px 16px;
+            border-radius: 20px;
         }
     }
 
-    &__item-top {
+    &__head {
         display: flex;
-        align-items: start;
-        gap: 20px;
-        font-weight: 700;
+        align-items: center;
+        gap: 14px;
+        padding-right: 34px;
     }
 
-    &__item-bottom {
-        font-size: 14px;
-        color: var(--color-nobel);
-        font-weight: 400;
-
-        &--active {
-            height: 25px;
-            overflow: hidden;
-        }
-    }
-
-    &__item-more {
-        font-size: 14px;
-        color: var(--color-nobel);
-        display: none;
-
-        &--active {
-            display: block;
-        }
-    }
-
-    &__item-icon {
+    &__avatar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
         flex-shrink: 0;
+        width: 48px;
+        height: 48px;
+        font-size: 20px;
+        font-weight: 800;
+        line-height: 1;
+        color: #fff;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #3E77FB, #6de2eb);
+        box-shadow: 0 8px 18px -8px rgba(30, 60, 150, 0.55), inset 0 0 0 3px rgba(255, 255, 255, 0.22);
 
-        & img {
-            border-radius: 50%;
+        &--c2 { background: linear-gradient(135deg, #6a5cff, #3E77FB); }
+        &--c3 { background: linear-gradient(135deg, #0fa89a, #5fd8e0); }
+        &--c4 { background: linear-gradient(135deg, #f0753c, #f6b24a); }
+        &--c5 { background: linear-gradient(135deg, #e2497f, #f39079); }
+        &--c6 { background: linear-gradient(135deg, #081f5c, #3E77FB); }
+    }
+
+    &__who {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    &__name {
+        font-size: 17px;
+        font-weight: 800;
+        color: var(--color-galaxy);
+        overflow-wrap: anywhere;
+    }
+
+    &__meta {
+        font-size: 13px;
+        color: #7a86a8;
+    }
+
+    &__text {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.6;
+        color: #4a5568;
+        display: -webkit-box;
+        -webkit-line-clamp: 4;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+
+        &--full {
+            display: block;
+            -webkit-line-clamp: unset;
+            overflow: visible;
+        }
+    }
+
+    // кнопка видна только у обрезанных отзывов (класс ставит work.js)
+    &__more {
+        @include btnReset;
+        display: none;
+        align-items: center;
+        gap: 6px;
+        align-self: flex-start;
+        margin-top: auto;
+        padding: 4px 0;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        color: $rv-accent;
+
+        &::after {
+            content: '→';
+            transition: transform 0.35s $rv-ease;
         }
 
+        &:hover::after {
+            transform: translateX(4px);
+        }
+
+        &:focus-visible {
+            outline: 2px solid rgba(62, 119, 251, 0.5);
+            outline-offset: 3px;
+            border-radius: 4px;
+        }
+    }
+
+    &__card--long &__more {
+        display: inline-flex;
     }
 }
 
-.swiper-pagination-reviews {
-    padding: 5px;
-    background-color: var(--color-dark-gray);
+// Полный отзыв поверх страницы: та же карточка, растёт вниз, ничего не сдвигает
+.reviews-pop {
     position: absolute;
-    z-index: 10;
-    border-radius: 5px;
+    z-index: 14; // ниже шапки (15+) и модалок
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 24px 24px 18px;
+    background: #fff;
+    border: 1px solid rgba(62, 119, 251, 0.4);
+    border-radius: 22px;
+    box-shadow: 0 40px 80px -30px rgba(8, 31, 92, 0.45), 0 0 0 6px rgba(62, 119, 251, 0.06);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+    transform-origin: top center;
+    transition: opacity 0.22s ease, transform 0.3s $rv-ease, visibility 0s linear 0.3s;
+
+    &.is-open {
+        visibility: visible;
+        opacity: 1;
+        transform: none;
+        transition-delay: 0s;
+    }
+
+    .reviews__text {
+        max-height: 55vh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding-right: 4px;
+    }
+
+    .reviews__more {
+        display: inline-flex;
+
+        &::after {
+            content: '↑';
+        }
+
+        &:hover::after {
+            transform: translateY(-3px);
+        }
+    }
+
+    @include md {
+        padding: 20px 18px 14px;
+        border-radius: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reviews__card,
+    .reviews__arrow,
+    .reviews-pop {
+        transition: none;
+    }
 }

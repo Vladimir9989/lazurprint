@@ -1,0 +1,517 @@
+@import 'variables';
+@import 'mixin';
+
+// Контакты на главной (index.html, .contacts-hub): «бенто»-сетка карточек.
+// Тёмная карточка телефона на две строки, почта с кнопкой «Скопировать», режим работы,
+// адреса-кнопки, переключающие карту «Наши офисы» ниже. JS — в конце resources/index.js.
+// Страница contacts.html использует старые классы .contacts__item/.contacts__list (_contacts.scss) — их не трогаем.
+
+$hub-ease: cubic-bezier(0.22, 1, 0.36, 1);
+$hub-accent: #3E77FB;
+
+.contacts-hub {
+    padding: 70px 0 60px;
+
+    @include lg {
+        padding: 48px 0 40px;
+    }
+
+    @include md {
+        padding: 36px 0 28px;
+    }
+
+    &__head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px 24px;
+        margin-bottom: 36px;
+
+        @include md {
+            margin-bottom: 24px;
+        }
+    }
+
+    // перебиваем отступ общего заголовка .contacts__title
+    &__title.contacts__title {
+        margin: 0;
+    }
+
+    &__status {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        padding: 9px 16px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--color-galaxy);
+        background: #fff;
+        border: 1px solid #e3e9fb;
+        border-radius: 999px;
+        box-shadow: 0 8px 24px -14px rgba(30, 60, 150, 0.35);
+    }
+
+    &__status-dot {
+        position: relative;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: $hub-accent;
+
+        [data-state='open'] & {
+            background: #22b35e;
+
+            &::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                border-radius: 50%;
+                background: #22b35e;
+                animation: hub-pulse 1.8s ease-out infinite;
+            }
+        }
+
+        [data-state='closed'] & {
+            background: #f08a3c;
+        }
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        grid-auto-rows: minmax(0, auto);
+        gap: 20px;
+
+        @include xl {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        @include mg {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+}
+
+// ---------- Общая карточка ----------
+.hub-card {
+    @include spotlight(rgba(62, 119, 251, 0.12));
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 30px;
+    background: #fff;
+    border: 1px solid #e3e9fb;
+    border-radius: 26px;
+    transition: transform 0.45s $hub-ease, box-shadow 0.35s ease, border-color 0.3s ease;
+
+    &:hover {
+        transform: translateY(-5px);
+        border-color: rgba(62, 119, 251, 0.4);
+        box-shadow: 0 28px 48px -24px rgba(30, 60, 150, 0.32);
+    }
+
+    @include md {
+        padding: 22px;
+        border-radius: 22px;
+    }
+
+    &__icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 52px;
+        height: 52px;
+        margin-bottom: 12px;
+        color: $hub-accent;
+        background: #edf3ff;
+        border: 1px solid rgba(62, 119, 251, 0.22);
+        border-radius: 16px;
+        transition: background 0.3s ease, color 0.3s ease, transform 0.5s $hub-ease;
+
+        svg {
+            width: 24px;
+            height: 24px;
+        }
+    }
+
+    &:hover &__icon {
+        color: #fff;
+        background: linear-gradient(135deg, #3E77FB, #6de2eb);
+        transform: rotate(-8deg);
+    }
+
+    &__label {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #7a86a8;
+    }
+
+    &__value {
+        font-size: 22px;
+        font-weight: 800;
+        line-height: 1.25;
+        color: var(--color-galaxy);
+        text-decoration: none;
+        overflow-wrap: anywhere;
+
+        @include md {
+            font-size: 19px;
+        }
+    }
+
+    a.hub-card__value:hover {
+        color: $hub-accent;
+    }
+
+    &__note {
+        font-size: 14px;
+        line-height: 1.5;
+        color: #6b7280;
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: auto;
+        padding-top: 14px;
+    }
+
+    &__chip {
+        @include btnReset;
+        display: inline-flex;
+        align-items: center;
+        padding: 9px 16px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        color: #fff;
+        text-decoration: none;
+        background: linear-gradient(135deg, #3E77FB, #5b9bff);
+        border-radius: 12px;
+        transition: transform 0.3s $hub-ease, box-shadow 0.3s ease, background 0.3s ease, color 0.3s ease;
+
+        &:hover,
+        &:focus-visible {
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -10px rgba(62, 119, 251, 0.7);
+        }
+
+        &--ghost {
+            color: $hub-accent;
+            background: #edf3ff;
+
+            &:hover,
+            &:focus-visible {
+                color: $hub-accent;
+                background: #e1ebff;
+                box-shadow: none;
+            }
+        }
+
+        &.is-done {
+            color: #157a40;
+            background: #e3f7eb;
+        }
+    }
+
+    // ---------- Телефон: тёмная, на две строки ----------
+    &--phone {
+        @include spotlight(rgba(109, 226, 235, 0.18), 440px);
+        grid-column: 1 / span 5;
+        grid-row: 1 / span 2;
+        justify-content: center;
+        padding: 40px;
+        color: #fff;
+        background: linear-gradient(140deg, #081f5c 0%, #0f2f7a 55%, #1d4fc4 100%);
+        border-color: transparent;
+        overflow: hidden;
+
+        &:hover {
+            border-color: transparent;
+            box-shadow: 0 30px 56px -24px rgba(8, 31, 92, 0.6);
+        }
+
+        @include xl {
+            grid-column: 1;
+            grid-row: 1 / span 2;
+            padding: 30px;
+        }
+
+        @include mg {
+            grid-row: auto;
+        }
+
+        @include md {
+            padding: 24px 22px;
+        }
+
+        .hub-card__icon {
+            color: #6de2eb;
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.18);
+        }
+
+        .hub-card__label {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .hub-card__note {
+            color: rgba(255, 255, 255, 0.65);
+        }
+    }
+
+    &__aurora {
+        position: absolute;
+        right: -140px;
+        bottom: -160px;
+        z-index: -2;
+        width: 420px;
+        height: 420px;
+        border-radius: 50%;
+        background:
+            radial-gradient(circle at 30% 30%, rgba(109, 226, 235, 0.5), transparent 60%),
+            radial-gradient(circle at 70% 65%, rgba(62, 119, 251, 0.6), transparent 60%);
+        filter: blur(50px);
+        opacity: 0.65;
+        animation: hub-aurora 18s ease-in-out infinite alternate;
+        pointer-events: none;
+    }
+
+    &__phone {
+        margin-top: 4px;
+        font-size: clamp(26px, 1.6vw + 12px, 36px);
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+        color: #fff;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: color 0.25s ease;
+
+        &:hover {
+            color: #6de2eb;
+        }
+
+        &--second {
+            margin-top: 16px;
+            font-size: clamp(20px, 1vw + 12px, 26px);
+        }
+
+        @include sm {
+            white-space: normal;
+        }
+    }
+
+    &__btn {
+        @include btnReset;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 26px;
+        padding: 15px 24px;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 700;
+        color: #081f5c;
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.5);
+        transition: transform 0.35s $hub-ease, background 0.3s ease;
+
+        svg {
+            width: 18px;
+            height: 18px;
+            color: $hub-accent;
+            transition: transform 0.35s $hub-ease;
+        }
+
+        &:hover,
+        &:focus-visible {
+            transform: translateY(-3px);
+            background: #eefcfd;
+
+            svg {
+                transform: translateX(5px);
+            }
+        }
+
+        &:focus-visible {
+            outline: 3px solid #6de2eb;
+            outline-offset: 3px;
+        }
+
+        @include md {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    // ---------- Почта и режим работы ----------
+    &--mail {
+        grid-column: span 4;
+
+        @include xl {
+            grid-column: 2;
+        }
+
+        @include mg {
+            grid-column: auto;
+        }
+    }
+
+    &--hours {
+        grid-column: span 3;
+
+        @include xl {
+            grid-column: 2;
+        }
+
+        @include mg {
+            grid-column: auto;
+        }
+    }
+
+    // ---------- Адреса ----------
+    &--geo {
+        grid-column: span 7;
+
+        @include xl {
+            grid-column: 1 / -1;
+        }
+    }
+
+    &__geo-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+
+        .hub-card__icon {
+            margin-bottom: 0;
+        }
+    }
+
+    &__places {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        width: 100%;
+        margin-top: 16px;
+
+        @include mg {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+}
+
+.hub-place {
+    @include btnReset;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    width: 100%;
+    height: 100%;
+    padding: 16px 16px 14px;
+    font: inherit;
+    text-align: left;
+    background: #f5f8ff;
+    border: 1px solid transparent;
+    border-radius: 16px;
+    transition: background 0.3s ease, border-color 0.3s ease, transform 0.35s $hub-ease;
+
+    &:hover,
+    &:focus-visible {
+        background: #fff;
+        border-color: rgba(62, 119, 251, 0.4);
+        transform: translateY(-2px);
+    }
+
+    &:focus-visible {
+        outline: 3px solid rgba(62, 119, 251, 0.45);
+        outline-offset: 2px;
+    }
+
+    &__tag {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: $hub-accent;
+    }
+
+    &__city {
+        font-size: 17px;
+        font-weight: 800;
+        color: var(--color-galaxy);
+    }
+
+    &__addr {
+        font-size: 14px;
+        line-height: 1.45;
+        color: #5b6478;
+    }
+
+    &__go {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: auto;
+        padding-top: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        color: $hub-accent;
+
+        &::after {
+            content: '→';
+            transition: transform 0.35s $hub-ease;
+        }
+    }
+
+    &:hover &__go::after {
+        transform: translateX(4px);
+    }
+}
+
+@keyframes hub-pulse {
+    from {
+        transform: scale(1);
+        opacity: 0.6;
+    }
+
+    to {
+        transform: scale(2.8);
+        opacity: 0;
+    }
+}
+
+@keyframes hub-aurora {
+    from {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    to {
+        transform: translate3d(-50px, -40px, 0) scale(1.12);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hub-card,
+    .hub-card__icon,
+    .hub-place {
+        transition: none;
+    }
+
+    .hub-card__aurora,
+    .contacts-hub__status-dot::after {
+        animation: none;
+    }
+}

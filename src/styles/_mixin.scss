@@ -35,6 +35,30 @@
     }
 }
 
+// Подсветка карточки за курсором (приём из портфолио vladimirdev.ru).
+// Координаты --mx/--my пишет src/js/components/spotlight.js элементам с классом .js-spotlight.
+// Пятно лежит под содержимым (z-index: -1 внутри isolation: isolate), занимает ::before.
+@mixin spotlight($color: rgba(62, 119, 251, 0.14), $size: 380px) {
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.35s ease;
+        background: radial-gradient($size circle at var(--mx, 50%) var(--my, 0%), $color, transparent 60%);
+    }
+
+    &:hover::before {
+        opacity: 1;
+    }
+}
+
 @mixin xxl() {
     @media (max-width: $breakpoint_xxl) {
         @content;

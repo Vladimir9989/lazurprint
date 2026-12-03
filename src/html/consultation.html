@@ -1,57 +1,74 @@
-<section class="consultation-faq">
-            <div class="consultation-faq__container container">
-                <!-- Секция консультации -->
-                <div class="consultation-faq__section consultation-faq__consultation">
-                    <div class="consultation-faq__header">
-                        Нужна консультация?
-                    </div>
-                    <div class="consultation-faq__content">
-                        <p class="consultation-faq__text">
-                            Подробно расскажем о наших услугах, видах работ и типовых проектах,
-                            рассчитаем стоимость и подготовим индивидуальное предложение!
-                        </p>
-                        <div class="consultation-faq__action">
-                            <button data-open-form class="consultation-faq__btn consultation__btn">
-                                <span>Задать вопрос</span>
-                            </button>
-                        </div>
+<section class="consult" aria-labelledby="consult-title">
+            <div class="container consult__grid">
+                <div class="consult__main js-spotlight">
+                    <span class="consult__aurora" aria-hidden="true"></span>
+                    <span class="consult__eyebrow">
+                        <span class="consult__dot" aria-hidden="true"></span>
+                        Менеджеры на связи пн–пт, 9:00–18:00
+                    </span>
+                    <h2 class="consult__title" id="consult-title">Нужна консультация?</h2>
+                    <p class="consult__text">
+                        Подробно расскажем о наших услугах, видах работ и типовых проектах,
+                        рассчитаем стоимость и подготовим индивидуальное предложение!
+                    </p>
+                    <ul class="consult__chips list-reset">
+                        <li class="consult__chip">Расчёт стоимости</li>
+                        <li class="consult__chip">Подбор бумаги и отделки</li>
+                        <li class="consult__chip">Помощь с макетом</li>
+                    </ul>
+                    <div class="consult__actions">
+                        <button type="button" data-open-form class="consult__btn consultation__btn">
+                            <span>Задать вопрос</span>
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2"
+                                    stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </button>
+                        <a href="tel:88007079540" class="consult__phone">
+                            <span class="consult__phone-label">или позвоните</span>
+                            <span class="consult__phone-value">8 (800) 707-95-40</span>
+                        </a>
                     </div>
                 </div>
 
-                <!-- Секция FAQ ссылок -->
-                <div class="consultation-faq__links">
-                    <a href="faq.html" class="consultation-faq__link">
-                        <div class="consultation-faq__link-icon">
-                            <img src="images/img/logo/icons8-вопрос-100.png" alt="Часто задаваемые вопросы" srcset="">
-                        </div>
-                        <div class="consultation-faq__link-content">
-                            <span class="consultation-faq__link-title">Часто задаваемые вопросы</span>
-                            <span class="consultation-faq__link-description">Найдите ответы на популярные вопросы о
-                                наших услугах</span>
-                        </div>
-                        <div class="consultation-faq__link-arrow">
-                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2.5"
-                                    stroke-linecap="round" stroke-linejoin="round" />
+                <div class="consult__side">
+                    <a href="faq.html" class="consult-link js-spotlight">
+                        <span class="consult-link__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.1A8.5 8.5 0 1 1 21 12Z"
+                                    stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                                <path d="M9.8 9.6a2.3 2.3 0 0 1 4.4.9c0 1.6-2.2 1.9-2.2 3.2" stroke="currentColor"
+                                    stroke-width="1.8" stroke-linecap="round" />
+                                <circle cx="12" cy="16.4" r="1" fill="currentColor" />
                             </svg>
-                        </div>
+                        </span>
+                        <span class="consult-link__body">
+                            <span class="consult-link__title">Часто задаваемые вопросы</span>
+                            <span class="consult-link__desc">Найдите ответы на популярные вопросы о наших услугах</span>
+                        </span>
+                        <svg class="consult-link__go" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
                     </a>
 
-                    <a href="articles19.html" class="consultation-faq__link">
-                        <div class="consultation-faq__link-icon consultation-faq__link-icon--warning">
-                            <img src="images/img/logo/icons8-ошибка-100.png" alt="Часто встречающиеся ошибки">
-                        </div>
-                        <div class="consultation-faq__link-content">
-                            <span class="consultation-faq__link-title">Часто встречающиеся ошибки</span>
-                            <span class="consultation-faq__link-description">Как избежать проблем при подготовке
-                                макетов</span>
-                        </div>
-                        <div class="consultation-faq__link-arrow">
-                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2.5"
-                                    stroke-linecap="round" stroke-linejoin="round" />
+                    <a href="articles19.html" class="consult-link consult-link--warn js-spotlight">
+                        <span class="consult-link__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M10.3 4.2 2.6 17.6A2 2 0 0 0 4.3 20.6h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0Z"
+                                    stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                                <path d="M12 9.5v4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                                <circle cx="12" cy="16.8" r="1" fill="currentColor" />
                             </svg>
-                        </div>
+                        </span>
+                        <span class="consult-link__body">
+                            <span class="consult-link__title">Часто встречающиеся ошибки</span>
+                            <span class="consult-link__desc">Как избежать проблем при подготовке макетов</span>
+                        </span>
+                        <svg class="consult-link__go" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
                     </a>
                 </div>
             </div>
