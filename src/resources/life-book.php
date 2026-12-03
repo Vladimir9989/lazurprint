@@ -252,6 +252,8 @@ if ($action === 'start') {
         'heroName' => $heroName,
         'who' => $who,
         'contacts' => array('name' => $cName, 'phone' => $cPhone, 'email' => $cEmail),
+        // Факт согласия: когда дано и на какую редакцию soglasie-kniga-zhizni.html (дата редакции в документе)
+        'consent' => array('at' => date('c'), 'version' => '2026-12-03', 'doc' => 'soglasie-kniga-zhizni.html'),
         'design' => array(
             'binding' => $binding,
             'size' => $size,

@@ -1,0 +1,522 @@
+/* ============================================================
+   Новость «Книга о вашей жизни: история семьи в 50 вопросах» (news65.html)
+   Индивидуальный стиль материала. Префикс .kzn- чтобы не пересекаться
+   с остальными оформлениями статей/новостей.
+   Палитра «старая фотография»: сепия (тёмно-коричневый #6e4a2e) + пудрово-розовый
+   (#c9837a / #f3dcd6) на кремовом фоне #fbf6ef. Отличается от винного .lb- (сама услуга),
+   шоколад+карамель, терракоты .expo- и синих/зелёных соседей.
+   ============================================================ */
+
+.kzn-article {
+    --kzn-ink: #3b2a1e;
+    --kzn-accent: #6e4a2e;
+    --kzn-accent-dark: #553820;
+    --kzn-accent2: #c9837a;
+    --kzn-powder: #f3dcd6;
+    --kzn-bg: #fbf6ef;
+    --kzn-line: rgba(110, 74, 46, 0.18);
+    --kzn-radius: 22px;
+    --kzn-shadow-soft: 0 8px 22px rgba(59, 42, 30, 0.1);
+    color: var(--color-night-rider);
+
+    .news__title {
+        font-size: clamp(28px, 3.6vw, 44px);
+        line-height: 1.16;
+        color: var(--kzn-ink);
+    }
+
+    a:not([class]) {
+        color: var(--kzn-accent);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+
+        &:hover {
+            color: var(--kzn-accent2);
+        }
+    }
+
+    figure {
+        margin: 0;
+    }
+}
+
+/* ---------- HERO ---------- */
+.kzn-hero {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: center;
+    margin: 26px 0 24px;
+    padding: 40px;
+    border-radius: 30px;
+    border: 1px solid var(--kzn-line);
+    background: var(--kzn-bg);
+
+    @include lg {
+        grid-template-columns: 1fr;
+    }
+
+    @include md {
+        padding: 26px 20px;
+        border-radius: 20px;
+        gap: 26px;
+    }
+
+    &__blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(55px);
+        pointer-events: none;
+        opacity: 0.3;
+
+        &--1 {
+            width: 300px;
+            height: 300px;
+            top: -100px;
+            right: -50px;
+            background: var(--kzn-accent2);
+        }
+
+        &--2 {
+            width: 240px;
+            height: 240px;
+            bottom: -110px;
+            left: -60px;
+            background: #d8b48a;
+        }
+    }
+
+    &__text,
+    &__media {
+        position: relative;
+        z-index: 1;
+    }
+
+    &__media img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: var(--kzn-radius);
+        box-shadow: var(--kzn-shadow-soft);
+    }
+
+    &__eyebrow {
+        display: inline-block;
+        padding: 7px 16px;
+        margin-bottom: 18px;
+        border-radius: 50px;
+        background: var(--color-white);
+        box-shadow: var(--kzn-shadow-soft);
+        color: var(--kzn-accent);
+        font-weight: 700;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    &__lead {
+        margin-bottom: 24px;
+        font-size: 18px;
+        line-height: 1.6;
+        color: var(--kzn-ink);
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+}
+
+.kzn-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 12px 24px;
+    border: 2px solid var(--kzn-accent);
+    border-radius: 999px;
+    background: var(--kzn-accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+
+    &:hover {
+        background: var(--kzn-accent-dark);
+        border-color: var(--kzn-accent-dark);
+        color: #fff;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--kzn-accent2);
+        outline-offset: 3px;
+    }
+
+    &--ghost {
+        background: transparent;
+        color: var(--kzn-accent);
+
+        &:hover {
+            background: var(--kzn-powder);
+            border-color: var(--kzn-accent);
+            color: var(--kzn-accent-dark);
+        }
+    }
+
+    @include md {
+        width: 100%;
+    }
+}
+
+/* ---------- Чипы-навигация ---------- */
+.kzn-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 40px;
+
+    a {
+        padding: 8px 16px;
+        border: 1px solid var(--kzn-line);
+        border-radius: 999px;
+        background: #fff;
+        color: var(--kzn-accent);
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background-color 0.2s ease;
+
+        &:hover {
+            background: var(--kzn-powder);
+        }
+    }
+}
+
+/* ---------- Разделы ---------- */
+.kzn-section {
+    margin-bottom: 48px;
+    scroll-margin-top: 100px;
+
+    &__title {
+        position: relative;
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        font-size: clamp(22px, 2.6vw, 30px);
+        color: var(--kzn-ink);
+
+        &::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 64px;
+            height: 3px;
+            border-radius: 2px;
+            background: linear-gradient(90deg, var(--kzn-accent), var(--kzn-accent2));
+        }
+    }
+
+    &__text {
+        margin-bottom: 14px;
+        font-size: 17px;
+        line-height: 1.7;
+    }
+}
+
+.kzn-split {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 36px;
+    align-items: center;
+
+    @include lg {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+}
+
+// Фото в духе «карточки из альбома»: белое поле и лёгкий наклон
+.kzn-photo {
+    padding: 10px 10px 14px;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: var(--kzn-shadow-soft);
+    transform: rotate(-1.5deg);
+
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 3px;
+    }
+
+    @include lg {
+        max-width: 420px;
+        margin: 0 auto;
+    }
+}
+
+/* ---------- Карточки «кому» ---------- */
+.kzn-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+
+    @include lg {
+        grid-template-columns: 1fr;
+    }
+}
+
+.kzn-card {
+    padding: 22px;
+    border: 1px solid var(--kzn-line);
+    border-top: 4px solid var(--kzn-accent2);
+    border-radius: 16px;
+    background: var(--kzn-bg);
+
+    &__title {
+        margin-bottom: 8px;
+        font-size: 18px;
+        color: var(--kzn-ink);
+    }
+
+    p {
+        font-size: 16px;
+        line-height: 1.55;
+    }
+}
+
+/* ---------- Таймлайн ---------- */
+.kzn-timeline {
+    position: relative;
+    margin: 0 0 24px;
+    padding: 0;
+    list-style: none;
+    counter-reset: kzn-step;
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: 8px;
+        bottom: 8px;
+        left: 19px;
+        width: 2px;
+        background: var(--kzn-line);
+    }
+
+    li {
+        position: relative;
+        padding: 0 0 22px 60px;
+        counter-increment: kzn-step;
+
+        &::before {
+            content: counter(kzn-step);
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--kzn-accent);
+            color: #fff;
+            font-weight: 700;
+        }
+
+        &:last-child {
+            padding-bottom: 0;
+        }
+    }
+
+    h3 {
+        margin-bottom: 6px;
+        padding-top: 8px;
+        font-size: 19px;
+        color: var(--kzn-ink);
+    }
+
+    p {
+        font-size: 16px;
+        line-height: 1.6;
+    }
+}
+
+.kzn-promises {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        padding: 10px 16px;
+        border-radius: 12px;
+        background: var(--kzn-powder);
+        color: var(--kzn-accent-dark);
+        font-size: 15px;
+        font-weight: 600;
+    }
+}
+
+/* ---------- Вопросы-цитаты ---------- */
+.kzn-quotes {
+    display: grid;
+    gap: 14px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        position: relative;
+        padding: 18px 22px 18px 56px;
+        border-radius: 16px;
+        background: var(--kzn-bg);
+        color: var(--kzn-ink);
+        font-size: 17px;
+        font-style: italic;
+        line-height: 1.55;
+
+        &::before {
+            content: '«';
+            position: absolute;
+            top: 6px;
+            left: 18px;
+            color: var(--kzn-accent2);
+            font-size: 44px;
+            font-style: normal;
+            line-height: 1;
+        }
+    }
+}
+
+/* ---------- Цены ---------- */
+.kzn-prices {
+    margin: 18px 0 14px;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 0;
+        border-bottom: 1px dashed var(--kzn-line);
+        font-size: 17px;
+        color: var(--kzn-ink);
+    }
+
+    small {
+        display: block;
+        margin-top: 2px;
+        color: #7a6a5e;
+        font-size: 14px;
+    }
+
+    b {
+        flex-shrink: 0;
+        color: var(--kzn-accent);
+        font-size: 19px;
+        white-space: nowrap;
+    }
+}
+
+.kzn-note {
+    margin-top: 16px;
+    color: #6b5d52;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* ---------- Советы по фото ---------- */
+.kzn-tips {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        position: relative;
+        margin-bottom: 12px;
+        padding-left: 30px;
+        font-size: 17px;
+        line-height: 1.6;
+
+        &::before {
+            content: '';
+            position: absolute;
+            top: 9px;
+            left: 4px;
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            background: var(--kzn-accent2);
+            transform: rotate(45deg);
+        }
+    }
+}
+
+/* ---------- Финальный призыв ---------- */
+.kzn-cta {
+    margin: 8px 0 20px;
+    padding: clamp(26px, 4vw, 44px);
+    border-radius: 30px;
+    background: linear-gradient(135deg, var(--kzn-accent) 0%, #8c5f3c 60%, var(--kzn-accent2) 130%);
+    color: #fff;
+    text-align: center;
+
+    &__title {
+        margin-bottom: 10px;
+        font-size: clamp(22px, 2.8vw, 32px);
+        font-weight: 700;
+    }
+
+    &__text {
+        max-width: 620px;
+        margin: 0 auto 22px;
+        font-size: 17px;
+        line-height: 1.6;
+        color: #f8ece6;
+    }
+
+    .kzn-hero__actions {
+        justify-content: center;
+    }
+
+    .kzn-btn {
+        background: #fff;
+        border-color: #fff;
+        color: var(--kzn-accent-dark);
+
+        &:hover {
+            background: var(--kzn-powder);
+            border-color: var(--kzn-powder);
+        }
+
+        &--ghost {
+            background: transparent;
+            color: #fff;
+
+            &:hover {
+                background: rgba(255, 255, 255, 0.15);
+                border-color: #fff;
+                color: #fff;
+            }
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kzn-btn,
+    .kzn-chips a {
+        transition: none;
+    }
+}
