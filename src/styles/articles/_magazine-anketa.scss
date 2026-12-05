@@ -1283,3 +1283,79 @@
         width: 96px;
     }
 }
+
+// ---------- объём, получение и отправка (этап 6) ----------
+.mza-modes--3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.mza-checks {
+    display: grid;
+    gap: 12px;
+}
+
+.mza-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+
+    input {
+        flex: 0 0 auto;
+        width: 22px;
+        height: 22px;
+        margin-top: 2px;
+        accent-color: var(--mza-blue);
+    }
+
+    a {
+        color: var(--mza-blue);
+    }
+}
+
+.mza-total {
+    margin-top: 28px !important;
+    padding: 16px 20px;
+    background: var(--mza-warm);
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 19px;
+}
+
+.mza-summary {
+    margin: 0;
+    padding: 16px 20px 16px 40px;
+    background: var(--mza-card);
+    border: 1px solid var(--mza-line);
+    border-radius: 8px;
+
+    li + li {
+        margin-top: 4px;
+    }
+}
+
+.mza-sendprogress:empty {
+    display: none;
+}
+
+.mza-honey {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+@media (max-width: $breakpoint_md) {
+    .mza-modes--3 {
+        grid-template-columns: 1fr;
+    }
+
+    .mza-total {
+        font-size: 17px;
+    }
+}
+
+.mza-input--num {
+    max-width: 140px;
+}

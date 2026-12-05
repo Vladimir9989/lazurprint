@@ -34,6 +34,9 @@ return array(
     // совпадать с ключом в mail-config.php). На хостинге: /home/c112136/lazurprint.ru/life-book. Локально — любая папка.
     'life_book_dir' => __DIR__ . '/uploads/life-book',
 
+    // Папка заявок «Именной журнал» (src/resources/magazine.php). Если ключа нет — папка magazine рядом с life_book_dir.
+    // 'magazine_dir' => __DIR__ . '/uploads/magazine',
+
     // Путь к catalog-suvenir.html для разбора реального каталога сайта (этап 2).
     // На хостинге: /home/c112136/lazurprint.ru/www/catalog-suvenir.html
     // Локально — собранный gulp'ом dist/catalog-suvenir.html (у пользователя свой dev-сервер,

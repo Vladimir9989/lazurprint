@@ -1,8 +1,9 @@
 // Анкета «Именной журнал» (imennoy-zhurnal-anketa.html). ТЗ — docs/magazine-spec.md, раздел 6, этап 3.
 // Вопросы, рубрики, примеры, роли фото — magazine-data.json. Ответы хранятся в localStorage (ключ lazurMagazine),
-// фото — в IndexedDB (база lazurMagazine, уменьшенные JPEG), на сервер ничего не уходит.
+// фото — в IndexedDB (база lazurMagazine, уменьшенные JPEG). На сервер всё уходит только по кнопке «Отправить»
+// (magazine.php: start → фото по одному → finish).
 // Экраны: старт → карта журнала → рубрика (2–7 вопросов на экране) → фото по ролям → обложка (живое превью
-// шаблоном MagazinePages.cover — тот же, что в печати). Помощник «Редактор» — этап 5, отправка — этап 6.
+// шаблоном MagazinePages.cover — тот же, что в печати) → объём и получение → отправка. Помощник «Редактор» — этап 5.
 (function () {
     var app = document.getElementById('mza-app');
     if (!app) return;
@@ -22,7 +23,10 @@
         return {
             v: 1, started: false, theme: '', heroName: '', gender: '', birthYear: '', giverRole: '',
             needBy: '', city: '', mode: 'quick', profile: '', answers: {}, wishes: [], swaps: {},
-            coverStyle: 'gloss', coverPhotoId: '', photoLater: {}, updatedAt: 0
+            coverStyle: 'gloss', coverPhotoId: '', photoLater: {}, updatedAt: 0,
+            order: { pages: 0, copies: 1, urgent: null, delivery: '', cdekCity: '', cdekPoint: '', upsells: [], comment: '' },
+            contacts: { name: '', phone: '', email: '', contactWay: 'any', showAsExample: false, consent: false },
+            sentAt: 0
         };
     }
 
@@ -38,6 +42,12 @@
         if (!s.answers || typeof s.answers !== 'object') s.answers = {};
         if (!s.swaps || typeof s.swaps !== 'object') s.swaps = {};
         if (!s.photoLater || typeof s.photoLater !== 'object') s.photoLater = {};
+        var d = defaultState();
+        ['order', 'contacts'].forEach(function (k) {
+            if (!s[k] || typeof s[k] !== 'object') s[k] = d[k];
+            for (var f in d[k]) if (s[k][f] === undefined) s[k][f] = d[k][f];
+        });
+        if (!Array.isArray(s.order.upsells)) s.order.upsells = [];
         return s;
     }
 
@@ -576,10 +586,12 @@
             ]),
             el('div', { class: 'mza-send' }, [
                 el('p', { class: 'mza-send__title', text: 'Когда ответы готовы' }),
-                el('p', { class: 'mza-note', text: 'Онлайн-отправка анкеты скоро появится. Пока скачайте копию ответов и оставьте заявку — мы свяжемся и подскажем, как передать фото.' }),
+                el('p', { class: 'mza-note', text: state.sentAt
+                    ? 'Анкета отправлена ' + new Date(state.sentAt).toLocaleDateString('ru-RU') + '. Если что-то дописали — позвоните или напишите нам, не отправляйте её второй раз.'
+                    : 'Выберите объём и способ получения и отправьте анкету с фото. Отправить можно и без части ответов и фото — редактор свяжется и уточнит.' }),
                 el('div', { class: 'mza-actions' }, [
-                    btn('Скачать копию ответов (Word)', 'mza-btn--ghost', downloadDoc),
-                    el('a', { href: '#', class: 'mza-btn mza-btn--primary', role: 'button', 'data-open-form': '', text: 'Оставить заявку' })
+                    btn(state.sentAt ? 'Отправить ещё раз' : 'Объём, получение и отправка →', state.sentAt ? 'mza-btn--ghost' : 'mza-btn--primary', function () { saveNow(); screenOrder(); }),
+                    btn('Скачать копию ответов (Word)', 'mza-btn--ghost', downloadDoc)
                 ]),
                 el('button', { type: 'button', class: 'mza-linkbtn mza-linkbtn--danger', text: 'Начать анкету заново', onclick: resetAll })
             ])
@@ -1238,7 +1250,7 @@
             savedLabel(),
             el('div', { class: 'mza-actions mza-actions--nav' }, [
                 btn('← Фото', 'mza-btn--ghost', function () { saveNow(); screenPhotos(); }),
-                btn('К карте журнала', 'mza-btn--primary', function () { saveNow(); screenMap(); })
+                btn('Дальше: объём и получение →', 'mza-btn--primary', function () { saveNow(); screenOrder(); })
             ])
         ]);
         preview.fit();
@@ -1271,6 +1283,424 @@
                     ]);
                 })),
                 btn('Добавить фото', 'mza-btn--ghost mza-btn--small', function () { screenPhotos(); })
+            ])
+        ]);
+    }
+
+    // ---------- экран 5: объём, тираж, получение ----------
+    function fmtRub(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + '\u00a0₽'; }
+
+    function volumeOf(pages) {
+        return DATA.prices.volumes.filter(function (v) { return v.pages === pages; })[0] || null;
+    }
+
+    // Те же правила, что в magazine.php: срочность +50 % к журналу, доп. экземпляры по своей цене
+    function orderPrice() {
+        var o = state.order;
+        var v = volumeOf(o.pages);
+        if (!v) return 0;
+        var base = o.urgent ? Math.round(v.price * (100 + DATA.prices.urgentPercent) / 100) : v.price;
+        return base + (o.copies - 1) * v.extraCopy;
+    }
+
+    function orderDefaults() {
+        var o = state.order;
+        if (!volumeOf(o.pages)) o.pages = (byId(DATA.modes, state.mode) || {}).pages || 24;
+        if (o.urgent === null) { var d = deadlines(); o.urgent = !!(d && d.late && !d.past); }
+        if (!o.delivery) {
+            o.delivery = isPickupCity() ? 'pickup' : 'cdek';
+            if (o.delivery === 'cdek' && !o.cdekCity) o.cdekCity = state.city.trim();
+        }
+        o.copies = Math.max(1, Math.min(DATA.prices.copiesMax, parseInt(o.copies, 10) || 1));
+    }
+
+    function screenOrder() {
+        orderDefaults();
+        var o = state.order;
+        var err = el('p', { class: 'mza-error', role: 'alert' });
+        var total = el('p', { class: 'mza-total', 'aria-live': 'polite' });
+        function drawTotal() {
+            var v = volumeOf(o.pages);
+            total.textContent = 'Итого по прайсу: ' + fmtRub(orderPrice()) +
+                (o.copies > 1 ? ' (журнал и ещё ' + (o.copies - 1) + ' экз. по ' + fmtRub(v.extraCopy) + ')' : '') +
+                (o.urgent ? ', срочно' : '') + (o.delivery === 'cdek' ? ' + доставка СДЭК' : '') + '.';
+        }
+
+        var volBox = el('div', { class: 'mza-modes mza-modes--3', role: 'radiogroup', 'aria-label': 'Объём журнала' });
+        function drawVolumes() {
+            while (volBox.firstChild) volBox.removeChild(volBox.firstChild);
+            DATA.prices.volumes.forEach(function (v) {
+                var on = o.pages === v.pages;
+                volBox.appendChild(el('button', {
+                    type: 'button', class: 'mza-mode' + (on ? ' is-on' : ''), role: 'radio', 'aria-checked': on ? 'true' : 'false',
+                    onclick: function () { o.pages = v.pages; saveSoon(); drawVolumes(); drawTotal(); }
+                }, [
+                    el('span', { class: 'mza-mode__title', text: v.title + ' — ' + fmtRub(v.price) }),
+                    el('span', { class: 'mza-mode__note', text: v.note + '; доп. экземпляр ' + fmtRub(v.extraCopy) })
+                ]));
+            });
+        }
+        drawVolumes();
+
+        var copies = el('input', { class: 'mza-input mza-input--num', type: 'number', min: '1', max: String(DATA.prices.copiesMax), inputmode: 'numeric' });
+        copies.value = String(o.copies);
+        copies.addEventListener('input', function () {
+            var n = parseInt(copies.value, 10);
+            if (n >= 1) { o.copies = Math.min(DATA.prices.copiesMax, n); saveSoon(); drawTotal(); }
+        });
+        copies.addEventListener('change', function () { copies.value = String(o.copies); });
+
+        var urgent = el('input', { type: 'checkbox', id: 'mza-urgent' });
+        urgent.checked = !!o.urgent;
+        urgent.addEventListener('change', function () { o.urgent = urgent.checked; saveSoon(); drawTotal(); });
+
+        var cdekBox = el('div', { class: 'mza-fields' });
+        var delBox = el('div', { class: 'mza-modes', role: 'radiogroup', 'aria-label': 'Получение' });
+        function drawDelivery() {
+            while (delBox.firstChild) delBox.removeChild(delBox.firstChild);
+            DATA.delivery.forEach(function (d) {
+                var on = o.delivery === d.id;
+                delBox.appendChild(el('button', {
+                    type: 'button', class: 'mza-mode' + (on ? ' is-on' : ''), role: 'radio', 'aria-checked': on ? 'true' : 'false',
+                    onclick: function () { o.delivery = d.id; if (d.id === 'cdek' && !o.cdekCity) o.cdekCity = state.city.trim(); saveSoon(); drawDelivery(); drawTotal(); }
+                }, [el('span', { class: 'mza-mode__title', text: d.title }), el('span', { class: 'mza-mode__note', text: d.note })]));
+            });
+            cdekBox.hidden = o.delivery !== 'cdek';
+            while (cdekBox.firstChild) cdekBox.removeChild(cdekBox.firstChild);
+            if (o.delivery === 'cdek') {
+                var city = el('input', { class: 'mza-input', type: 'text', maxlength: '80', autocomplete: 'address-level2' });
+                city.value = o.cdekCity;
+                city.addEventListener('input', function () { o.cdekCity = city.value; saveSoon(); });
+                var point = el('input', { class: 'mza-input', type: 'text', maxlength: '200', placeholder: 'Адрес пункта или «уточним по телефону»' });
+                point.value = o.cdekPoint;
+                point.addEventListener('input', function () { o.cdekPoint = point.value; saveSoon(); });
+                cdekBox.appendChild(field('Город *', city));
+                cdekBox.appendChild(field('Пункт выдачи СДЭК', point, 'Можно оставить пустым — уточним, когда свяжемся.'));
+            }
+        }
+        drawDelivery();
+
+        var ups = el('div', { class: 'mza-checks' }, DATA.upsells.map(function (u) {
+            var cb = el('input', { type: 'checkbox' });
+            cb.checked = o.upsells.indexOf(u.id) >= 0;
+            cb.addEventListener('change', function () {
+                o.upsells = o.upsells.filter(function (x) { return x !== u.id; });
+                if (cb.checked) o.upsells.push(u.id);
+                saveSoon();
+            });
+            return el('label', { class: 'mza-check' }, [cb, el('span', { text: u.title + (u.price ? ' — ' + fmtRub(u.price) : '') })]);
+        }));
+
+        var comment = el('textarea', { class: 'mza-input mza-textarea', rows: '3', maxlength: '1000', placeholder: 'Например: нужно 3 экземпляра — папе, бабушке и себе' });
+        comment.value = o.comment;
+        comment.addEventListener('input', function () { o.comment = comment.value; saveSoon(); });
+
+        drawTotal();
+        var d = deadlines();
+        render([
+            el('div', { class: 'mza-topbar' }, [
+                el('button', { type: 'button', class: 'mza-linkbtn', text: '← Карта журнала', onclick: function () { saveNow(); screenMap(); } })
+            ]),
+            el('p', { class: 'mza-kick', text: 'Шаг 5 · объём и получение' }),
+            el('h1', { class: 'mza-h1', text: 'Объём, тираж и получение' }),
+            el('p', { class: 'mza-lead', text: 'В цену входят ' + DATA.prices.includes.charAt(0).toLowerCase() + DATA.prices.includes.slice(1) + ', ' + DATA.prices.revisionsIncluded + ' круга правок макета.' }),
+            el('h2', { class: 'mza-h2', text: 'Объём' }),
+            volBox,
+            state.mode === 'quick' && o.pages > 16 ? el('p', { class: 'mza-note', text: 'В быстром режиме ответов хватает на 16 страниц. Для ' + o.pages + ' лучше перейти в подробный режим — или редактор добавит больше фото.' }) : null,
+            el('h2', { class: 'mza-h2', text: 'Тираж' }),
+            field('Сколько экземпляров', copies, 'Первый входит в цену, остальные — по цене доп. экземпляра.'),
+            el('label', { class: 'mza-check' }, [urgent, el('span', { text: 'Срочно, за ' + DATA.prices.urgentWorkdays + ' рабочих дня (+' + DATA.prices.urgentPercent + ' % к цене журнала)' })]),
+            d && !d.past ? el('p', { class: 'mza-deadline' + (d.late ? ' is-late' : ''), text: deadlineText() }) : null,
+            el('h2', { class: 'mza-h2', text: 'Получение' }),
+            delBox,
+            cdekBox,
+            el('h2', { class: 'mza-h2', text: 'К подарку' }),
+            ups,
+            el('p', { class: 'mza-note', text: 'Цену дополнений назовём, когда свяжемся.' }),
+            field('Комментарий к заказу', comment),
+            total,
+            err,
+            el('div', { class: 'mza-actions mza-actions--nav' }, [
+                btn('← Обложка', 'mza-btn--ghost', function () { saveNow(); screenCover(); }),
+                btn('Дальше: отправка →', 'mza-btn--primary', function () {
+                    if (o.delivery === 'cdek' && !o.cdekCity.trim()) { err.textContent = 'Укажите город доставки СДЭК.'; return; }
+                    saveNow();
+                    refreshPhotos().then(screenSend, screenSend);
+                })
+            ])
+        ]);
+    }
+
+    // ---------- экран 6: отправка ----------
+    var pageLoadedAt = Date.now();
+    var sendCtx = null; // { id, token, next } — чтобы «Повторить» продолжал с места сбоя
+    var formToken = '';
+    var formTokenAt = 0;
+
+    // Пропуск формы (вместо капчи Google): GET mail.php?token, проверяет magazine.php. Живёт сутки, берём новый через 20 часов.
+    function getFormToken() {
+        if (formToken && Date.now() - formTokenAt < 20 * 3600 * 1000) return Promise.resolve(true);
+        function attempt(n) {
+            return fetch('mail.php?token=' + Date.now(), { cache: 'no-store' })
+                .then(function (r) { return r.ok ? r.text() : ''; })
+                .catch(function () { return ''; })
+                .then(function (t) {
+                    t = (t || '').trim();
+                    if (/^\d+\.[0-9a-f]{32}$/.test(t)) { formToken = t; formTokenAt = Date.now(); return true; }
+                    if (n < 3) return new Promise(function (res) { setTimeout(res, 1000 * n); }).then(function () { return attempt(n + 1); });
+                    return false;
+                });
+        }
+        return attempt(1);
+    }
+
+    function post(fd) {
+        return fetch('magazine.php', { method: 'POST', body: fd })
+            .then(function (r) { return r.json(); })
+            .catch(function () { return { ok: false, net: true, error: 'Нет связи с сервером. Проверьте интернет и повторите.' }; });
+    }
+
+    function postRetry(fd, n) {
+        n = n || 1;
+        return post(fd).then(function (r) {
+            if (r.net && n < 3) return new Promise(function (res) { setTimeout(res, 1500 * n); }).then(function () { return postRetry(fd, n + 1); });
+            return r;
+        });
+    }
+
+    // Вопросы с подстановками и ответы по рубрикам — сервер кладёт их в answers.doc и показывает в админке
+    function sendSections() {
+        return rubrics().map(function (r) {
+            return {
+                title: rubricTitle(r),
+                items: r.qids.map(function (qid) {
+                    var q = DATA.questions[qid];
+                    var a = '';
+                    if (q.type === 'wishes') {
+                        a = state.wishes.filter(function (w) { return (w.text || '').trim(); }).map(function (w) {
+                            var who = [w.name, w.who].filter(Boolean).join(', ');
+                            return (who ? who + ': ' : '') + w.text.trim();
+                        }).join('\n\n');
+                    } else {
+                        a = (state.answers[qid] || '').trim();
+                    }
+                    return { q: sub(q.text), a: a };
+                })
+            };
+        });
+    }
+
+    function sendPhotos() {
+        var coverId = state.coverPhotoId || (rolePhotos('cover')[0] || {}).id;
+        return PHOTOS.slice(0, DATA.limits.photosMax).map(function (p) {
+            return { blob: p.blob, role: p.role, caption: p.caption || '', cover: p.id === coverId };
+        });
+    }
+
+    function screenSend() {
+        var c = state.contacts;
+        var o = state.order;
+        var photos = sendPhotos();
+        var tt = totals();
+
+        var nameIn = el('input', { type: 'text', class: 'mza-input', maxlength: '50', autocomplete: 'name' });
+        nameIn.value = c.name;
+        var phoneIn = el('input', { type: 'tel', class: 'mza-input', maxlength: '30', autocomplete: 'tel', placeholder: '+7 ___ ___-__-__' });
+        phoneIn.value = c.phone;
+        var mailIn = el('input', { type: 'email', class: 'mza-input', maxlength: '100', autocomplete: 'email', placeholder: 'По желанию — пришлём макет' });
+        mailIn.value = c.email;
+        [[nameIn, 'name'], [phoneIn, 'phone'], [mailIn, 'email']].forEach(function (p) {
+            p[0].addEventListener('input', function () { c[p[1]] = p[0].value; saveSoon(); });
+        });
+
+        var way = el('select', { class: 'mza-input' }, [
+            ['any', 'Любой — звонок или сообщение'], ['whatsapp', 'Только WhatsApp или Telegram'],
+            ['evening', 'Звонить после 18:00'], ['email', 'Писать на почту']
+        ].map(function (x) { return el('option', { value: x[0], text: x[1] }); }));
+        way.value = c.contactWay;
+        way.addEventListener('change', function () { c.contactWay = way.value; saveNow(); });
+
+        var example = el('input', { type: 'checkbox', id: 'mza-example' });
+        example.checked = !!c.showAsExample;
+        example.addEventListener('change', function () { c.showAsExample = example.checked; saveNow(); });
+        var consent = el('input', { type: 'checkbox', id: 'mza-consent' });
+        consent.checked = !!c.consent;
+        consent.addEventListener('change', function () { c.consent = consent.checked; saveNow(); });
+        var honey = el('input', { type: 'text', name: 'website', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true', class: 'mza-honey' });
+
+        var err = el('p', { class: 'mza-error', role: 'alert' });
+        var progress = el('p', { class: 'mza-lead mza-sendprogress', 'aria-live': 'polite' });
+        var sendBtn = btn('Отправить анкету', 'mza-btn--primary', send);
+        var backBtn = btn('← Объём и получение', 'mza-btn--ghost', function () { saveNow(); screenOrder(); });
+
+        function fail(msg, retry) {
+            err.textContent = msg;
+            sendBtn.disabled = false;
+            backBtn.disabled = false;
+            sendBtn.textContent = retry ? 'Повторить' : 'Отправить анкету';
+            progress.textContent = '';
+        }
+
+        function validate() {
+            if (!c.name.trim()) return 'Укажите ваше имя.';
+            if (c.phone.replace(/\D/g, '').length < 10) return 'Укажите телефон, чтобы мы могли с вами связаться.';
+            if (c.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email.trim())) return 'Проверьте адрес почты.';
+            if (c.contactWay === 'email' && !c.email.trim()) return 'Вы выбрали связь по почте — укажите адрес.';
+            if (!c.consent) return 'Нужно согласие на обработку данных.';
+            return '';
+        }
+
+        function uploadPhoto(i, attempt) {
+            var p = photos[i];
+            var fd = new FormData();
+            fd.append('action', 'photo');
+            fd.append('id', sendCtx.id);
+            fd.append('token', sendCtx.token);
+            fd.append('role', p.role);
+            fd.append('caption', p.caption);
+            fd.append('cover', p.cover ? '1' : '0');
+            fd.append('photo', p.blob, 'photo.jpg');
+            return post(fd).then(function (r) {
+                if (r.ok) return r;
+                if (attempt < 3) return new Promise(function (res) { setTimeout(res, attempt * 1000); }).then(function () { return uploadPhoto(i, attempt + 1); });
+                return r;
+            });
+        }
+
+        function runPhotos() {
+            var chain = Promise.resolve({ ok: true });
+            function step(i) {
+                return function (prev) {
+                    if (!prev.ok) return prev;
+                    progress.textContent = 'Загружаем фото ' + (i + 1) + ' из ' + photos.length + '…';
+                    return uploadPhoto(i, 1).then(function (r) {
+                        if (r.ok) sendCtx.next = i + 1;
+                        return r;
+                    });
+                };
+            }
+            for (var i = sendCtx.next; i < photos.length; i++) chain = chain.then(step(i));
+            return chain;
+        }
+
+        function finish() {
+            progress.textContent = 'Завершаем…';
+            var fd = new FormData();
+            fd.append('action', 'finish');
+            fd.append('id', sendCtx.id);
+            fd.append('token', sendCtx.token);
+            return postRetry(fd);
+        }
+
+        function send() {
+            err.textContent = '';
+            var v = validate();
+            if (v) { err.textContent = v; return; }
+            sendBtn.disabled = true;
+            backBtn.disabled = true;
+            saveNow();
+
+            var begin = Promise.resolve({ ok: true });
+            if (!sendCtx) {
+                progress.textContent = 'Отправляем ответы…';
+                begin = getFormToken().then(function (ok) {
+                    if (!ok) return { ok: false, error: 'Не удалось связаться с сайтом. Проверьте интернет и нажмите «Отправить анкету» ещё раз.' };
+                    var wait = 2500 - (Date.now() - formTokenAt); // сервер не принимает пропуск моложе 2 секунд
+                    return new Promise(function (res) { setTimeout(res, wait > 0 ? wait : 0); }).then(function () {
+                        var a = {};
+                        ['theme', 'heroName', 'gender', 'birthYear', 'giverRole', 'needBy', 'city', 'mode', 'profile', 'coverStyle', 'answers', 'wishes', 'swaps', 'photoLater']
+                            .forEach(function (k) { a[k] = state[k]; });
+                        a.gender = heroGender();
+                        a.profile = profile();
+                        var fd = new FormData();
+                        fd.append('action', 'start');
+                        fd.append('payload', JSON.stringify({
+                            anketa: a,
+                            sections: sendSections(),
+                            order: o,
+                            contacts: {
+                                name: c.name.trim(), phone: c.phone.trim(), email: c.email.trim(),
+                                contactWay: c.contactWay, showAsExample: !!c.showAsExample, consent: !!c.consent
+                            },
+                            photosCount: photos.length
+                        }));
+                        fd.append('website', honey.value);
+                        fd.append('form_ts', String(Date.now() - pageLoadedAt));
+                        fd.append('form_token', formToken);
+                        return postRetry(fd);
+                    });
+                }).then(function (r) {
+                    if (r.ok) sendCtx = { id: r.id, token: r.token, next: 0 };
+                    return r;
+                });
+            }
+
+            begin.then(function (r) { return r.ok ? runPhotos() : r; })
+                .then(function (r) { return r.ok ? finish() : r; })
+                .then(function (r) {
+                    if (r.ok) { state.sentAt = Date.now(); sendCtx = null; saveNow(); screenDone(); }
+                    else fail(r.error || 'Не удалось отправить. Повторите попытку.', !!sendCtx);
+                });
+        }
+
+        var vol = volumeOf(o.pages);
+        var noPhoto = photoRoles().filter(function (r) { return !rolePhotos(r.id).length; });
+        var later = noPhoto.filter(function (r) { return state.photoLater[r.id]; }).map(function (r) { return r.title.toLowerCase(); });
+        var none = noPhoto.filter(function (r) { return !state.photoLater[r.id]; }).map(function (r) { return r.title.toLowerCase(); });
+        render([
+            el('div', { class: 'mza-topbar' }, [
+                el('button', { type: 'button', class: 'mza-linkbtn', text: '← Карта журнала', onclick: function () { saveNow(); screenMap(); } })
+            ]),
+            el('p', { class: 'mza-kick', text: 'Шаг 6 · отправка' }),
+            el('h1', { class: 'mza-h1', text: 'Отправить анкету' }),
+            el('ul', { class: 'mza-summary' }, [
+                el('li', { text: 'Журнал: ' + state.heroName.trim() + ' — «' + sub(coverTitleFor(theme())) + '»' }),
+                el('li', { text: 'Заполнено: ' + tt.pct + ' %' + (tt.pct < 50 ? ' — можно отправить и так, редактор уточнит недостающее' : '') }),
+                el('li', { text: 'Фото: ' + photos.length + (later.length ? '; пришлю позже: ' + later.join(', ') : '') + (none.length ? '; без фото: ' + none.join(', ') : '') }),
+                el('li', { text: (vol ? vol.title : '') + ', ' + o.copies + ' экз.' + (o.urgent ? ', срочно' : '') + ' — ' + fmtRub(orderPrice()) }),
+                el('li', { text: o.delivery === 'cdek' ? 'СДЭК: ' + o.cdekCity.trim() + (o.cdekPoint.trim() ? ', ' + o.cdekPoint.trim() : '') : 'Самовывоз в Реже' })
+            ]),
+            state.mode === 'quick' && o.pages > 16 && tt.pct < 60 ? el('p', { class: 'mza-note', text: 'Ответов пока на 16 страниц. Можно отправить так — редактор добавит больше фото, — или выбрать 16 страниц.' }) : null,
+            state.sentAt ? el('p', { class: 'mza-warn', text: 'Эта анкета уже отправлена ' + new Date(state.sentAt).toLocaleDateString('ru-RU') + '. Повторная отправка создаст вторую заявку.' }) : null,
+            el('h2', { class: 'mza-h2', text: 'Ваши контакты' }),
+            el('div', { class: 'mza-fields' }, [
+                field('Ваше имя *', nameIn),
+                field('Телефон *', phoneIn),
+                field('Почта', mailIn),
+                field('Как с вами связаться, чтобы не раскрыть сюрприз', way, 'Звоним и пишем только вам, не герою журнала.'),
+                honey
+            ]),
+            el('div', { class: 'mza-checks' }, [
+                el('label', { class: 'mza-check' }, [
+                    consent,
+                    el('span', null, [
+                        'Я даю ',
+                        el('a', { href: 'soglasie-zhurnal.html', target: '_blank', rel: 'noopener', text: 'согласие на обработку персональных данных' }),
+                        ' — моих контактов, ответов и фотографий, включая сведения о герое журнала и других людях, — для подготовки и печати журнала. Подтверждаю, что вправе передать эти сведения и фото. Материалы видят только сотрудники типографии; через 90 дней после выдачи заказа они удаляются. *'
+                    ])
+                ]),
+                el('label', { class: 'mza-check' }, [
+                    example,
+                    el('span', { text: 'Разрешаю показать журнал как пример работ — без фамилий и контактов (по желанию)' })
+                ])
+            ]),
+            err,
+            progress,
+            el('div', { class: 'mza-actions mza-actions--nav' }, [backBtn, sendBtn])
+        ]);
+        getFormToken(); // заранее, пока посетитель заполняет контакты
+    }
+
+    function screenDone() {
+        render([
+            el('p', { class: 'mza-kick', text: 'Готово' }),
+            el('h1', { class: 'mza-h1', text: 'Спасибо! Анкета у редактора' }),
+            el('p', { class: 'mza-lead', text: 'Мы получили ответы и фото. Свяжемся с вами так, как вы попросили, — подтвердим объём, срок и цену. Макет пришлём на согласование примерно через 3 рабочих дня.' }),
+            el('p', { class: 'mza-note', text: 'Ответы и фото пока остались на этом устройстве. Скачайте копию на память — после этого их можно удалить отсюда, особенно если компьютером пользуется герой журнала.' }),
+            el('div', { class: 'mza-actions' }, [
+                btn('Скачать копию ответов (Word)', 'mza-btn--primary', downloadDoc),
+                btn('Удалить ответы и фото с этого устройства', 'mza-btn--ghost', resetAll),
+                btn('К карте журнала', 'mza-btn--ghost', screenMap)
             ])
         ]);
     }

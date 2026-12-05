@@ -15,6 +15,7 @@ require_once __DIR__ . '/leads_schema.php';
 require_once __DIR__ . '/leads.php';
 require_once __DIR__ . '/samples.php';
 require_once __DIR__ . '/life_books.php';
+require_once __DIR__ . '/magazines.php';
 require_once __DIR__ . '/prepress.php';
 require_once __DIR__ . '/../templates/layout.php';
 

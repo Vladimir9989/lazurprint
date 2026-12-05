@@ -1,0 +1,172 @@
+<?php
+// Заявки «Именной журнал» (docs/magazine-spec.md, этап 6). Заявку создаёт src/resources/magazine.php на сайте:
+// папка magazine_dir/<id>/ с meta.json, anketa.json (ответы по id — для черновика и вёрстки), sections.json
+// (вопросы и ответы по рубрикам — для чтения), answers.doc, photos/, photos.json (роль, подпись, обложка).
+// Здесь только чтение и пометки (admin.json в той же папке: статус, заметка). Файлы лежат вне web-корня
+// и отдаются через magazine-file.php только вошедшим. PHP 7.3.
+
+// Папка заявок: magazine_dir из config.local.php, а если ключа нет — magazine рядом с life_book_dir (как в magazine.php)
+function mzn_base_dir() {
+    $dir = rtrim(config_get('magazine_dir', ''), '/\\');
+    if ($dir === '') {
+        $lb = rtrim(config_get('life_book_dir', ''), '/\\');
+        $dir = $lb !== '' ? dirname($lb) . '/magazine' : '';
+    }
+    return $dir;
+}
+
+function mzn_valid_id($id) {
+    return (bool) preg_match('/^[0-9]{8}-[0-9]{6}-[a-f0-9]{6}$/', (string) $id);
+}
+
+function mzn_statuses() {
+    return array(
+        'new' => 'Новая',
+        'work' => 'Связались',
+        'texts' => 'Тексты',
+        'layout' => 'Вёрстка',
+        'client' => 'Макет у клиента',
+        'approved' => 'Утверждён',
+        'paid' => 'Оплачен',
+        'printed' => 'Напечатан',
+        'done' => 'Выдан',
+        'rejected' => 'Отказ',
+    );
+}
+
+function mzn_read_json($path) {
+    if (!is_file($path)) {
+        return null;
+    }
+    $data = json_decode(file_get_contents($path), true);
+    return is_array($data) ? $data : null;
+}
+
+// Заявка целиком (meta + пометки) или null
+function mzn_get($id) {
+    $base = mzn_base_dir();
+    if ($base === '' || !mzn_valid_id($id) || !is_dir($base . '/' . $id)) {
+        return null;
+    }
+    $meta = mzn_read_json($base . '/' . $id . '/meta.json');
+    if (!$meta) {
+        return null;
+    }
+    $admin = mzn_read_json($base . '/' . $id . '/admin.json');
+    $meta['admin'] = array_merge(array('status' => 'new', 'note' => '', 'updated' => '', 'by' => ''), $admin ? $admin : array());
+    return $meta;
+}
+
+function mzn_list() {
+    $base = mzn_base_dir();
+    $rows = array();
+    if ($base === '' || !is_dir($base)) {
+        return $rows;
+    }
+    foreach (scandir($base) as $name) {
+        if (mzn_valid_id($name)) {
+            $row = mzn_get($name);
+            if ($row) {
+                $rows[] = $row;
+            }
+        }
+    }
+    usort($rows, function ($a, $b) {
+        return strcmp($b['id'], $a['id']);
+    });
+    return $rows;
+}
+
+function mzn_set_admin($id, $status, $note, $user_name) {
+    $base = mzn_base_dir();
+    if (!mzn_valid_id($id) || !is_dir($base . '/' . $id) || !array_key_exists($status, mzn_statuses())) {
+        return false;
+    }
+    $data = array(
+        'status' => $status,
+        'note' => mb_substr($note, 0, 5000, 'UTF-8'),
+        'updated' => date('c'),
+        'by' => $user_name,
+    );
+    // битые символы (не UTF-8) заменяются, иначе json_encode вернёт false и заметка тихо пропадёт
+    $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE);
+    return $json !== false && file_put_contents($base . '/' . $id . '/admin.json', $json) !== false;
+}
+
+function mzn_photos($id) {
+    $list = mzn_read_json(mzn_base_dir() . '/' . $id . '/photos.json');
+    return $list ? $list : array();
+}
+
+function mzn_row_label($row) {
+    if ($row['status'] === 'uploading') {
+        return strtotime($row['created']) < time() - 86400 ? 'Не отправлена до конца' : 'Загружается…';
+    }
+    $s = mzn_statuses();
+    return isset($s[$row['admin']['status']]) ? $s[$row['admin']['status']] : $row['admin']['status'];
+}
+
+// Справочник журнала: на хостинге в корне сайта (рядом с admin/), локально — в dist/ или src/resources/
+function mzn_data() {
+    static $data = null;
+    if ($data === null) {
+        $root = dirname(__DIR__, 2);
+        $data = array('photoRoles' => array(), 'delivery' => array(), 'upsells' => array(), 'coverStyles' => array(), 'themes' => array());
+        foreach (array('/magazine-data.json', '/dist/magazine-data.json', '/src/resources/magazine-data.json') as $rel) {
+            $loaded = mzn_read_json($root . $rel);
+            if ($loaded) {
+                $data = $loaded;
+                break;
+            }
+        }
+    }
+    return $data;
+}
+
+function mzn_label($list_key, $id) {
+    $data = mzn_data();
+    foreach ($data[$list_key] as $item) {
+        if ($item['id'] === $id) {
+            return $item['title'];
+        }
+    }
+    return (string) $id;
+}
+
+// ZIP для вёрстки: фото по ролям (photos/<роль>/NN.jpg), anketa.json, sections.json, photos.json, answers.doc.
+// Отдаёт файл и завершает запрос. Возвращает текст ошибки.
+function mzn_send_zip($id) {
+    $base = mzn_base_dir();
+    if (!mzn_valid_id($id) || !is_dir($base . '/' . $id)) {
+        return 'Заявка не найдена.';
+    }
+    if (!class_exists('ZipArchive')) {
+        return 'На сервере нет ZIP. Скачивайте фото по одному.';
+    }
+    $dir = $base . '/' . $id;
+    $tmp = tempnam(sys_get_temp_dir(), 'mzz');
+    $zip = new ZipArchive();
+    if ($zip->open($tmp, ZipArchive::OVERWRITE) !== true) {
+        return 'Не удалось собрать архив.';
+    }
+    foreach (mzn_photos($id) as $p) {
+        $file = $dir . '/photos/' . basename($p['file']);
+        if (is_file($file)) {
+            $role = preg_match('/^[a-z]+$/', (string) $p['role']) ? $p['role'] : 'other';
+            $zip->addFile($file, 'photos/' . $role . '/' . basename($p['file']));
+        }
+    }
+    foreach (array('anketa.json', 'sections.json', 'photos.json', 'answers.doc') as $extra) {
+        if (is_file($dir . '/' . $extra)) {
+            $zip->addFile($dir . '/' . $extra, $extra);
+        }
+    }
+    $zip->close();
+    header('Content-Type: application/zip');
+    header('Content-Disposition: attachment; filename="zhurnal-' . $id . '.zip"');
+    header('Content-Length: ' . filesize($tmp));
+    header('X-Content-Type-Options: nosniff');
+    readfile($tmp);
+    unlink($tmp);
+    exit;
+}

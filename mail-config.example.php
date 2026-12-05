@@ -7,6 +7,7 @@ return array(
     'smtp_user'        => 'noreply@info.lazurprint.ru',
     'smtp_password'    => '',
     'life_book_dir'    => '/home/c112136/lazurprint.ru/life-book', // заявки «Книга о жизни» (life-book.php); папку создать вручную
+    // 'magazine_dir' => '/home/c112136/lazurprint.ru/magazine', // заявки «Именной журнал» (magazine.php); без ключа — magazine рядом с life_book_dir
     'recaptcha_secret' => '', // больше не используется: капча Google убрана из формы заявки и анкеты «Книга о жизни» 2026-11-13
     // 'form_secret'   => '', // необязательно: ключ подписи пропуска форм (mail.php и life-book.php); без него mail.php выводит ключ из smtp_password
 );
