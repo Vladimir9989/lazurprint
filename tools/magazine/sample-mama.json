@@ -1,12 +1,13 @@
 {
   "_about": "Тестовый журнал: выдуманная героиня Ольга Сергеевна (мама) — для переключателя героя на странице услуги (ТЗ, раздел 11). Картинки — docs/image-prompts/imennoy-zhurnal-geroi.md. Пути к фото — от папки src/.",
+  "hero": "mama",
   "theme": "Мама года",
   "coverTitle": "МАМА ГОДА",
   "issue": "№ 1 · 2027",
   "heroName": "Ольга Сергеевна",
   "heroFullName": "Ольга Сергеевна Кузнецова",
   "subtitle": "Наша мама",
-  "coverStyle": "gloss",
+  "coverStyle": "business",
   "photos": { "cover": "images/img/magazine/mz-mama-cover-portrait.webp" },
   "cover": {
     "price": "Цена: бесценно",

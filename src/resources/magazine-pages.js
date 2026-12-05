@@ -24,20 +24,31 @@
             .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
+    // Герои (отчёт 027): класс приёмов на корне полосы и ширина букв шрифта для подбора кегля.
+    // titleK — заголовок обложки (по самому длинному слову), nameK — имя. Палитра и шрифты — в magazine-pages.css.
+    var HEROES = {
+        papa: { titleK: 0.8, nameK: 0.5 },
+        mama: { titleK: 0.8, nameK: 0.42 },
+        babushka: { titleK: 0.92, nameK: 0.44 },
+        dedushka: { titleK: 0.78, nameK: 0.64 }
+    };
+    function hero(d) { return d && HEROES[d.hero] ? d.hero : 'papa'; }
+
     // Название: каждое слово — строка; кегль по самому длинному слову (правило из макета).
-    function fitTitle(title) {
+    function fitTitle(title, k) {
+        k = k || 0.8;
         var words = String(title || '').toUpperCase().split(/\s+/).filter(Boolean);
         var longest = Math.max.apply(null, words.map(function (w) { return w.length; }).concat([4]));
         return {
             words: words,
             lines: words.join('\n'),
-            px: Math.min(172, Math.floor(718 / (longest * 0.8))),
-            pxRetro: Math.min(140, Math.floor(676 / (longest * 0.86)))
+            px: Math.min(172, Math.floor(718 / (longest * k))),
+            pxRetro: Math.min(140, Math.floor(676 / (longest * k * 1.075)))
         };
     }
 
-    function namePx(name, width, max) {
-        return Math.min(max, Math.floor(width / (Math.max(String(name || '').length, 6) * 0.5)));
+    function namePx(name, width, max, k) {
+        return Math.min(max, Math.floor(width / (Math.max(String(name || '').length, 6) * (k || 0.5))));
     }
 
     // Заглушка QR 21×21 с тремя «глазками» (настоящий QR на видеопоздравление — на этапе анкеты).
@@ -92,9 +103,13 @@
     function cover(d, o) {
         o = o || {};
         var style = o.style || d.coverStyle || 'gloss';
-        var t = fitTitle(d.coverTitle);
+        var hk = HEROES[hero(d)];
+        var t = fitTitle(d.coverTitle, hk.titleK);
         var name = d.heroName || '';
+        var nk = hk.nameK;
         var c = d.cover || {};
+        // штамп-бейдж (звание или главное достижение, до 20 знаков; перенос строки — «\n»)
+        var badge = c.badge ? '<div class="mzj-badge"><span>' + esc(c.badge) + '</span></div>' : '';
         var annL = (c.ann || []).slice(0, 2), annR = (c.ann || []).slice(2, 4);
         var h = '<div class="mzj-sheet mzj-cover mzj-cover--' + style + (o.guides ? ' mzj-guides' : '') + '">';
 
@@ -108,7 +123,7 @@
                 }).join('') + '</div>'
                 + '<div class="mzj-bar"></div>'
                 + '<div class="mzj-namebox"><div class="mzj-sub mzj-k">' + esc(d.subtitle) + '</div>'
-                + '<div class="mzj-name" style="font-size:' + namePx(name, 600, 54) + 'px">' + esc(name) + '</div></div>'
+                + '<div class="mzj-name" style="font-size:' + namePx(name, 600, 54, nk) + 'px">' + esc(name) + '</div></div>'
                 + '<div class="mzj-qrbox"><span class="mzj-qr">' + qrSvg('#111111') + '</span></div>'
                 + '<div class="mzj-imprint mzj-k">Типография «Лазурь»</div>';
         } else if (style === 'retro') {
@@ -119,7 +134,7 @@
                 + annBlock(annL, 'l', true) + annBlock(annR, 'r', true)
                 + '<div class="mzj-stamp"><span class="mzj-k" style="font-size:11px">Цена</span><b>бесценно</b></div>'
                 + '<div class="mzj-namebox"><div class="mzj-sub mzj-k">— ' + esc(d.subtitle) + ' —</div>'
-                + '<div class="mzj-name" style="font-size:' + namePx(name, 660, 50) + 'px">' + esc(name) + '</div></div>'
+                + '<div class="mzj-name" style="font-size:' + namePx(name, 660, 50, nk) + 'px">' + esc(name) + '</div></div>'
                 + '<div class="mzj-qrbox"><span class="mzj-qr">' + qrSvg('#3B2A1E') + '</span></div>'
                 + '<div class="mzj-imprint mzj-k">Отпечатано в типографии «Лазурь»</div>';
         } else {
@@ -130,10 +145,11 @@
                 + '<div class="mzj-botshade"></div>'
                 + annBlock(annL, 'l', false) + annBlock(annR, 'r', false)
                 + '<div class="mzj-namebox"><span class="mzj-sub mzj-k">' + esc(d.subtitle) + '</span>'
-                + '<div class="mzj-name" style="font-size:' + namePx(name, 620, 64) + 'px">' + esc(name) + '</div></div>'
+                + '<div class="mzj-name" style="font-size:' + namePx(name, 620, 64, nk) + 'px">' + esc(name) + '</div></div>'
                 + '<div class="mzj-imprint mzj-k">Типография «Лазурь» · печать от 1 экземпляра</div>'
                 + '<div class="mzj-qrbox"><span class="mzj-qr">' + qrSvg('#111111') + '</span><div class="mzj-qrlabel mzj-k">видео</div></div>';
         }
+        h += badge;
         if (o.draft) {
             h += '<div class="mzj-draft-mark">ЧЕРНОВИК</div><div class="mzj-draft-badge mzj-k">Ваша обложка — черновик</div>';
         }
@@ -234,7 +250,7 @@
             + '</div>'
             + '<div class="mzj-pageR">'
             + '<div class="mzj-pair" style="height:430px">' + (pairs[1] ? pairHtml(pairs[1], TOGDA_SLOTS[1]) : '') + '</div>'
-            + '<div style="height:1px;background:#16161A"></div>'
+            + '<div class="mzj-sep"></div>'
             + '<div class="mzj-pair" style="height:440px">' + (pairs[2] ? pairHtml(pairs[2], TOGDA_SLOTS[2]) : '') + '</div>'
             + '<div class="mzj-same"><span class="mzj-k">Не изменилось</span><span class="mzj-body">' + esc(t.same) + '</span></div>'
             + '<div class="mzj-folio mzj-abs" style="right:0;bottom:3px">' + folioR(d, o.page ? o.page + 1 : 9) + '</div>'
@@ -681,11 +697,24 @@
             + '</div>' + guides(o.guides, false) + '</div>';
     }
 
-    return {
-        esc: esc, fitTitle: fitTitle, MAP16: MAP16,
+    // Класс героя на корень полосы: .mzj-h-mama и т. п. (у папы класса нет — его значения по умолчанию).
+    function withHero(fn) {
+        return function (d, o) {
+            var html = fn(d, o);
+            var h = hero(d);
+            return h === 'papa' ? html : html.replace(/^<div class="mzj-(sheet|spread) /, '<div class="mzj-$1 mzj-h-' + h + ' ');
+        };
+    }
+    var api = {
         cover: cover, reklama: reklama, contents: contents, editor: editor, dossier: dossier,
         blizkie: blizkie, togda: togda, cifry: cifry, hobby: hobby, family: family,
         wishes: wishes, diploma: diploma, back: back,
         work: work, style: style, kitchen: kitchen, quiz: quiz, horoscope: horoscope
     };
+    Object.keys(api).forEach(function (k) { api[k] = withHero(api[k]); });
+    api.esc = esc;
+    api.fitTitle = fitTitle;
+    api.MAP16 = MAP16;
+    api.HEROES = HEROES;
+    return api;
 }));

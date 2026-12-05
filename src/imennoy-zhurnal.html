@@ -23,7 +23,21 @@
 <body>
     @@include('html/header.html', {})
     @@include('html/main-button.html', {})
-    <main class="mz-page">
+    <main class="mz-page" data-mz-hero-root>
+
+        <!-- ПЕРЕКЛЮЧАТЕЛЬ ГЕРОЯ (отчёт 027): меняет всю страницу; magazine-landing.js -->
+        <div class="mz-hsw">
+            <div class="mz-wrap mz-hsw__in">
+                <span class="mz-hsw__lbl" id="mz-hsw-l">Журнал в подарок:</span>
+                <div class="mz-hsw__list" role="group" aria-labelledby="mz-hsw-l" data-mz-hsw>
+                    <button type="button" class="mz-hsw__b" aria-pressed="true" data-hero="papa"><img src="images/img/magazine/mz-papa-ava.webp" alt="" width="36" height="36"><span class="mz-hsw__l">Для папы</span><span class="mz-hsw__s">Папе</span></button>
+                    <button type="button" class="mz-hsw__b" aria-pressed="false" data-hero="mama"><img src="images/img/magazine/mz-mama-ava.webp" alt="" width="36" height="36"><span class="mz-hsw__l">Для мамы</span><span class="mz-hsw__s">Маме</span></button>
+                    <button type="button" class="mz-hsw__b" aria-pressed="false" data-hero="babushka"><img src="images/img/magazine/mz-babushka-ava.webp" alt="" width="36" height="36"><span class="mz-hsw__l">Для бабушки</span><span class="mz-hsw__s">Бабушке</span></button>
+                    <button type="button" class="mz-hsw__b" aria-pressed="false" data-hero="dedushka"><img src="images/img/magazine/mz-dedushka-ava.webp" alt="" width="36" height="36"><span class="mz-hsw__l">Для дедушки</span><span class="mz-hsw__s">Дедушке</span></button>
+                </div>
+                <span class="mz-hsw__note">Меняется вся страница: обложка, примеры и оформление</span>
+            </div>
+        </div>
 
         <!-- 01 · ШАПКА НОМЕРА -->
         <section class="mz-mast" id="mz-top">
@@ -38,12 +52,12 @@
                     <span>Цена: от 7 000 ₽</span>
                 </div>
                 <h1 class="mz-mast__title">Именной журнал</h1>
-                <p class="mz-mast__sub">в подарок — глянцевый номер о человеке, которого вы любите</p>
+                <p class="mz-mast__sub" data-mzh="tagline" data-mzh-fade>в подарок — глянцевый номер о человеке, которого вы любите</p>
                 <div class="mz-mast__rule" aria-hidden="true"></div>
 
                 <div class="mz-hero">
                     <div class="mz-hero__text">
-                        <p class="mz-drop mz-hero__lead">Вы втайне отвечаете на вопросы о папе, маме или муже и загружаете фото. Мы превращаем это в настоящий журнал: обложка с героем, интервью близких, «тогда и сейчас», цифры, шуточная реклама и гороскоп. Печатаем сами, от одного экземпляра.</p>
+                        <p class="mz-drop mz-hero__lead" data-mzh="intro" data-mzh-fade>Вы втайне отвечаете на вопросы о папе, маме или муже и загружаете фото. Мы превращаем это в настоящий журнал: обложка с героем, интервью близких, «тогда и сейчас», цифры, шуточная реклама и гороскоп. Печатаем сами, от одного экземпляра.</p>
                         <div class="mz-actions">
                             <a href="#" class="mz-btn mz-btn--primary" role="button" data-open-form data-form-title="Именной журнал" data-form-desc="Анкета журнала скоро появится на сайте. Оставьте телефон — я расскажу, как собрать журнал, и пришлю вопросы." data-form-text="Здравствуйте! Хочу заказать именной журнал в подарок.">Собрать журнал за 15 минут</a>
                             <a href="#mz-example" class="mz-btn mz-btn--ghost">Посмотреть пример</a>
@@ -53,23 +67,23 @@
                         <nav class="mz-toc" aria-label="В этом номере">
                             <div class="mz-kick mz-red">В этом номере</div>
                             <a href="#mz-how"><span class="mz-toc__p">стр. 02</span><span class="mz-toc__t">Как это работает</span><span class="mz-cap">пять шагов и три даты</span></a>
-                            <a href="#mz-inside"><span class="mz-toc__p">стр. 04</span><span class="mz-toc__t">Что внутри журнала</span><span class="mz-cap">24 полосы о нём</span></a>
-                            <a href="#mz-example"><span class="mz-toc__p">стр. 06</span><span class="mz-toc__t">Листаем пример</span><span class="mz-cap">журнал Николая Ивановича</span></a>
+                            <a href="#mz-inside"><span class="mz-toc__p">стр. 04</span><span class="mz-toc__t">Что внутри журнала</span><span class="mz-cap" data-mzh="tocInside">24 полосы о нём</span></a>
+                            <a href="#mz-example"><span class="mz-toc__p">стр. 06</span><span class="mz-toc__t">Листаем пример</span><span class="mz-cap" data-mzh="tocExample">журнал Николая Ивановича</span></a>
                             <a href="#mz-live"><span class="mz-toc__p">стр. 09</span><span class="mz-toc__t">Примерьте обложку</span><span class="mz-cap">впишите имя</span></a>
-                            <a href="#mz-themes"><span class="mz-toc__p">стр. 10</span><span class="mz-toc__t">Темы номера</span><span class="mz-cap">папа, мама, юбиляр, пара</span></a>
+                            <a href="#mz-themes"><span class="mz-toc__p">стр. 10</span><span class="mz-toc__t">Темы номера</span><span class="mz-cap">папа, мама, бабушка, дедушка</span></a>
                             <a href="#mz-price"><span class="mz-toc__p">стр. 12</span><span class="mz-toc__t">Цена номера</span><span class="mz-cap">от 7 000 ₽</span></a>
                             <a href="#mz-faq"><span class="mz-toc__p">стр. 14</span><span class="mz-toc__t">Вопросы редакции</span><span class="mz-cap">сюрприз, сроки, правки</span></a>
                         </nav>
                     </div>
 
-                    <div class="mz-stage" aria-label="Обложка и разворот тестового журнала">
-                        <img class="mz-stage__spread" src="images/img/magazine/mz-page-spread.webp" alt="Открытый разворот журнала" width="1200" height="800">
+                    <div class="mz-stage" aria-label="Обложка и разворот тестового журнала" data-mzh-fade>
+                        <img class="mz-stage__spread" data-mzh-img="spread" src="images/img/magazine/mz-page-spread.webp" alt="Открытый разворот журнала" width="1200" height="800">
                         <div class="mz-stage__cover">
-                            <img src="images/img/magazine/mz-sample-cover.webp" alt="Обложка «Мужчина года» с портретом героя" width="794" height="1123">
+                            <img src="images/img/magazine/mz-sample-cover.webp" alt="Обложка «Мужчина года» с портретом героя" width="794" height="1123" data-mzh-img="cover">
                             <span class="mz-staple mz-staple--top" aria-hidden="true"></span>
                             <span class="mz-staple mz-staple--bottom" aria-hidden="true"></span>
                         </div>
-                        <p class="mz-cap mz-stage__note">На обложке — тестовый герой Николай Иванович. На вашем журнале будет ваш человек и ваши заголовки.</p>
+                        <p class="mz-cap mz-stage__note" data-mzh="coverCap">На обложке — тестовый герой Николай Иванович. На вашем журнале будет ваш человек и ваши заголовки.</p>
                     </div>
                 </div>
             </div>
@@ -81,7 +95,7 @@
                 <div class="mz-folio"><span class="mz-red">стр. 02</span><span class="mz-folio__ln"></span><span>Как это работает</span></div>
                 <h2 class="mz-h2">Пять шагов от анкеты до подарка</h2>
                 <ol class="mz-steps">
-                    <li class="mz-step"><span class="mz-step__n">1</span><h3>Анкета</h3><p>Отвечаете на вопросы о герое и загружаете фото прямо в анкету. Быстрый режим — около 15 минут.</p><p class="mz-cap">вы, втайне от героя</p></li>
+                    <li class="mz-step"><span class="mz-step__n">1</span><h3>Анкета</h3><p>Отвечаете на вопросы о герое и загружаете фото прямо в анкету. Быстрый режим — около 15 минут.</p><p class="mz-cap" data-mzh="secret">вы, втайне от героя</p></li>
                     <li class="mz-step"><span class="mz-step__n">2</span><h3>Тексты и вёрстка</h3><p>Редактор пишет журнальные тексты строго по вашим фактам, верстальщик собирает полосы.</p><p class="mz-cap">2–3 рабочих дня</p></li>
                     <li class="mz-step"><span class="mz-step__n">3</span><h3>Макет по ссылке</h3><p>Листаете готовый журнал на экране. Два круга правок входят в цену.</p><p class="mz-cap">вы смотрите и правите</p></li>
                     <li class="mz-step"><span class="mz-step__n">4</span><h3>Печать</h3><p>Печатаем в своей типографии: мелованная бумага, глянцевая обложка, скрепка.</p><p class="mz-cap">1–2 дня</p></li>
@@ -90,16 +104,16 @@
 
                 <div class="mz-grid2 mz-dates">
                     <figure class="mz-fig">
-                        <img src="images/img/magazine/mz-page-hands.webp" alt="Журнал в руках" width="1200" height="800" loading="lazy">
-                        <figcaption class="mz-cap">Журнал А4 на мелованной бумаге, глянцевая обложка, скрепка.</figcaption>
+                        <img src="images/img/magazine/mz-page-hands.webp" alt="Журнал в руках" width="1200" height="800" loading="lazy" data-mzh-img="hands" data-mzh-fade>
+                        <figcaption class="mz-cap" data-mzh="handsCap">Журнал А4 на мелованной бумаге, глянцевая обложка, скрепка.</figcaption>
                     </figure>
                     <div>
                         <div class="mz-kick mz-red">Три даты, которые вы узнаете сразу</div>
-                        <p class="mz-text">Выбираете в анкете, к какому дню нужен журнал и в какой город, — и сразу видите сроки. Например, к 23 февраля:</p>
+                        <p class="mz-text">Выбираете в анкете, к какому дню нужен журнал и в какой город, — и сразу видите сроки. Например, <span data-mzh="datesFor">к 23 февраля</span>:</p>
                         <dl class="mz-datelist">
-                            <div><dt class="mz-kick">Макет</dt><dd><b>12.02</b><span class="mz-cap">присылаем ссылку</span></dd></div>
-                            <div><dt class="mz-kick">Печать</dt><dd><b>14.02</b><span class="mz-cap">после согласования</span></dd></div>
-                            <div><dt class="mz-kick">У вас</dt><dd><b>18.02</b><span class="mz-cap">самовывоз или СДЭК</span></dd></div>
+                            <div><dt class="mz-kick">Макет</dt><dd><b data-mzh="d1">12.02</b><span class="mz-cap">присылаем ссылку</span></dd></div>
+                            <div><dt class="mz-kick">Печать</dt><dd><b data-mzh="d2">14.02</b><span class="mz-cap">после согласования</span></dd></div>
+                            <div><dt class="mz-kick">У вас</dt><dd><b data-mzh="d3">18.02</b><span class="mz-cap">самовывоз или СДЭК</span></dd></div>
                         </dl>
                         <p class="mz-cap">Обычный срок — от 7 рабочих дней после анкеты. Срочно, за 3–4 рабочих дня, — +50%.</p>
                     </div>
@@ -111,35 +125,35 @@
         <section class="mz-sec" id="mz-inside">
             <div class="mz-wrap">
                 <div class="mz-folio"><span class="mz-red">стр. 04</span><span class="mz-folio__ln"></span><span>Что внутри журнала</span></div>
-                <h2 class="mz-h2">24 полосы о нём — от обложки до диплома</h2>
-                <div class="mz-cols3">
-                    <p class="mz-drop">Журнал собран как настоящий: письмо редактора от вас, досье героя, главный материал «О нём говорят близкие» на развороте с большим портретом. Дальше — фотохроника «Тогда и сейчас»: первая гитара и та же улыбка тридцать лет спустя.</p>
-                    <p>Отдельная полоса — «В цифрах»: сколько лет на заводе, сколько килограммов весила та самая щука и сколько тарелок плова съела семья. Есть хобби, кухня с фирменным рецептом, тест «Насколько хорошо вы его знаете», гороскоп и шуточные рекламы по его привычкам.</p>
+                <h2 class="mz-h2" data-mzh="insideH2">24 полосы о нём — от обложки до диплома</h2>
+                <div class="mz-cols3" data-mzh-fade>
+                    <p class="mz-drop" data-mzh="p1">Журнал собран как настоящий: письмо редактора от вас, досье героя, главный материал «О нём говорят близкие» на развороте с большим портретом. Дальше — фотохроника «Тогда и сейчас»: первая гитара и та же улыбка тридцать лет спустя.</p>
+                    <p data-mzh="p2">Отдельная полоса — «В цифрах»: сколько лет на заводе, сколько килограммов весила та самая щука и сколько тарелок плова съела семья. Есть хобби, кухня с фирменным рецептом, тест «Насколько хорошо вы его знаете», гороскоп и шуточные рекламы по его привычкам.</p>
                     <p>В конце — пожелания родных и друзей и диплом «Мужчина года», который можно вырезать и повесить на стену. Если какой-то рубрики не хватает, редактор заменит её другой — пустых полос не будет.</p>
                 </div>
-                <blockquote class="mz-pull">«Папа читал его весь вечер, а потом спрятал в шкаф — к документам»</blockquote>
+                <blockquote class="mz-pull" data-mzh="pull" data-mzh-fade>«Папа читал его весь вечер, а потом спрятал в шкаф — к документам»</blockquote>
                 <p class="mz-cap mz-pull__note">Так мы представляем себе реакцию. Настоящие отзывы появятся после первых заказов.</p>
 
                 <ol class="mz-map" aria-label="Карта номера на 24 полосы">
-                    <li style="--bg:#16161A;--fg:#e7a33c;--bl:#3a3a40"><i></i><b>1</b>Обложка</li>
+                    <li style="--bg:var(--mz-dark);--fg:var(--mz-gold);--bl:var(--mz-dark2)"><i></i><b>1</b>Обложка</li>
                     <li style="--bg:#0f3b4a;--fg:#e9f2f2;--bl:#1e5a6c"><i></i><b>2</b>Реклама</li>
-                    <li style="--bg:#fff;--fg:#16161A;--bl:#efe8dc"><i></i><b>3</b>Содержание</li>
-                    <li style="--bg:#fff;--fg:#16161A;--bl:#d9d1c3"><i></i><b>4</b>Письмо редактора</li>
-                    <li style="--bg:#fff;--fg:#C8372D;--bl:#d9d1c3"><i></i><b>5</b>Досье</li>
-                    <li style="--bg:#fff;--fg:#C8372D;--bl:#bfb5a5"><i></i><b>6–7</b>О нём говорят близкие</li>
-                    <li style="--bg:#efe8dc;--fg:#16161A;--bl:#cbbfa9"><i></i><b>8–9</b>Тогда и сейчас</li>
-                    <li style="--bg:#C8372D;--fg:#fff;--bl:#d85a4f"><i></i><b>10</b>В цифрах</li>
-                    <li style="--bg:#16161A;--fg:#e7a33c;--bl:#3a3a40"><i></i><b>11</b>Реклама № 2</li>
-                    <li style="--bg:#fff;--fg:#16161A;--bl:#bfb5a5"><i></i><b>12–13</b>Хобби</li>
-                    <li style="--bg:#fff;--fg:#16161A;--bl:#cbbfa9"><i></i><b>14</b>Профессионал года</li>
-                    <li style="--bg:#efe8dc;--fg:#16161A;--bl:#d9d1c3"><i></i><b>15</b>Стиль героя</li>
-                    <li style="--bg:#fff;--fg:#C8372D;--bl:#d9d1c3"><i></i><b>16</b>Кухня</li>
-                    <li style="--bg:#fff;--fg:#16161A;--bl:#efe8dc"><i></i><b>17</b>Тест</li>
-                    <li style="--bg:#fff;--fg:#16161A;--bl:#bfb5a5"><i></i><b>18–19</b>Семья</li>
+                    <li style="--bg:var(--mz-card);--fg:var(--mz-ink);--bl:var(--mz-line)"><i></i><b>3</b>Содержание</li>
+                    <li style="--bg:var(--mz-card);--fg:var(--mz-ink);--bl:var(--mz-line)"><i></i><b>4</b>Письмо редактора</li>
+                    <li style="--bg:var(--mz-card);--fg:var(--mz-red);--bl:var(--mz-line)"><i></i><b>5</b>Досье</li>
+                    <li style="--bg:var(--mz-card);--fg:var(--mz-red);--bl:var(--mz-line)"><i></i><b>6–7</b><span data-mzh="rubric">О нём говорят близкие</span></li>
+                    <li style="--bg:var(--mz-warm);--fg:var(--mz-ink);--bl:var(--mz-line)"><i></i><b>8–9</b>Тогда и сейчас</li>
+                    <li style="--bg:var(--mz-red);--fg:#fff;--bl:rgba(255,255,255,.25)"><i></i><b>10</b>В цифрах</li>
+                    <li style="--bg:var(--mz-dark);--fg:var(--mz-gold);--bl:var(--mz-dark2)"><i></i><b>11</b>Реклама № 2</li>
+                    <li style="--bg:var(--mz-card);--fg:var(--mz-ink);--bl:var(--mz-line)"><i></i><b>12–13</b>Хобби</li>
+                    <li style="--bg:var(--mz-card);--fg:var(--mz-ink);--bl:var(--mz-line)"><i></i><b>14</b>Профессионал года</li>
+                    <li style="--bg:var(--mz-warm);--fg:var(--mz-ink);--bl:var(--mz-line)"><i></i><b>15</b><span data-mzh="styleRubric">Стиль героя</span></li>
+                    <li style="--bg:var(--mz-card);--fg:var(--mz-red);--bl:var(--mz-line)"><i></i><b>16</b>Кухня</li>
+                    <li style="--bg:var(--mz-card);--fg:var(--mz-ink);--bl:var(--mz-line)"><i></i><b>17</b>Тест</li>
+                    <li style="--bg:var(--mz-card);--fg:var(--mz-ink);--bl:var(--mz-line)"><i></i><b>18–19</b>Семья</li>
                     <li style="--bg:#081f5c;--fg:#e7a33c;--bl:#1d3a7a"><i></i><b>20</b>Гороскоп</li>
-                    <li style="--bg:#fff;--fg:#C8372D;--bl:#efe8dc"><i></i><b>21–22</b>Пожелания близких</li>
+                    <li style="--bg:var(--mz-card);--fg:var(--mz-red);--bl:var(--mz-line)"><i></i><b>21–22</b>Пожелания близких</li>
                     <li style="--bg:#f5efe2;--fg:#b08a3e;--bl:#efe3c8"><i></i><b>23</b>Диплом</li>
-                    <li style="--bg:#16161A;--fg:#FAF7F2;--bl:#3a3a40"><i></i><b>24</b>Задняя обложка</li>
+                    <li style="--bg:var(--mz-dark);--fg:var(--mz-on-dark);--bl:var(--mz-dark2)"><i></i><b>24</b>Задняя обложка</li>
                 </ol>
                 <p class="mz-cap">Карта номера на 24 полосы. 16 полос — быстрый вариант без хобби, стиля, кухни и теста; 32 — с историями, друзьями и кроссвордом.</p>
             </div>
@@ -149,9 +163,9 @@
         <section class="mz-sec mz-sec--dark" id="mz-example">
             <div class="mz-wrap">
                 <div class="mz-folio"><span class="mz-gold">стр. 06</span><span class="mz-folio__ln"></span><span>Листаем пример</span></div>
-                <h2 class="mz-h2">Журнал Николая Ивановича</h2>
-                <p class="mz-text mz-text--muted">Тестовый номер о выдуманном герое: инженер, 30 лет на заводе, рыбак и лучший плов в семье. Ваш журнал соберём по тем же правилам из ваших ответов.</p>
-                <div class="mz-flip" data-mz-flip>
+                <h2 class="mz-h2" data-mzh="exampleH2">Журнал Николая Ивановича</h2>
+                <p class="mz-text mz-text--muted" data-mzh="exampleDesc">Тестовый номер о выдуманном герое: инженер, 30 лет на заводе, рыбак и лучший плов в семье. Ваш журнал соберём по тем же правилам из ваших ответов.</p>
+                <div class="mz-flip" data-mz-flip data-mzh-fade>
                     <div class="mz-flip__view">
                         <img class="is-active" src="images/img/magazine/mz-sample-blizkie.webp" alt="Разворот «О нём говорят близкие»: портрет на всю полосу и реплики родных" width="1400" height="990" loading="lazy" data-p="6–7" data-t="О нём говорят близкие">
                         <img src="images/img/magazine/mz-sample-togda.webp" alt="Разворот «Тогда и сейчас»: фото героя в 1983, 1994, 1997 годах и сегодня" width="1400" height="990" loading="lazy" data-p="8–9" data-t="Тогда и сейчас">
@@ -183,10 +197,10 @@
                         <div class="mz-why__item"><div class="mz-why__h"><span>05</span><h3>Подсказки редактора</h3></div><p>Не знаете, что написать? Примеры ответов под вашего героя и помощь редактора у каждого вопроса.</p></div>
                         <div class="mz-why__item"><div class="mz-why__h"><span>06</span><h3>Печатаем сами</h3></div><p>Своя типография в Реже: отвечаем за бумагу, цвет и срок без посредников.</p></div>
                     </div>
-                    <figure class="mz-cutout">
+                    <figure class="mz-cutout" data-mzh-fade>
                         <span class="mz-tape" aria-hidden="true"></span>
-                        <img src="images/img/magazine/mz-page-moment.webp" alt="Герой открывает журнал-подарок" width="1200" height="800" loading="lazy">
-                        <figcaption class="mz-cap">Момент, ради которого всё затевается: журнал открыт, герой узнаёт себя на каждой странице.</figcaption>
+                        <img src="images/img/magazine/mz-page-moment.webp" alt="Герой открывает журнал-подарок" width="1200" height="800" loading="lazy" data-mzh-img="moment">
+                        <figcaption class="mz-cap" data-mzh="whyCap">Момент, ради которого всё затевается: журнал открыт, герой узнаёт себя на каждой странице.</figcaption>
                     </figure>
                 </div>
             </div>
@@ -198,16 +212,15 @@
                 <div class="mz-folio"><span class="mz-red">стр. 09</span><span class="mz-folio__ln"></span><span>Примерьте обложку</span></div>
                 <div class="mz-live">
                     <div>
-                        <h2 class="mz-h2 mz-h2--flush">Напишите имя — и он уже на обложке</h2>
+                        <h2 class="mz-h2 mz-h2--flush" data-mzh="liveH2">Напишите имя — и он уже на обложке</h2>
                         <p class="mz-text">В анкете обложка собирается у вас на глазах: ваше фото, ваши заголовки, один из трёх стилей. Попробуйте прямо здесь.</p>
-                        <label for="mz-name" class="mz-kick mz-red mz-live__label">Как зовут героя?</label>
+                        <label for="mz-name" class="mz-kick mz-red mz-live__label" data-mzh="nameLabel">Как зовут героя?</label>
                         <input id="mz-name" class="mz-input" type="text" placeholder="Например, Николай" maxlength="24" autocomplete="off">
                         <div class="mz-kick mz-live__label" id="mz-theme-l">Тема номера</div>
                         <div class="mz-chips" role="group" aria-labelledby="mz-theme-l" data-mz-chips="theme">
                             <button type="button" class="mz-chip is-on" aria-pressed="true" data-v="МУЖЧИНА ГОДА" data-sub="Наш папа">Мужчина года</button>
-                            <button type="button" class="mz-chip" aria-pressed="false" data-v="ЖЕНЩИНА ГОДА" data-sub="Наша мама">Женщина года</button>
-                            <button type="button" class="mz-chip" aria-pressed="false" data-v="ПАПА ГОДА" data-sub="Главный по всему">Папа года</button>
-                            <button type="button" class="mz-chip" aria-pressed="false" data-v="ЛУЧШИЙ ДЕДУШКА" data-sub="Наш дедушка">Лучший дедушка</button>
+                            <button type="button" class="mz-chip" aria-pressed="false" data-v="ПАПА ГОДА" data-sub="Наш папа">Папа года</button>
+                            <button type="button" class="mz-chip" aria-pressed="false" data-v="ЮБИЛЕЙНЫЙ ВЫПУСК" data-sub="Специальный номер">Юбиляр</button>
                         </div>
                         <div class="mz-kick mz-live__label" id="mz-style-l">Стиль обложки</div>
                         <div class="mz-chips" role="group" aria-labelledby="mz-style-l" data-mz-chips="style">
@@ -232,10 +245,10 @@
         <!-- РЕКЛАМА (шуточная) -->
         <section class="mz-adsec" aria-label="Шуточная реклама">
             <div class="mz-wrap">
-                <div class="mz-ad">
+                <div class="mz-ad" data-mzh-fade>
                     <span class="mz-ad__tag">РЕКЛАМА</span>
-                    <div class="mz-ad__brand">Служба<br>«Папа, где?»</div>
-                    <p class="mz-ad__text">Найдём пульт, ключи и очки за три секунды. Починим кран, полку и настроение. Работаем круглосуточно с 1994 года. <i>Звонить: папе.</i></p>
+                    <div class="mz-ad__brand" data-mzh="adTitle">Служба<br>«Папа, где?»</div>
+                    <p class="mz-ad__text"><span data-mzh="adText">Найдём пульт, ключи и очки за три секунды. Починим кран, полку и настроение. Работаем круглосуточно с 1994 года.</span> <i data-mzh="adSign">Звонить: папе.</i></p>
                     <p class="mz-cap mz-ad__note">Такие рекламы мы придумываем по привычкам вашего героя — их в журнале две или три.</p>
                 </div>
             </div>
@@ -246,13 +259,13 @@
             <div class="mz-wrap">
                 <div class="mz-folio"><span class="mz-red">стр. 10</span><span class="mz-folio__ln"></span><span>Темы номера</span></div>
                 <h2 class="mz-h2">Для кого собрать журнал</h2>
-                <ul class="mz-themes">
-                    <li class="mz-theme" style="--bg:#16161A;--fg:#FAF7F2"><div class="mz-theme__cover"><span class="mz-theme__no">№ 1 · 2027</span><span class="mz-theme__title">МУЖЧИНА<br>ГОДА</span><img src="images/img/magazine/mz-cover-portrait.webp" alt="" loading="lazy"><span class="mz-theme__sub">Наш папа</span></div><h3>Мужчина года</h3><p>Новый год, 23 февраля, день рождения</p></li>
-                    <li class="mz-theme" style="--bg:#F3E6E1;--fg:#7a1f2b"><div class="mz-theme__cover"><span class="mz-theme__no">№ 1 · 2027</span><span class="mz-theme__title">ЖЕНЩИНА<br>ГОДА</span><img src="images/img/magazine/mz-anna.webp" alt="" loading="lazy"><span class="mz-theme__sub">Наша мама</span></div><h3>Женщина года</h3><p>8 марта, день рождения</p></li>
-                    <li class="mz-theme" style="--bg:#081f5c;--fg:#ffffff"><div class="mz-theme__cover"><span class="mz-theme__no">№ 1 · 2027</span><span class="mz-theme__title">ПАПА<br>ГОДА</span><img src="images/img/magazine/mz-then-1994-anna.webp" alt="" loading="lazy"><span class="mz-theme__sub">Главный по всему</span></div><h3>Папа / мама года</h3><p>День матери, День отца</p></li>
-                    <li class="mz-theme" style="--bg:#E9DCC3;--fg:#3B2A1E"><div class="mz-theme__cover"><span class="mz-theme__no">№ 1 · 2027</span><span class="mz-theme__title">БАБУШКА<br>ГОДА</span><img src="images/img/magazine/mz-fix-grandkids.webp" alt="" loading="lazy"><span class="mz-theme__sub">Лучшие блины</span></div><h3>Бабушка / дедушка</h3><p>юбилей, Новый год</p></li>
-                    <li class="mz-theme" style="--bg:#b08a3e;--fg:#16161A"><div class="mz-theme__cover"><span class="mz-theme__no">№ 1 · 2027</span><span class="mz-theme__title mz-theme__title--long">ЮБИЛЕЙНЫЙ<br>ВЫПУСК. 60</span><img src="images/img/magazine/mz-now-guitar.webp" alt="" loading="lazy"><span class="mz-theme__sub">Специальный номер</span></div><h3>Юбиляр</h3><p>юбилей</p></li>
-                    <li class="mz-theme" style="--bg:#C8372D;--fg:#ffffff"><div class="mz-theme__cover"><span class="mz-theme__no">№ 1 · 2027</span><span class="mz-theme__title">ПАРА<br>ГОДА</span><img src="images/img/magazine/mz-family.webp" alt="" loading="lazy"><span class="mz-theme__sub">30 лет вместе</span></div><h3>Пара года</h3><p>годовщина, свадьба</p></li>
+                <ul class="mz-themes" data-mzh-themes data-mzh-fade>
+                    <li class="mz-theme" data-theme="man" style="--bg:#16161A;--fg:#FAF7F2"><div class="mz-theme__cover"><span class="mz-theme__no">№ 1 · 2027</span><span class="mz-theme__title">МУЖЧИНА<br>ГОДА</span><img src="images/img/magazine/mz-cover-portrait.webp" alt="" loading="lazy"><span class="mz-theme__sub">Наш папа</span></div><h3>Мужчина года</h3><p>Новый год, 23 февраля, день рождения</p></li>
+                    <li class="mz-theme" data-theme="woman" style="--bg:#F3E6E1;--fg:#7a1f2b"><div class="mz-theme__cover"><span class="mz-theme__no">№ 1 · 2027</span><span class="mz-theme__title">ЖЕНЩИНА<br>ГОДА</span><img src="images/img/magazine/mz-anna.webp" alt="" loading="lazy"><span class="mz-theme__sub">Наша мама</span></div><h3>Женщина года</h3><p>8 марта, день рождения</p></li>
+                    <li class="mz-theme" data-theme="parent" style="--bg:#081f5c;--fg:#ffffff"><div class="mz-theme__cover"><span class="mz-theme__no">№ 1 · 2027</span><span class="mz-theme__title">ПАПА<br>ГОДА</span><img src="images/img/magazine/mz-then-1994-anna.webp" alt="" loading="lazy"><span class="mz-theme__sub">Главный по всему</span></div><h3>Папа / мама года</h3><p>День матери, День отца</p></li>
+                    <li class="mz-theme" data-theme="grand" style="--bg:#E9DCC3;--fg:#3B2A1E"><div class="mz-theme__cover"><span class="mz-theme__no">№ 1 · 2027</span><span class="mz-theme__title">БАБУШКА<br>ГОДА</span><img src="images/img/magazine/mz-fix-grandkids.webp" alt="" loading="lazy"><span class="mz-theme__sub">Лучшие блины</span></div><h3>Бабушка / дедушка</h3><p>юбилей, Новый год</p></li>
+                    <li class="mz-theme" data-theme="jubilee" style="--bg:#b08a3e;--fg:#16161A"><div class="mz-theme__cover"><span class="mz-theme__no">№ 1 · 2027</span><span class="mz-theme__title mz-theme__title--long">ЮБИЛЕЙНЫЙ<br>ВЫПУСК. 60</span><img src="images/img/magazine/mz-now-guitar.webp" alt="" loading="lazy"><span class="mz-theme__sub">Специальный номер</span></div><h3>Юбиляр</h3><p>юбилей</p></li>
+                    <li class="mz-theme" data-theme="pair" style="--bg:#C8372D;--fg:#ffffff"><div class="mz-theme__cover"><span class="mz-theme__no">№ 1 · 2027</span><span class="mz-theme__title">ПАРА<br>ГОДА</span><img src="images/img/magazine/mz-family.webp" alt="" loading="lazy"><span class="mz-theme__sub">30 лет вместе</span></div><h3>Пара года</h3><p>годовщина, свадьба</p></li>
                 </ul>
             </div>
         </section>
@@ -297,12 +310,12 @@
             <div class="mz-wrap mz-grid2">
                 <div>
                     <div class="mz-kick mz-cyan">стр. 13 · Срочно в номер</div>
-                    <p class="mz-deadline__t">Чтобы успеть к 23 февраля, заполните анкету до 10 февраля</p>
+                    <p class="mz-deadline__t" data-mzh="deadline">Чтобы успеть к 23 февраля, заполните анкету до 10 февраля</p>
                     <p class="mz-deadline__d">Тексты, вёрстку и согласование макета делаем за несколько дней, печатаем в своей типографии.</p>
                     <a href="#" class="mz-btn mz-btn--light" role="button" data-open-form data-form-title="Именной журнал" data-form-desc="Анкета журнала скоро появится на сайте. Оставьте телефон — я расскажу, как собрать журнал, и пришлю вопросы." data-form-text="Здравствуйте! Хочу заказать именной журнал к 23 февраля.">Собрать журнал за 15 минут</a>
                 </div>
                 <figure class="mz-fig mz-fig--flush">
-                    <img src="images/img/magazine/mz-page-gift.webp" alt="Журнал среди подарочной упаковки" width="1200" height="800" loading="lazy">
+                    <img src="images/img/magazine/mz-page-gift.webp" alt="Журнал среди подарочной упаковки" width="1200" height="800" loading="lazy" data-mzh-img="gift" data-mzh-fade>
                 </figure>
             </div>
         </section>
@@ -313,7 +326,7 @@
                 <div class="mz-folio"><span class="mz-red">стр. 14</span><span class="mz-folio__ln"></span><span>Вопросы редакции</span></div>
                 <h2 class="mz-h2">Интервью с типографией</h2>
                 <div class="mz-faq">
-                    <div class="mz-faq__item"><h3>— Как сохранить сюрприз?</h3><p>Анкету заполняете вы, герою ничего не приходит. Связываемся только с вами и так, как вы попросите: только WhatsApp, звонок после 18:00 или почта.</p></div>
+                    <div class="mz-faq__item"><h3>— Как сохранить сюрприз?</h3><p>Анкету заполняете вы, <span data-mzh="toHero">герою</span> ничего не приходит. Связываемся только с вами и так, как вы попросите: только WhatsApp, звонок после 18:00 или почта.</p></div>
                     <div class="mz-faq__item"><h3>— Кто пишет тексты?</h3><p>Вы отвечаете простыми словами, редактор превращает ответы в журнальные тексты. Только ваши факты — ничего не выдумываем, всё увидите в макете.</p></div>
                     <div class="mz-faq__item"><h3>— А если фотографий мало?</h3><p>Достаточно 10–15 снимков, главное — один портрет крупно для обложки. Часть фото можно догрузить позже. Если фото не хватает на 24 полосы, предложим 16.</p></div>
                     <div class="mz-faq__item"><h3>— Сколько ждать?</h3><p>От 7 рабочих дней после анкеты: 2–3 дня тексты и вёрстка, согласование, 1–2 дня печать. Срочно — за 3–4 рабочих дня, +50%.</p></div>

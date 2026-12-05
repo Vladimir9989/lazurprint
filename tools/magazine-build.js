@@ -182,16 +182,20 @@ ${renderPages(d, { guides: true }).filter((p) => p.n !== 1).map((p) => p.html).j
   console.log(`Готово: ${out} (открыть в браузере; розовый пунктир — обрез, голубая линия — безопасное поле)`);
 }
 
-/** Картинки примера для страницы услуги: развороты без вылетов, webp. */
+/**
+ * Картинки примера для страницы услуги: развороты без вылетов, webp.
+ * Папа — mz-sample-*.webp, другие герои (d.hero) — mz-sample-<герой>-*.webp (переключатель героя на странице).
+ */
 async function buildLanding(d) {
   const sharp = require('./img-tools/node_modules/sharp');
   const outDir = path.join(SRC, 'images', 'img', 'magazine');
   const B = 11; // вылет, px
+  const pre = d.hero && d.hero !== 'papa' ? `mz-sample-${d.hero}-` : 'mz-sample-';
   const shots = [
-    { name: 'mz-sample-cover', html: MP.cover(d), w: 816, single: true },
-    { name: 'mz-sample-blizkie', html: MP.blizkie(d), w: 1610 },
-    { name: 'mz-sample-togda', html: MP.togda(d), w: 1610 },
-    { name: 'mz-sample-cifry-reklama', html: `<div style="display:flex">${MP.cifry(d)}${MP.reklama(d)}</div>`, w: 1632, pair: true },
+    { name: pre + 'cover', html: MP.cover(d), w: 816, single: true },
+    { name: pre + 'blizkie', html: MP.blizkie(d), w: 1610 },
+    { name: pre + 'togda', html: MP.togda(d), w: 1610 },
+    { name: pre + 'cifry-reklama', html: `<div style="display:flex">${MP.cifry(d)}${MP.reklama(d)}</div>`, w: 1632, pair: true },
   ];
   for (const s of shots) {
     await withPage(pageDoc(`<div id="shot" style="width:${s.w}px">${s.html}</div>`), async (page) => {

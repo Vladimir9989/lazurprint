@@ -19,11 +19,23 @@
     --mz-serif: 'PT Serif', Georgia, serif;
     --mz-display: 'Playfair Display', Georgia, serif;
     --mz-label: Oswald, 'Arial Narrow', sans-serif;
+    // переменные героя (переключатель, отчёт 027); по умолчанию — папа, герои — .h-mama и т. п. в конце файла
+    --mz-dark: #16161A;
+    --mz-dark2: #3a3a40;
+    --mz-card: #fff;
+    --mz-ink2: #3b362f;
+    --mz-on-dark: #FAF7F2;
+    --mz-quote: var(--mz-display);
+    --mz-hand: var(--mz-serif);
+    --mz-hand-st: italic;
+    --mz-hp: 1;
+    --mz-label-w: 500;
 
     background: var(--mz-paper);
     color: var(--mz-ink);
     font-family: var(--mz-serif);
     overflow-x: clip;
+    transition: background-color .3s, color .3s;
 
     *,
     *::before,
@@ -57,16 +69,16 @@
 
 .mz-kick {
     font-family: var(--mz-label);
-    font-weight: 500;
+    font-weight: var(--mz-label-w);
     font-size: 13px;
     letter-spacing: .14em;
     text-transform: uppercase;
 }
 
 .mz-cap {
-    font-family: var(--mz-serif);
-    font-style: italic;
-    font-size: 13px;
+    font-family: var(--mz-hand);
+    font-style: var(--mz-hand-st);
+    font-size: calc(13px * var(--mz-hp));
     line-height: 1.4;
     color: var(--mz-ink-soft);
 }
@@ -199,12 +211,12 @@
 }
 
 .mz-mast__sub {
-    font-family: var(--mz-display);
+    font-family: var(--mz-quote);
     font-style: italic;
     font-size: 26px;
     text-align: center;
     margin: 30px 0 0 !important;
-    color: #3b362f;
+    color: var(--mz-ink2);
 }
 
 .mz-mast__rule {
@@ -316,13 +328,14 @@
 /* ---------- Секции ---------- */
 .mz-sec {
     padding: 0 0 80px;
+    transition: background-color .3s, color .3s;
 
-    &--white { background: #fff; }
+    &--white { background: var(--mz-card); }
     &--warm { background: var(--mz-warm); }
 
     &--dark {
-        background: var(--mz-ink);
-        color: var(--mz-paper);
+        background: var(--mz-dark);
+        color: var(--mz-on-dark);
     }
 
     &--tail { padding-top: 24px; }
@@ -433,7 +446,7 @@
     padding: 24px 0;
     border-top: 3px solid var(--mz-ink);
     border-bottom: 1px solid var(--mz-ink);
-    font-family: var(--mz-display);
+    font-family: var(--mz-quote);
     font-style: italic;
     font-size: 40px;
     line-height: 1.2;
@@ -590,7 +603,7 @@
 .mz-cutout {
     position: relative;
     margin-top: 10px !important;
-    background: #fff;
+    background: var(--mz-card);
     padding: 14px 14px 18px;
     box-shadow: 0 18px 40px rgba(22, 22, 26, .18);
     transform: rotate(-2.5deg);
@@ -721,7 +734,7 @@
     align-items: center;
     border: 3px double var(--mz-ink);
     padding: 32px 40px;
-    background: #fff;
+    background: var(--mz-card);
 
     &__tag {
         position: absolute;
@@ -828,7 +841,7 @@
     border: 1.5px dashed var(--mz-ink);
     padding: 28px 26px 26px;
 
-    &--main { background: #fff; }
+    &--main { background: var(--mz-card); }
 
     &__badge {
         position: absolute;
@@ -1006,4 +1019,224 @@
     .mz-datelist dd b { font-size: 32px; }
     .mz-datelist dt { width: 80px; }
     .mz-flip__label { min-width: 0; flex: 1; }
+}
+
+/* ============================================================
+   Переключатель героя (отчёт Тестера qa/reports/027): «Для папы / мамы / бабушки / дедушки».
+   Это интерфейс сайта, а не журнала: Open Sans и фирменный синий, у всех героев одинаковый.
+   Липкий под фиксированной шапкой сайта (82 px, на ≤410 px — 55 px).
+   ============================================================ */
+.mz-hsw {
+    position: sticky;
+    top: 82px;
+    z-index: 12;
+    margin-top: 82px;
+    background: #fff;
+    border-bottom: 1px solid #e6eaf2;
+    box-shadow: 0 6px 18px rgba(8, 31, 92, .06);
+    font-family: 'Open Sans', Arial, sans-serif;
+
+    &__in {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        min-height: 72px;
+    }
+
+    &__lbl {
+        font-size: 15px;
+        font-weight: 700;
+        color: #081f5c;
+        white-space: nowrap;
+    }
+
+    &__list {
+        display: flex;
+        flex: none;
+        gap: 6px;
+        padding: 5px;
+        border-radius: 999px;
+        background: #eef3fd;
+    }
+
+    &__b {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 48px;
+        padding: 0 20px 0 6px;
+        border-radius: 999px;
+        border: 0;
+        background: transparent;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        color: #081f5c;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color .2s, color .2s, box-shadow .2s;
+
+        img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: block;
+        }
+
+        &:hover { background: #dbe6fd; }
+        &:focus-visible { outline: 3px solid #6de2eb; outline-offset: 2px; }
+
+        &[aria-pressed="true"] {
+            background: #3E77FB;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(62, 119, 251, .35);
+        }
+    }
+
+    &__s { display: none; }
+
+    &__note {
+        margin-left: auto;
+        flex: 1;
+        min-width: 0;
+        text-align: right;
+        font-size: 13px;
+        color: #4f5f80;
+    }
+}
+
+.mz-hsw + .mz-mast { padding-top: 10px; }
+
+/* смена героя: содержимое гаснет и проявляется, цвета перетекают (prefers-reduced-motion — мгновенно) */
+.mz-page [data-mzh-fade] { transition: opacity .25s ease; }
+.mz-page.is-switching [data-mzh-fade] { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+    .mz-page,
+    .mz-sec,
+    .mz-page [data-mzh-fade] { transition: none !important; }
+}
+
+/* Разворот за обложкой: у мамы, бабушки и дедушки — свёрстанный разворот 6–7 вместо фото */
+.mz-stage__spread--page { object-fit: cover; object-position: 0 0; background: var(--mz-card); }
+
+/* Темы: темы героя первыми, с меткой и обводкой */
+.mz-theme {
+    position: relative;
+
+    &__mark {
+        position: absolute;
+        top: -12px;
+        left: 10px;
+        z-index: 2;
+        background: var(--mz-red);
+        color: #fff;
+        font-family: 'Open Sans', Arial, sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 999px;
+    }
+
+    &.is-main .mz-theme__cover { outline: 3px solid var(--mz-red); outline-offset: 5px; }
+}
+
+/* ---------- Герои: палитра, шрифты, приёмы ---------- */
+.mz-page.h-mama {
+    --mz-paper: #FBF6EF;
+    --mz-warm: #F4E5D8;
+    --mz-card: #FFFFFF;
+    --mz-ink: #2A1E22;
+    --mz-ink2: #4A3A3C;
+    --mz-ink-soft: #6B5A55;
+    --mz-line: #E6D5C6;
+    --mz-red: #8E2F3C;
+    --mz-gold: #F0B27A;
+    --mz-dark: #3B1F28;
+    --mz-dark2: #5A3340;
+    --mz-on-dark: #FBF1E8;
+    --mz-display: 'Cormorant Garamond', Georgia, serif;
+    --mz-quote: 'Cormorant Garamond', Georgia, serif;
+    --mz-label: Montserrat, Arial, sans-serif;
+    --mz-label-w: 600;
+    --mz-hand: 'Cormorant Garamond', Georgia, serif;
+    --mz-hp: 1.18;
+
+    .mz-fig img, .mz-cutout img { border-radius: 18px; }
+    .mz-cutout { transform: none; border-radius: 18px; }
+    .mz-tape { display: none; }
+    .mz-folio__ln { background: var(--mz-red); opacity: .45; }
+    .mz-mast__rule { height: 1px; border: 0; background: var(--mz-red); opacity: .6; }
+    .mz-mast__title { font-size: clamp(58px, 11.1vw, 160px); }
+}
+
+.mz-page.h-babushka {
+    --mz-paper: #F6F1E7;
+    --mz-warm: #E9E0CF;
+    --mz-card: #FFFDF8;
+    --mz-ink: #2F3442;
+    --mz-ink2: #454556;
+    --mz-ink-soft: #5E5A66;
+    --mz-line: #D6CCBA;
+    --mz-red: #9C4F4A;
+    --mz-gold: #E9C48A;
+    --mz-dark: #2F3E52;
+    --mz-dark2: #4A5A70;
+    --mz-on-dark: #F6F1E7;
+    --mz-display: 'Prata', Georgia, serif;
+    --mz-quote: 'PT Serif', Georgia, serif;
+    --mz-hand: 'Marck Script', cursive;
+    --mz-hand-st: normal;
+    --mz-hp: 1.45;
+    font-synthesis: none; // у Prata и Marck Script одно начертание
+
+    .mz-fig img { padding: 8px; background: var(--mz-card); box-shadow: 0 8px 20px rgba(47, 52, 66, .15); }
+    .mz-folio__ln { height: 0; background: none; border-top: 2px dashed #5B7A99; }
+    .mz-mast__rule { height: 0; border-top: 2px dashed #5B7A99; border-bottom: 0; }
+    .mz-tape { background: #5B7A99; opacity: .55; height: 22px; }
+    .mz-cap { line-height: 1.25; }
+    .mz-mast__title { font-size: clamp(50px, 8.2vw, 118px); }
+}
+
+.mz-page.h-dedushka {
+    --mz-paper: #F1EBDD;
+    --mz-warm: #E3D9C3;
+    --mz-card: #FBF8F1;
+    --mz-ink: #1D211C;
+    --mz-ink2: #33362F;
+    --mz-ink-soft: #55574C;
+    --mz-line: #CFC5AE;
+    --mz-red: #A8481B;
+    --mz-gold: #E0A526;
+    --mz-dark: #1F2A22;
+    --mz-dark2: #33413A;
+    --mz-on-dark: #F1EBDD;
+    --mz-display: 'Roboto Slab', Georgia, serif;
+    --mz-quote: 'PT Serif', Georgia, serif;
+    --mz-label-w: 600;
+
+    .mz-fig img, .mz-cutout img { border: 8px solid var(--mz-card); outline: 2px solid var(--mz-ink); }
+    .mz-folio__ln { height: 4px; background: var(--mz-ink); }
+    .mz-mast__rule { height: 8px; border-top: 4px solid var(--mz-ink); border-bottom: 2px solid var(--mz-ink); }
+    .mz-h2 { text-transform: uppercase; font-size: 58px; letter-spacing: 0; line-height: 1.02; }
+    .mz-cutout { transform: none; }
+    .mz-tape { display: none; }
+    .mz-mast__title { font-size: clamp(50px, 8vw, 116px); }
+}
+
+@media (max-width: 760px) {
+    .mz-hsw__in { min-height: 60px; gap: 0; padding: 0 12px; }
+    .mz-hsw__lbl,
+    .mz-hsw__note { display: none; }
+    .mz-hsw__list { width: 100%; justify-content: space-between; gap: 2px; padding: 4px; }
+    .mz-hsw__b { padding: 0 11px; font-size: 14px; min-height: 44px; }
+    .mz-hsw__b img,
+    .mz-hsw__l { display: none; }
+    .mz-hsw__s { display: inline; }
+    .mz-page.h-dedushka .mz-h2 { font-size: 34px; }
+}
+
+@media (max-width: 410px) {
+    .mz-hsw { top: 55px; margin-top: 55px; }
+    .mz-hsw__b { padding: 0 8px; font-size: 13px; }
 }

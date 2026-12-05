@@ -1,14 +1,16 @@
 {
   "_about": "Тестовый журнал: выдуманный герой Геннадий Михайлович (дедушка) — для переключателя героя на странице услуги (ТЗ, раздел 11). Картинки — docs/image-prompts/imennoy-zhurnal-geroi.md. Пути к фото — от папки src/.",
+  "hero": "dedushka",
   "theme": "Лучший дедушка",
   "coverTitle": "ЛУЧШИЙ ДЕДУШКА",
   "issue": "№ 1 · 2027",
   "heroName": "Геннадий Михайлович",
   "heroFullName": "Геннадий Михайлович Волков",
   "subtitle": "Наш дед",
-  "coverStyle": "business",
+  "coverStyle": "gloss",
   "photos": { "cover": "images/img/magazine/mz-dedushka-cover-portrait.webp" },
   "cover": {
+    "badge": "Шофёр\n1-го класса",
     "price": "Цена: бесценно",
     "ann": [
       { "t": "40 лет за рулём хлебного фургона", "s": "Профессионал года — стр. 14" },

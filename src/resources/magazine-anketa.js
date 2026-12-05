@@ -21,7 +21,7 @@
     // ---------- хранилище ----------
     function defaultState() {
         return {
-            v: 1, started: false, theme: '', heroName: '', gender: '', birthYear: '', giverRole: '',
+            v: 1, started: false, hero: '', theme: '', heroName: '', gender: '', birthYear: '', giverRole: '',
             needBy: '', city: '', mode: 'quick', profile: '', answers: {}, wishes: [], swaps: {},
             coverStyle: 'gloss', coverPhotoId: '', photoLater: {}, updatedAt: 0,
             order: { pages: 0, copies: 1, urgent: null, delivery: '', cdekCity: '', cdekPoint: '', upsells: [], comment: '' },
@@ -151,6 +151,26 @@
 
     // ---------- герой, тема, подстановки ----------
     function theme() { return byId(DATA.themes, state.theme) || DATA.themes[0]; }
+
+    // Со страницы услуги приходит ?hero=papa|mama|babushka|dedushka (переключатель героя, отчёт 027):
+    // ставим тему, род и основной стиль обложки героя — только если анкета ещё не начата.
+    var HERO_START = {
+        papa: { theme: 'man', gender: 'm', coverStyle: 'gloss' },
+        mama: { theme: 'parent', gender: 'f', coverStyle: 'business' },
+        babushka: { theme: 'grand', gender: 'f', coverStyle: 'retro' },
+        dedushka: { theme: 'grand', gender: 'm', coverStyle: 'gloss' }
+    };
+    function applyHeroParam() {
+        var m = /[?&]hero=(\w+)/.exec(location.search);
+        var h = m && HERO_START[m[1]] ? m[1] : '';
+        if (!h || state.started) return;
+        var p = HERO_START[h];
+        state.hero = h;
+        if (byId(DATA.themes, p.theme)) state.theme = p.theme;
+        state.gender = p.gender;
+        state.coverStyle = p.coverStyle;
+        saveNow();
+    }
 
     function heroGender() {
         var g = theme().gender;
@@ -348,6 +368,8 @@
                     onclick: function () {
                         state.theme = t.id;
                         if (t.gender === 'm' || t.gender === 'f') state.gender = t.gender;
+                        // другая тема — оформление героя со страницы услуги больше не подходит
+                        if (state.hero && (HERO_START[state.hero] || {}).theme !== t.id) state.hero = '';
                         state.profile = '';
                         saveSoon();
                         drawThemes();
@@ -674,7 +696,7 @@
             control = wishesEditor();
         } else if (q.type === 'short' || q.type === 'link') {
             control = el('input', {
-                id: id, class: 'mza-input', type: q.type === 'link' ? 'url' : 'text', maxlength: '300',
+                id: id, class: 'mza-input', type: q.type === 'link' ? 'url' : 'text', maxlength: String(q.maxChars || 300),
                 placeholder: PLACEHOLDER[q.type] || '', inputmode: q.type === 'link' ? 'url' : null
             });
         } else {
@@ -1163,8 +1185,9 @@
             subtitle: coverSubtitle(),
             heroName: state.heroName.trim() || 'Имя героя',
             issue: '№ 1 · ' + year,
+            hero: state.hero,
             photos: { cover: main ? objectUrl(main.blob) : '' },
-            cover: { price: 'Цена: бесценно', ann: coverAnns(), nums: coverNums() }
+            cover: { price: 'Цена: бесценно', ann: coverAnns(), nums: coverNums(), badge: (state.answers.m46 || '').trim().slice(0, 20) }
         };
         return window.MagazinePages.cover(d, { style: style || state.coverStyle || 'gloss', draft: true });
     }
@@ -1236,6 +1259,8 @@
                     styles,
                     el('h2', { class: 'mza-h2', text: 'Надписи' }),
                     field('Подзаголовок под названием', bound('m37', 'input', { type: 'text', maxlength: '60', placeholder: 'Например: ' + (example(q37).split(',')[0] || '«Наш папа»') })),
+                    field('Штамп: звание или главное достижение', bound('m46', 'input', { type: 'text', maxlength: '20', placeholder: 'Например: ' + (example(DATA.questions.m46).split(',')[0] || '«Шофёр 1-го класса»') }),
+                        'До 20 знаков. Пусто — обложка без штампа.'),
                     field('Анонсы — каждый с новой строки', bound('m38', 'textarea', { rows: '4', maxlength: '600', placeholder: 'Как поймать щуку на 6 кг — и не упасть в воду\n32 года в одном цехе — секреты мастера' }),
                         'Можно «Заголовок — пояснение». Пусто — редактор напишет анонсы сам по вашим ответам.'),
                     state.coverStyle === 'business' ? el('p', { class: 'mza-note', text: 'Цифры на деловой обложке берутся из рубрики «В цифрах».' }) : null,
@@ -1792,6 +1817,7 @@
             DATA = data;
             storageOk = checkStorage();
             state = loadState();
+            applyHeroParam();
             return refreshPhotos().catch(function () { return []; });
         })
         .then(function () {
