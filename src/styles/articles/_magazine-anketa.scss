@@ -1,0 +1,1285 @@
+/* ============================================================
+   Анкета «Именной журнал» (imennoy-zhurnal-anketa.html). Префикс .mza-
+   Разметку рисует src/resources/magazine-anketa.js. Палитра и шрифты — как у страницы услуги (.mz-),
+   кнопки — фирменный синий сайта.
+   ============================================================ */
+
+.mza-page {
+    --mza-paper: #FAF7F2;
+    --mza-warm: #EFE8DC;
+    --mza-card: #fff;
+    --mza-ink: #16161A;
+    --mza-ink-soft: #5b554c;
+    --mza-red: #C8372D;
+    --mza-gold: #e7a33c;
+    --mza-line: #d8d0c2;
+    --mza-blue: #3E77FB;
+    --mza-blue-dark: #2c5fd6;
+    --mza-green: #2f8a5b;
+    --mza-serif: 'PT Serif', Georgia, serif;
+    --mza-display: 'Playfair Display', Georgia, serif;
+    --mza-label: Oswald, 'Arial Narrow', sans-serif;
+
+    background: var(--mza-paper);
+    color: var(--mza-ink);
+    font-family: var(--mza-serif);
+    font-size: 17px;
+    line-height: 1.5;
+    padding: 110px 0 72px;
+    overflow-x: clip;
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    h1, h2, p, figure, ul, ol {
+        margin: 0;
+    }
+}
+
+.mza-wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.mza-crumbs {
+    margin-bottom: 20px;
+}
+
+.mza-app {
+    > * + * {
+        margin-top: 16px;
+    }
+}
+
+// ---------- типографика ----------
+.mza-kick {
+    font-family: var(--mza-label);
+    font-weight: 500;
+    font-size: 13px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--mza-red);
+}
+
+.mza-h1 {
+    font-family: var(--mza-display);
+    font-weight: 700;
+    font-size: clamp(28px, 4.4vw, 44px);
+    line-height: 1.1;
+    color: var(--mza-ink);
+}
+
+.mza-h2 {
+    font-family: var(--mza-label);
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding-top: 20px;
+    border-top: 2px solid var(--mza-ink);
+    margin-top: 32px !important;
+}
+
+.mza-lead {
+    font-size: 19px;
+    color: var(--mza-ink-soft);
+    max-width: 720px;
+}
+
+.mza-note,
+.mza-hint {
+    font-size: 15px;
+    color: var(--mza-ink-soft);
+}
+
+.mza-hint {
+    display: block;
+    margin-top: 4px;
+}
+
+.mza-error {
+    color: var(--mza-red);
+    font-weight: 700;
+
+    &:empty {
+        display: none;
+    }
+}
+
+.mza-warn {
+    background: #fff3d6;
+    border: 1px solid var(--mza-gold);
+    padding: 12px 16px;
+    border-radius: 6px;
+}
+
+.mza-saved {
+    font-size: 14px;
+    color: var(--mza-green);
+    min-height: 1.4em;
+}
+
+// ---------- кнопки ----------
+.mza-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 12px 24px;
+    border: 2px solid var(--mza-blue);
+    border-radius: 999px;
+    font-family: var(--mza-label);
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .2s, color .2s, border-color .2s;
+
+    &--primary {
+        background: var(--mza-blue);
+        color: #fff;
+
+        &:hover,
+        &:focus-visible {
+            background: var(--mza-blue-dark);
+            border-color: var(--mza-blue-dark);
+            color: #fff;
+        }
+    }
+
+    &--ghost {
+        background: transparent;
+        color: var(--mza-blue);
+
+        &:hover,
+        &:focus-visible {
+            background: var(--mza-blue);
+            color: #fff;
+        }
+    }
+
+    &--small {
+        min-height: 40px;
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+
+    &:disabled {
+        opacity: .5;
+        cursor: default;
+        pointer-events: none;
+    }
+}
+
+.mza-linkbtn {
+    background: none;
+    border: 0;
+    padding: 4px 0;
+    color: var(--mza-blue);
+    font: inherit;
+    font-size: 15px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+
+    &--danger {
+        color: var(--mza-red);
+    }
+}
+
+.mza-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-top: 24px !important;
+
+    &--tight {
+        margin-top: 12px !important;
+    }
+
+    &--nav {
+        justify-content: space-between;
+    }
+}
+
+// ---------- поля ----------
+.mza-fields {
+    display: grid;
+    gap: 16px;
+}
+
+.mza-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.mza-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.mza-label {
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.mza-input {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 1px solid var(--mza-line);
+    border-radius: 6px;
+    background: var(--mza-card);
+    color: var(--mza-ink);
+    font: inherit;
+    font-size: 17px;
+
+    &:focus {
+        outline: 2px solid var(--mza-blue);
+        outline-offset: 1px;
+        border-color: var(--mza-blue);
+    }
+
+    &--inline {
+        display: inline-block;
+        width: auto;
+        min-height: 36px;
+        padding: 4px 8px;
+        margin: 0 2px;
+    }
+}
+
+.mza-textarea {
+    resize: vertical;
+    line-height: 1.5;
+    min-height: 110px;
+}
+
+.mza-profile {
+    font-size: 15px;
+    color: var(--mza-ink-soft);
+
+    &:empty {
+        display: none;
+    }
+}
+
+.mza-seg {
+    display: inline-flex;
+    border: 1px solid var(--mza-line);
+    border-radius: 999px;
+    overflow: hidden;
+    align-self: flex-start;
+
+    &__btn {
+        min-width: 88px;
+        min-height: 44px;
+        padding: 8px 20px;
+        border: 0;
+        background: var(--mza-card);
+        font: inherit;
+        cursor: pointer;
+
+        &.is-on {
+            background: var(--mza-ink);
+            color: #fff;
+        }
+    }
+}
+
+.mza-deadline {
+    padding: 12px 16px;
+    border-left: 4px solid var(--mza-gold);
+    background: var(--mza-warm);
+    font-size: 16px;
+
+    &.is-late {
+        border-left-color: var(--mza-red);
+    }
+}
+
+// ---------- темы (мини-обложки) ----------
+.mza-themes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 16px;
+}
+
+.mza-theme {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+
+    &__cover {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        aspect-ratio: 210 / 297;
+        padding: 12px 10px;
+        background: linear-gradient(160deg, #2a2a33, #0f0f14);
+        color: #fff;
+        border-radius: 3px;
+        box-shadow: 0 6px 16px rgba(22, 22, 26, .18);
+        outline: 3px solid transparent;
+        outline-offset: 3px;
+        transition: transform .2s, outline-color .2s;
+    }
+
+    &__mast {
+        font-family: var(--mza-display);
+        font-weight: 800;
+        font-size: 19px;
+        line-height: 1;
+        text-transform: uppercase;
+        overflow-wrap: anywhere;
+    }
+
+    &__no {
+        font-family: var(--mza-label);
+        font-size: 11px;
+        letter-spacing: .14em;
+        color: var(--mza-gold);
+    }
+
+    &__title {
+        font-weight: 700;
+        font-size: 16px;
+    }
+
+    &__note {
+        font-size: 13px;
+        color: var(--mza-ink-soft);
+        line-height: 1.35;
+    }
+
+    &:nth-child(2) .mza-theme__cover { background: linear-gradient(160deg, #b8323f, #5e1420); }
+    &:nth-child(3) .mza-theme__cover { background: linear-gradient(160deg, #3E77FB, #081f5c); }
+    &:nth-child(4) .mza-theme__cover { background: linear-gradient(160deg, #8a6a3d, #3b2a14); }
+    &:nth-child(5) .mza-theme__cover { background: linear-gradient(160deg, #c99a2e, #6b4a0c); }
+    &:nth-child(6) .mza-theme__cover { background: linear-gradient(160deg, #c8372d, #16161a); }
+
+    &:hover .mza-theme__cover {
+        transform: translateY(-3px);
+    }
+
+    &.is-on .mza-theme__cover,
+    &:focus-visible .mza-theme__cover {
+        outline-color: var(--mza-blue);
+    }
+
+    &.is-on .mza-theme__title::before {
+        content: '✓ ';
+        color: var(--mza-blue);
+    }
+}
+
+// ---------- режимы ----------
+.mza-modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.mza-mode,
+.mza-swap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    padding: 16px 20px;
+    border: 2px solid var(--mza-line);
+    border-radius: 8px;
+    background: var(--mza-card);
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    transition: border-color .2s;
+
+    &:hover {
+        border-color: var(--mza-ink-soft);
+    }
+
+    &.is-on {
+        border-color: var(--mza-blue);
+        box-shadow: 0 0 0 1px var(--mza-blue);
+    }
+
+    &__title {
+        font-weight: 700;
+        font-size: 17px;
+    }
+
+    &__note {
+        font-size: 14px;
+        color: var(--mza-ink-soft);
+    }
+}
+
+.mza-swaps {
+    display: grid;
+    gap: 12px;
+    padding: 0;
+    list-style: none;
+    max-width: 640px;
+}
+
+// ---------- карта журнала ----------
+.mza-maphead {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    margin-top: 8px !important;
+}
+
+.mza-meter {
+    flex: 0 0 200px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    gap: 4px 10px;
+
+    &__num {
+        font-family: var(--mza-display);
+        font-weight: 800;
+        font-size: 44px;
+        line-height: 1;
+        color: var(--mza-red);
+    }
+
+    &__label {
+        font-family: var(--mza-label);
+        font-size: 13px;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+    }
+
+    .mza-progress {
+        grid-column: 1 / -1;
+    }
+}
+
+.mza-progress {
+    height: 6px;
+    background: var(--mza-warm);
+    border-radius: 3px;
+    overflow: hidden;
+
+    &__fill {
+        display: block;
+        height: 100%;
+        background: var(--mza-red);
+        transition: width .3s;
+    }
+}
+
+.mza-missing {
+    padding: 14px 18px;
+    background: var(--mza-card);
+    border: 1px dashed var(--mza-line);
+    border-radius: 6px;
+
+    &__title {
+        font-weight: 700;
+        margin-bottom: 4px !important;
+    }
+
+    ul {
+        padding-left: 20px;
+        columns: 2 240px;
+        font-size: 15px;
+        color: var(--mza-ink-soft);
+    }
+}
+
+.mza-ok {
+    color: var(--mza-green);
+    font-weight: 700;
+}
+
+.mza-map {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 22px 16px;
+    padding: 0;
+    list-style: none;
+    counter-reset: mza-page;
+}
+
+.mza-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    counter-increment: mza-page;
+
+    &__btn {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 0;
+        border: 0;
+        background: none;
+        text-align: left;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    &__thumb {
+        position: relative;
+        display: block;
+        aspect-ratio: 210 / 297;
+        background: var(--mza-card);
+        border-radius: 2px;
+        overflow: hidden;
+        box-shadow: 0 4px 14px rgba(22, 22, 26, .14);
+        outline: 3px solid transparent;
+        outline-offset: 2px;
+        transition: transform .2s, outline-color .2s;
+
+        img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: left top;
+            transition: filter .3s, opacity .3s;
+        }
+
+        &::after {
+            content: counter(mza-page, decimal-leading-zero);
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            padding: 1px 6px;
+            background: var(--mza-ink);
+            color: #fff;
+            font-family: var(--mza-label);
+            font-size: 12px;
+            letter-spacing: .08em;
+        }
+    }
+
+    &__ph {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        padding: 12px;
+        background: var(--mza-warm);
+        font-family: var(--mza-display);
+        font-weight: 700;
+        font-size: 18px;
+        text-align: center;
+    }
+
+    &__title {
+        font-weight: 700;
+        font-size: 15px;
+        line-height: 1.25;
+    }
+
+    &__status {
+        font-family: var(--mza-label);
+        font-size: 12px;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--mza-ink-soft);
+    }
+
+    &__swap {
+        align-self: flex-start;
+        font-size: 13px;
+    }
+
+    // пустая рубрика — бледная, заполненная — цветная
+    &.is-empty &__thumb img,
+    &.is-empty &__ph {
+        filter: grayscale(1);
+        opacity: .38;
+    }
+
+    &.is-part &__thumb img {
+        filter: grayscale(.5);
+        opacity: .8;
+    }
+
+    &.is-part &__status {
+        color: var(--mza-gold);
+    }
+
+    &.is-done &__status {
+        color: var(--mza-green);
+    }
+
+    &.is-done &__status::before {
+        content: '✓ ';
+    }
+
+    &__btn:hover &__thumb,
+    &__btn:focus-visible &__thumb {
+        transform: translateY(-3px);
+        outline-color: var(--mza-blue);
+    }
+}
+
+.mza-send {
+    margin-top: 40px !important;
+    padding: 24px;
+    background: var(--mza-warm);
+    border-radius: 8px;
+
+    > * + * {
+        margin-top: 10px;
+    }
+
+    &__title {
+        font-family: var(--mza-display);
+        font-weight: 700;
+        font-size: 24px;
+    }
+}
+
+// ---------- рубрика ----------
+.mza-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    &__count {
+        font-family: var(--mza-label);
+        font-size: 13px;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: var(--mza-ink-soft);
+    }
+}
+
+.mza-rubric {
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    gap: 24px 32px;
+    align-items: flex-start;
+    margin-top: 24px !important;
+
+    &__head > * + * {
+        margin-top: 10px;
+    }
+
+    &__sample {
+        img {
+            display: block;
+            width: 100%;
+            height: auto;
+            box-shadow: 0 8px 22px rgba(22, 22, 26, .18);
+        }
+
+        figcaption {
+            margin-top: 6px;
+            font-size: 13px;
+            color: var(--mza-ink-soft);
+        }
+
+        &.is-spread {
+            grid-column: 1 / -1;
+            max-width: 520px;
+        }
+    }
+}
+
+.mza-need {
+    padding: 12px 16px;
+    background: var(--mza-card);
+    border-left: 4px solid var(--mza-red);
+    font-size: 16px;
+}
+
+.mza-questions {
+    display: grid;
+    gap: 20px;
+    margin-top: 28px !important;
+}
+
+.mza-q {
+    padding: 20px 22px;
+    background: var(--mza-card);
+    border: 1px solid var(--mza-line);
+    border-radius: 8px;
+    transition: border-color .2s;
+
+    > * + * {
+        margin-top: 10px;
+    }
+
+    &.is-answered {
+        border-color: var(--mza-green);
+    }
+
+    &.is-answered .mza-q__num {
+        background: var(--mza-green);
+    }
+
+    &__text {
+        display: flex;
+        gap: 12px;
+        align-items: baseline;
+        font-weight: 700;
+        font-size: 18px;
+        line-height: 1.35;
+    }
+
+    &__num {
+        flex: 0 0 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--mza-ink);
+        color: #fff;
+        font-family: var(--mza-label);
+        font-weight: 500;
+        font-size: 14px;
+        line-height: 28px;
+        text-align: center;
+        transform: translateY(-2px);
+    }
+}
+
+.mza-example {
+    font-size: 15px;
+    font-style: italic;
+    color: var(--mza-ink-soft);
+    padding-left: 12px;
+    border-left: 2px solid var(--mza-gold);
+
+    &__label {
+        font-style: normal;
+        font-family: var(--mza-label);
+        font-size: 12px;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--mza-gold);
+    }
+}
+
+// ---------- пожелания ----------
+.mza-wishes__list {
+    display: grid;
+    gap: 14px;
+}
+
+.mza-wish {
+    display: grid;
+    gap: 8px;
+    padding: 14px;
+    background: var(--mza-paper);
+    border-radius: 6px;
+
+    .mza-linkbtn {
+        justify-self: flex-start;
+        font-size: 14px;
+    }
+}
+
+.mza-chat {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+
+    &[hidden] {
+        display: none;
+    }
+
+    .mza-btn {
+        justify-self: flex-start;
+    }
+}
+
+.mza-chatmsg {
+    background: var(--mza-warm);
+}
+
+// ---------- адаптив ----------
+@media (max-width: $breakpoint_lm) {
+    .mza-rubric {
+        grid-template-columns: 1fr;
+
+        &__sample {
+            max-width: 220px;
+
+            &.is-spread {
+                max-width: 100%;
+            }
+        }
+    }
+
+    .mza-maphead {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .mza-meter {
+        flex-basis: auto;
+    }
+}
+
+@media (max-width: $breakpoint_md) {
+    .mza-page {
+        font-size: 16px;
+        padding-top: 96px;
+    }
+
+    .mza-wrap {
+        padding: 0 16px;
+    }
+
+    .mza-row,
+    .mza-modes {
+        grid-template-columns: 1fr;
+    }
+
+    .mza-themes {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px 12px;
+    }
+
+    .mza-map {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px 10px;
+    }
+
+    .mza-tile__title {
+        font-size: 13px;
+    }
+
+    .mza-q {
+        padding: 16px 14px;
+    }
+
+    .mza-q__text {
+        font-size: 17px;
+    }
+
+    .mza-actions .mza-btn {
+        flex: 1 1 100%;
+    }
+
+    .mza-actions--nav .mza-btn {
+        flex: 1 1 0;
+        padding: 12px 10px;
+    }
+
+    .mza-send {
+        padding: 18px 14px;
+    }
+}
+
+@media (max-width: $breakpoint_sm) {
+    .mza-map {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.mza-maphead__theme {
+    font-family: var(--mza-display);
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--mza-red);
+}
+
+// ---------- фото по ролям (этап 4) ----------
+.mza-file {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.mza-roles,
+.mza-rubric__photos {
+    display: grid;
+    gap: 18px;
+}
+
+.mza-rubric__photos {
+    margin-top: 28px !important;
+}
+
+.mza-role {
+    position: relative;
+    padding: 18px 20px;
+    background: var(--mza-card);
+    border: 1px solid var(--mza-line);
+    border-left: 4px solid var(--mza-line);
+    border-radius: 8px;
+    scroll-margin-top: 120px;
+
+    > * + * {
+        margin-top: 8px;
+    }
+
+    &.is-done {
+        border-left-color: var(--mza-green);
+    }
+
+    &.is-later {
+        border-left-color: var(--mza-gold);
+    }
+
+    &__head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+    }
+
+    &__title {
+        margin: 0;
+        font-family: var(--mza-display);
+        font-weight: 700;
+        font-size: 22px;
+        line-height: 1.2;
+    }
+
+    &__count {
+        flex-shrink: 0;
+        font-family: var(--mza-label);
+        font-size: 12px;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--mza-ink-soft);
+    }
+
+    &.is-done &__count {
+        color: var(--mza-green);
+    }
+
+    &.is-later &__count {
+        color: var(--mza-gold);
+    }
+
+    &__status {
+        font-size: 14px;
+        color: var(--mza-green);
+
+        &:empty {
+            display: none;
+        }
+
+        &.is-error {
+            color: var(--mza-red);
+        }
+    }
+}
+
+.mza-photos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+    margin-top: 12px !important;
+}
+
+.mza-photo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    &__frame {
+        display: block;
+        aspect-ratio: 1;
+        background: var(--mza-warm);
+        border-radius: 4px;
+        overflow: hidden;
+
+        img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+    }
+
+    &.is-main &__frame {
+        outline: 3px solid var(--mza-gold);
+        outline-offset: 2px;
+    }
+
+    &__cap {
+        min-height: 40px;
+        padding: 6px 10px;
+        font-size: 15px;
+    }
+
+    &__warn {
+        font-size: 13px;
+        line-height: 1.3;
+        color: var(--mza-red);
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 4px 10px;
+
+        .mza-linkbtn {
+            font-size: 14px;
+        }
+    }
+
+    &__main {
+        font-size: 14px;
+        color: var(--mza-gold);
+        font-weight: 700;
+    }
+}
+
+// ---------- обложка ----------
+.mza-cover {
+    position: relative;
+    aspect-ratio: 794 / 1123;
+    overflow: hidden;
+    background: #121418;
+    box-shadow: 0 18px 40px rgba(22, 22, 26, .28);
+
+    > img {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    .mzj-sheet {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+    }
+
+    &__nophoto {
+        position: absolute;
+        left: 50%;
+        top: 46%;
+        transform: translate(-50%, -50%);
+        padding: 8px 14px;
+        border: 2px dashed rgba(255, 255, 255, .7);
+        border-radius: 6px;
+        background: rgba(18, 20, 24, .55);
+        color: #fff;
+        font-size: 15px;
+        text-align: center;
+        white-space: nowrap;
+        pointer-events: none;
+    }
+
+    &--big {
+        width: 100%;
+        max-width: 420px;
+    }
+
+    &--mini {
+        flex: 0 0 120px;
+        width: 120px;
+        cursor: pointer;
+        box-shadow: 0 8px 18px rgba(22, 22, 26, .22);
+
+        .mza-cover__nophoto {
+            font-size: 10px;
+            padding: 4px 6px;
+            white-space: normal;
+            width: 80%;
+        }
+    }
+}
+
+.mza-coverscreen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    gap: 32px 40px;
+    align-items: flex-start;
+    margin-top: 8px !important;
+
+    &__form {
+        display: grid;
+        gap: 14px;
+    }
+
+    &__preview {
+        position: sticky;
+        top: 120px;
+        display: grid;
+        gap: 10px;
+        justify-items: center;
+    }
+}
+
+.mza-chips {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.mza-chip {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    border: 2px solid var(--mza-line);
+    border-radius: 8px;
+    background: var(--mza-card);
+    font: inherit;
+    text-align: left;
+    color: inherit;
+    cursor: pointer;
+
+    b {
+        font-size: 16px;
+    }
+
+    span {
+        font-size: 13px;
+        line-height: 1.3;
+        color: var(--mza-ink-soft);
+    }
+
+    &.is-on {
+        border-color: var(--mza-blue);
+        box-shadow: 0 0 0 1px var(--mza-blue);
+    }
+}
+
+// ---------- карта: обложка и фото ----------
+.mza-extras {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.mza-extra {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 20px;
+    background: var(--mza-card);
+    border: 1px solid var(--mza-line);
+    border-radius: 8px;
+
+    &--cover {
+        flex-direction: row;
+        align-items: flex-start;
+    }
+
+    &__body {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    &__title {
+        font-family: var(--mza-display);
+        font-weight: 700;
+        font-size: 22px;
+    }
+
+    .mza-btn {
+        align-self: flex-start;
+    }
+}
+
+.mza-checklist {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 16px;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+
+    li::before {
+        content: '○ ';
+        color: var(--mza-ink-soft);
+    }
+
+    .is-done {
+        color: var(--mza-green);
+
+        &::before {
+            content: '✓ ';
+            color: var(--mza-green);
+        }
+    }
+
+    .is-later::before {
+        content: '◷ ';
+        color: var(--mza-gold);
+    }
+
+    .mza-linkbtn {
+        padding: 2px 0;
+        text-align: left;
+    }
+}
+
+@media (max-width: $breakpoint_lm) {
+    .mza-coverscreen {
+        grid-template-columns: 1fr;
+
+        &__preview {
+            position: static;
+            order: -1;
+        }
+    }
+
+    .mza-cover--big {
+        max-width: 300px;
+    }
+
+    .mza-extras {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: $breakpoint_md) {
+    .mza-chips {
+        grid-template-columns: 1fr;
+    }
+
+    .mza-photos {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .mza-role {
+        padding: 14px;
+    }
+
+    .mza-checklist {
+        grid-template-columns: 1fr;
+    }
+
+    .mza-cover--mini {
+        flex-basis: 96px;
+        width: 96px;
+    }
+}

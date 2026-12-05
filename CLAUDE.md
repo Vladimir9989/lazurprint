@@ -19,6 +19,7 @@
 | ИИ-помощник в чате сайта (бой) | [`docs/ai-chat-live-spec.md`](docs/ai-chat-live-spec.md), история — [`docs/growth/ai-chat-bot.md`](docs/growth/ai-chat-bot.md) |
 | **Озон** — начинать с [`docs/ozon/ozon.md`](docs/ozon/ozon.md) | |
 | «Книга о вашей жизни» | [`docs/life-book-spec.md`](docs/life-book-spec.md) |
+| «Именной журнал» о человеке (новая услуга) | [`docs/magazine-spec.md`](docs/magazine-spec.md), вопросы — [`docs/magazine/questions.md`](docs/magazine/questions.md) |
 | Тендеры (ищем заказы) / закупки (мы покупатель) | [`tender.md`](tender.md) / [`tender-buy.md`](tender-buy.md) |
 | «Предложи, над чем поработать» | [`WORKLOG.md`](WORKLOG.md) |
 | Журнал дня, отчёт Татьяне | [`DAILY-LOG.md`](DAILY-LOG.md), архив — `docs/logs/` |
@@ -37,6 +38,8 @@ node tools/check-links.js page.html    # то же для страниц — Г�
 node tools/js-inventory.js [page.html] # какие скрипты где подключены
 npm run js-smoke -- --all | page.html  # JS страниц в jsdom (нужен jsdom, см. шапку tools/js-smoke.js)
 node tools/js-form-test.js             # сценарии формы заявки (после npx gulp scripts)
+node tools/magazine-check.js           # данные анкеты именного журнала (после правки magazine-data.json)
+node tools/magazine-build.js --pdf out.pdf   # тестовый именной журнал в печатный PDF (--preview / --landing — см. шапку)
 npm run new-page -- article|news "Заголовок" --prefix xyz [--desc "..."]
 ```
 

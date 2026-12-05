@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Карта журнала — 24 полосы</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&amp;family=PT+Serif:ital,wght@0,400;1,400&amp;family=Oswald:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.k{font-family:Oswald,sans-serif;font-weight:500;letter-spacing:.1em;text-transform:uppercase}
+</style>
+</helmet>
+<div style="width: 1700px; height: 640px; box-sizing: border-box; background: #F4F1EA; padding: 36px 32px; font-family: 'PT Serif', serif; color: #16161A">
+<h1 style="font-family: 'Playfair Display', serif; font-weight: 900; font-size: 34px; margin: 0">Карта номера: 24 полосы разворотами</h1>
+<p style="font-size: 16px; margin: 8px 0 0; color: #4f473d">Схемы для блока «Что внутри» на сайте и для карты журнала в анкете. Красная метка «нет в 16» — полосы, которых нет в быстром варианте. В 32 полосы добавляются: второй фоторазворот, «Его истории», «Друзья», кроссворд.</p>
+
+<sc-for list="{{ rows }}" as="row" hint-placeholder-count="2">
+<div style="display: flex; gap: 26px; margin-top: 34px; align-items: flex-start">
+<sc-for list="{{ row.spreads }}" as="sp" hint-placeholder-count="6">
+<div style="display: flex; box-shadow: 0 6px 16px rgba(22,22,26,.16)">
+<sc-for list="{{ sp.pages }}" as="pg" hint-placeholder-count="2">
+<div style="width: 110px">
+<div style="position: relative; width: 110px; height: 155px; background: {{ pg.bg }}; overflow: hidden; border-right: 1px solid rgba(0,0,0,.08)">
+<sc-for list="{{ pg.blocks }}" as="b" hint-placeholder-count="4">
+<div style="position: absolute; left: {{ b.l }}; top: {{ b.t }}; width: {{ b.w }}; height: {{ b.h }}; background: {{ b.c }}; transform: rotate({{ b.r }})"></div>
+</sc-for>
+<sc-if value="{{ pg.no16 }}" hint-placeholder-val="{{ false }}"><span class="k" style="position: absolute; right: 3px; bottom: 3px; background: #C8372D; color: #fff; font-size: 8px; padding: 1px 4px">нет в 16</span></sc-if>
+</div>
+<div style="padding: 7px 4px 0; background: #F4F1EA">
+<div class="k" style="font-size: 11px; color: #C8372D">{{ pg.n }}</div>
+<div style="font-size: 12px; line-height: 1.2">{{ pg.t }}</div>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1700,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const B = (l, t, w, h, c, r) => ({ l: l + '%', t: t + '%', w: w + '%', h: h + '%', c, r: (r || 0) + 'deg' });
+    const ink = '#16161A', ph = '#bfb5a5', ln = '#cfc8bb', red = '#C8372D', gold = '#E4A53A';
+    const lines = (x, y, n, w, c) => Array.from({ length: n }, (_, i) => B(x, y + i * 4, i % 3 === 2 ? w * .7 : w, 1.6, c || ln));
+    const L = {
+      cover: () => ({ bg: '#121418', blocks: [B(10, 6, 80, 12, '#F5F1EA'), B(18, 30, 64, 70, '#3b3f47'), B(8, 44, 20, 3, gold), B(72, 44, 20, 3, gold), B(8, 80, 30, 5, red)] }),
+      ad: () => ({ bg: '#0b3542', blocks: [B(10, 8, 80, 10, gold), B(40, 34, 20, 34, '#d9c27a', -25), ...lines(10, 78, 3, 80, '#7fa9ad')] }),
+      toc: () => ({ bg: '#fff', blocks: [B(8, 6, 50, 6, ink), ...lines(8, 18, 12, 84), B(60, 70, 32, 20, ph)] }),
+      letter: () => ({ bg: '#fff', blocks: [B(8, 6, 60, 6, ink), B(8, 16, 30, 22, ph), ...lines(42, 16, 6, 50), ...lines(8, 42, 12, 84)] }),
+      dossier: () => ({ bg: '#fff', blocks: [B(8, 6, 40, 5, red), B(8, 14, 44, 40, ph), ...lines(56, 14, 9, 36), ...lines(8, 60, 9, 84)] }),
+      bigphoto: () => ({ bg: '#8f8778', blocks: [B(0, 70, 100, 30, 'rgba(22,22,26,.55)'), ...lines(8, 80, 2, 70, '#fff')] }),
+      talk: () => ({ bg: '#fff', blocks: [B(8, 6, 80, 12, ink), ...lines(8, 22, 2, 80, '#9a9182'), ...lines(8, 32, 6, 38), ...lines(54, 32, 6, 38), B(8, 58, 84, 6, red), B(8, 70, 84, 22, ph)] }),
+      thenL: () => ({ bg: '#EFE8DC', blocks: [B(8, 6, 60, 10, ink), B(6, 30, 40, 48, '#fffdf8', -3), B(10, 33, 32, 38, '#bba98a', -3), B(54, 32, 40, 54, ph)] }),
+      thenR: () => ({ bg: '#EFE8DC', blocks: [B(6, 6, 44, 28, '#fffdf8', 3), B(9, 8, 38, 20, '#bba98a', 3), B(52, 10, 42, 24, ph), B(6, 48, 38, 34, '#fffdf8', -2), B(9, 50, 32, 26, '#bba98a', -2), B(48, 50, 46, 28, ph)] }),
+      nums: () => ({ bg: red, blocks: [B(8, 6, 70, 10, '#FFF8F0'), B(8, 24, 30, 9, '#FFF8F0'), B(54, 24, 30, 9, '#FFF8F0'), B(8, 44, 22, 9, '#FFF8F0'), B(54, 44, 34, 9, '#FFF8F0'), B(8, 64, 28, 9, '#FFF8F0'), B(54, 64, 18, 9, '#FFF8F0'), B(8, 84, 30, 6, '#FFF8F0')] }),
+      ad2: () => ({ bg: ink, blocks: [B(10, 8, 80, 10, gold), B(25, 30, 50, 40, '#3a3a40'), ...lines(10, 78, 3, 80, '#6d6d73')] }),
+      hobbyL: () => ({ bg: '#fff', blocks: [B(0, 0, 100, 62, ph), B(8, 66, 80, 8, ink), ...lines(8, 78, 4, 84)] }),
+      hobbyR: () => ({ bg: '#fff', blocks: [...lines(8, 6, 10, 38), ...lines(54, 6, 10, 38), B(8, 50, 84, 7, red), B(8, 62, 40, 30, ph), B(52, 62, 40, 30, ph)] }),
+      pro: () => ({ bg: '#fff', blocks: [B(46, 0, 54, 100, ph), B(6, 8, 36, 12, ink), ...lines(6, 26, 14, 36), B(6, 84, 36, 8, red)] }),
+      style: () => ({ bg: '#EFE8DC', blocks: [B(8, 6, 60, 8, ink), B(25, 18, 50, 60, ph), B(6, 30, 14, 14, ln), B(80, 40, 14, 14, ln), B(6, 60, 14, 14, ln), ...lines(8, 84, 2, 80)] }),
+      kitchen: () => ({ bg: '#fff', blocks: [B(0, 0, 100, 44, ph), B(8, 48, 70, 8, red), ...lines(8, 60, 8, 38), ...lines(54, 60, 8, 38)] }),
+      test: () => ({ bg: '#fff', blocks: [B(8, 6, 80, 8, ink), ...[0, 1, 2, 3, 4].map(i => B(8, 20 + i * 15, 6, 4, red)), ...[0, 1, 2, 3, 4].flatMap(i => lines(18, 20 + i * 15, 2, 70))] }),
+      famL: () => ({ bg: '#fff', blocks: [B(0, 0, 100, 100, ph), B(6, 84, 60, 8, '#fff')] }),
+      famR: () => ({ bg: '#fff', blocks: [B(6, 6, 42, 30, ph), B(52, 6, 42, 30, ph), B(6, 40, 88, 30, ph), ...lines(6, 76, 4, 88)] }),
+      horo: () => ({ bg: '#081f5c', blocks: [B(8, 6, 70, 8, gold), ...[0, 1, 2, 3, 4, 5].flatMap(i => [B(8 + (i % 2) * 46, 22 + Math.floor(i / 2) * 25, 10, 7, gold), ...lines(20 + (i % 2) * 46, 22 + Math.floor(i / 2) * 25, 3, 28, '#5b72a8')])] }),
+      wishL: () => ({ bg: '#fff', blocks: [B(8, 6, 76, 10, ink), ...[0, 1, 2].flatMap(i => [B(8, 24 + i * 24, 12, 8, ph), ...lines(24, 24 + i * 24, 4, 68)])] }),
+      wishR: () => ({ bg: '#fff', blocks: [...[0, 1, 2].flatMap(i => [B(8, 6 + i * 24, 12, 8, ph), ...lines(24, 6 + i * 24, 4, 68)]), B(64, 80, 28, 14, ink)] }),
+      diploma: () => ({ bg: '#f5efe2', blocks: [B(6, 5, 88, 90, '#b08a3e'), B(9, 7, 82, 86, '#f5efe2'), B(18, 18, 64, 10, ink), B(30, 36, 40, 6, '#b08a3e'), ...lines(18, 50, 4, 64), B(38, 76, 24, 10, red)] }),
+      back: () => ({ bg: ink, blocks: [B(10, 30, 80, 6, '#F5F1EA'), B(10, 40, 60, 6, '#F5F1EA'), B(10, 56, 30, 3, gold), B(70, 84, 20, 10, '#fff')] })
+    };
+    const P = (n, t, type, no16) => Object.assign({ n, t, no16: !!no16 }, L[type]());
+    const spreads = [
+      [P('1', 'Обложка', 'cover')],
+      [P('2', 'Реклама', 'ad'), P('3', 'Содержание', 'toc')],
+      [P('4', 'Письмо редактора', 'letter'), P('5', 'Досье', 'dossier')],
+      [P('6', 'О нём говорят', 'bigphoto'), P('7', 'близкие', 'talk')],
+      [P('8', 'Тогда', 'thenL'), P('9', 'и сейчас', 'thenR')],
+      [P('10', 'В цифрах', 'nums'), P('11', 'Реклама № 2', 'ad2', true)],
+      [P('12', 'Хобби', 'hobbyL', true), P('13', 'Хобби', 'hobbyR', true)],
+      [P('14', 'Профессионал года', 'pro'), P('15', 'Стиль героя', 'style', true)],
+      [P('16', 'Кухня', 'kitchen', true), P('17', 'Тест', 'test', true)],
+      [P('18', 'Семья', 'famL'), P('19', 'Семья', 'famR')],
+      [P('20', 'Гороскоп', 'horo'), P('21', 'Пожелания', 'wishL')],
+      [P('22', 'Пожелания', 'wishR'), P('23', 'Диплом', 'diploma')],
+      [P('24', 'Задняя обложка', 'back')]
+    ].map(pages => ({ pages }));
+    return { rows: [{ spreads: spreads.slice(0, 7) }, { spreads: spreads.slice(7) }] };
+  }
+}
+</script>
+</body>
+</html>

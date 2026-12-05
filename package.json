@@ -45,6 +45,8 @@
     "gulp-ttf2woff2": "^4.0.1",
     "gulp-uglify-es": "^3.0.0",
     "gulp-version-number": "^0.2.4",
+    "pdf-lib": "^1.17.1",
+    "playwright": "^1.65.2",
     "rename": "^1.0.4",
     "sass": "^1.67.0",
     "ssh2-sftp-client": "^12.1.1",

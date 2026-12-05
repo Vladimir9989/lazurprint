@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Как шаблон держит длинный и короткий текст</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&amp;family=PT+Serif:ital,wght@0,400;0,700;1,400&amp;family=Oswald:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.lb{font-family:Oswald,sans-serif;font-weight:500;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#16161A;margin:0 0 8px}
+.lb i{font-family:'PT Serif',serif;font-style:italic;text-transform:none;letter-spacing:0;color:#5b554c;font-weight:400}
+.cv{width:261px;height:366px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.cv>div{width:816px;height:1145px;transform:scale(.32);transform-origin:0 0}
+.sp{width:741px;height:527px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.sp>div{width:1610px;height:1145px;transform:scale(.46);transform-origin:0 0}
+</style>
+</helmet>
+<div style="width: 1700px; height: 1145px; box-sizing: border-box; background: #F4F1EA; padding: 36px 32px; font-family: 'PT Serif', serif">
+<h1 style="font-family: 'Playfair Display', serif; font-weight: 900; font-size: 34px; margin: 0 0 22px">Переменный текст: короткий, длинный, до и после ввода имени</h1>
+<div style="display: flex; gap: 24px">
+<div><p class="lb">Коротко <i>· «ПАПА ГОДА», «Коля»</i></p><div class="cv"><div><dc-import name="Cover" cover-style="gloss" cover-title="ПАПА ГОДА" hero-name="Коля" subtitle="Наш папа" show-guides="{{ false }}" hint-size="816px,1145px"></dc-import></div></div></div>
+<div><p class="lb">Длинно <i>· глянец</i></p><div class="cv"><div><dc-import name="Cover" cover-style="gloss" cover-title="ЮБИЛЕЙНЫЙ ВЫПУСК. 60" hero-name="Константин Константинович" subtitle="Нашему деду — 60!" show-guides="{{ false }}" hint-size="816px,1145px"></dc-import></div></div></div>
+<div><p class="lb">Длинно <i>· деловой</i></p><div class="cv"><div><dc-import name="Cover" cover-style="business" cover-title="ЛУЧШИЙ ДЕДУШКА" hero-name="Константин Константинович" subtitle="Наш деда Костя" show-guides="{{ false }}" hint-size="816px,1145px"></dc-import></div></div></div>
+<div><p class="lb">Длинно <i>· ретро</i></p><div class="cv"><div><dc-import name="Cover" cover-style="retro" cover-title="ЮБИЛЕЙНЫЙ ВЫПУСК. 60" hero-name="Константин Константинович" subtitle="Нашему деду — 60!" show-guides="{{ false }}" hint-size="816px,1145px"></dc-import></div></div></div>
+<div><p class="lb">Живая обложка <i>· до ввода</i></p><div class="cv"><div><dc-import name="Cover" cover-style="gloss" hero-name="Имя героя" draft="{{ true }}" show-guides="{{ false }}" hint-size="816px,1145px"></dc-import></div></div></div>
+<div><p class="lb">Живая обложка <i>· «Николай»</i></p><div class="cv"><div><dc-import name="Cover" cover-style="gloss" hero-name="Николай" draft="{{ true }}" show-guides="{{ false }}" hint-size="816px,1145px"></dc-import></div></div></div>
+</div>
+<div style="display: flex; gap: 40px; margin-top: 30px">
+<div><p class="lb">«О нём говорят» <i>· 2 реплики, длинный заголовок: кегль 44, фото внизу растягивается</i></p><div class="sp"><div><dc-import name="Blizkie" replica-count="{{ two }}" headline="Папа, который научил нас не бояться ни мороза, ни рыбы, ни сломанных кранов" show-guides="{{ false }}" hint-size="1610px,1145px"></dc-import></div></div></div>
+<div><p class="lb">«О нём говорят» <i>· 6 реплик, короткий заголовок: малое фото убирается</i></p><div class="sp"><div><dc-import name="Blizkie" replica-count="{{ six }}" headline="Наш надёжный" show-guides="{{ false }}" hint-size="1610px,1145px"></dc-import></div></div></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1700,"height":1145}}'>
+class Component extends DCLogic {
+  renderVals() { return { two: 2, six: 6 }; }
+}
+</script>
+</body>
+</html>

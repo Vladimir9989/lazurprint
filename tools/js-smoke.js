@@ -105,6 +105,13 @@ async function run(page, verbose) {
         beforeParse(w) {
             win = w
             // пропуск формы (GET mail.php?token) — заглушка, чтобы тест не ходил на живой сайт
+            // fetch данных страницы (анкеты: life-book-data.json, magazine-data.json) — из src/resources, без сети
+            w.fetch = (u) => {
+                const file = path.join(SRC, 'resources', String(u).replace(/[?#].*$/, '').replace(/^\.?\//, ''))
+                const ok = !/^https?:/i.test(String(u)) && fs.existsSync(file)
+                const body = ok ? fs.readFileSync(file, 'utf8') : ''
+                return Promise.resolve({ ok, status: ok ? 200 : 404, text: () => Promise.resolve(body), json: () => Promise.resolve(JSON.parse(body)) })
+            }
             w.XMLHttpRequest = function () { const x = this; x.open = (m, u) => { x.u = u; w.__tokenRequests = (w.__tokenRequests || 0) + 1 }; x.send = () => { x.readyState = 4; x.status = 200; x.responseText = Math.floor(Date.now() / 1000) + "." + "0".repeat(32); x.onreadystatechange && x.onreadystatechange() } }
         },
         url: 'https://lazurprint.ru/' + page,
@@ -117,6 +124,10 @@ async function run(page, verbose) {
         w.addEventListener('load', () => resolve())
         setTimeout(resolve, 3000)
     })
+    await new Promise((resolve) => setTimeout(resolve, 100)) // fetch и отрисовка после него
+    for (const a of d.querySelectorAll('[id$="-app"]')) {
+        if (/Загружаем/.test(a.textContent)) errors.push('#' + a.id + ' не отрисовался (данные не загрузились?)')
+    }
     const res = { page, errors, openers: 0, notOpened: 0, token: 0, hasForm: !!d.querySelector('.form__modal') }
     const modal = d.querySelector('.form__modal')
     const openers = [...d.querySelectorAll('[data-open-form]')]

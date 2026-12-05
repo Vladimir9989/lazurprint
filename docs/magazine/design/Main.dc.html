@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Именной журнал — страница услуги</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&amp;family=PT+Serif:ital,wght@0,400;0,700;1,400&amp;family=Oswald:wght@400;500;600&amp;family=Open+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAF7F2}
+a{color:#3E77FB}a:hover{color:#081f5c}
+.mzp{container-type:inline-size;container-name:mzp;font-family:'PT Serif',Georgia,serif;color:#16161A;background:#FAF7F2}
+.mzp *{box-sizing:border-box}
+.wrap{max-width:1280px;margin:0 auto;padding:0 48px}
+.kick{font-family:Oswald,sans-serif;font-weight:500;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+.folio{display:flex;align-items:center;gap:16px;font-family:Oswald,sans-serif;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#16161A;padding:28px 0 0}
+.folio .ln{flex:1;height:1px;background:#16161A}
+.h2{font-family:'Playfair Display',serif;font-weight:900;font-size:72px;line-height:1;letter-spacing:-.01em;margin:18px 0 0;text-wrap:balance}
+.cols3{column-count:3;column-gap:40px;column-rule:1px solid #d8d0c2}
+.cols2{column-count:2;column-gap:48px;column-rule:1px solid #d8d0c2}
+.drop::first-letter{font-family:'Playfair Display',serif;font-weight:900;float:left;font-size:84px;line-height:.82;padding:6px 10px 0 0;color:#C8372D}
+.cap{font-family:'PT Serif',serif;font-style:italic;font-size:13px;color:#5b554c;line-height:1.4}
+.ph{position:relative;background-color:#d9d1c3;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.22) 0 2px,transparent 2px 14px);overflow:hidden}
+.ph>span{position:absolute;left:12px;bottom:10px;font-family:Oswald,sans-serif;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#4a4339;background:rgba(250,247,242,.85);padding:3px 8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:6px;font-family:'Open Sans',sans-serif;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;border:2px solid #3E77FB}
+.btn-p{background:#3E77FB;color:#fff}.btn-p:hover{background:#2f63dc;color:#fff}
+.btn-o{background:transparent;color:#3E77FB}.btn-o:hover{background:#3E77FB;color:#fff}
+.g-hero{display:grid;grid-template-columns:5fr 7fr;gap:56px;align-items:start}
+.g-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.g-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px}
+.g-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.g-6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
+.g-map{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:14px}
+.stage-hero{position:relative;height:640px}
+.cover-hero{position:absolute;right:40px;top:10px;width:408px;height:573px;transform:rotate(3deg);box-shadow:0 30px 60px rgba(22,22,26,.35)}
+.cover-hero .sc{width:816px;height:1145px;transform:scale(.5);transform-origin:0 0}
+.spread-hero{position:absolute;left:0;top:90px;width:520px;height:347px;transform:rotate(-4deg);box-shadow:0 20px 40px rgba(22,22,26,.25)}
+.flip{width:1127px;height:801px;margin:0 auto;overflow:hidden;box-shadow:0 30px 70px rgba(22,22,26,.3)}
+.flip .sc{width:1610px;height:1145px;transform:scale(.7);transform-origin:0 0}
+.flip .sc2{width:1632px;height:1145px;transform:scale(.69);transform-origin:0 0;display:flex}
+.live{width:367px;height:515px;box-shadow:0 24px 50px rgba(22,22,26,.3)}
+.live .sc{width:816px;height:1145px;transform:scale(.45);transform-origin:0 0}
+.tilt{transform:rotate(-2.5deg)}
+.tape{position:absolute;width:110px;height:30px;background:rgba(240,228,190,.85);top:-14px;left:50%;margin-left:-55px;transform:rotate(-3deg)}
+.chip{font-family:'Open Sans',sans-serif;font-size:14px;font-weight:600;padding:10px 16px;border-radius:999px;border:1.5px solid #16161A;background:transparent;color:#16161A;cursor:pointer;min-height:44px}
+.chip-on{background:#16161A;color:#FAF7F2}
+.inp{width:100%;font-family:'Playfair Display',serif;font-size:30px;padding:12px 4px;border:0;border-bottom:2px solid #16161A;background:transparent;color:#16161A;outline:none}
+.inp:focus{border-bottom-color:#3E77FB}
+@container mzp (max-width:760px){
+ .wrap{padding:0 20px !important}
+ .h2{font-size:40px !important}
+ .cols3,.cols2{column-count:1 !important}
+ .g-hero,.g-2,.g-3{grid-template-columns:minmax(0,1fr) !important;gap:28px !important}
+ .g-steps{grid-template-columns:minmax(0,1fr) !important}
+ .g-6{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:14px !important}
+ .g-map{grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:10px !important}
+ .mast-title{font-size:58px !important}
+ .mast-strip{font-size:10px !important;gap:8px !important;flex-wrap:wrap}
+ .hide-m{display:none !important}
+ .stage-hero{height:430px !important}
+ .cover-hero{right:auto !important;left:50% !important;margin-left:-132px;width:265px !important;height:372px !important;transform:rotate(2deg) !important}
+ .cover-hero .sc{transform:scale(.325) !important}
+ .spread-hero{display:none !important}
+ .flip{width:335px !important;height:238px !important}
+ .flip .sc{transform:scale(.208) !important}
+ .flip .sc2{transform:scale(.205) !important}
+ .live{width:286px !important;height:401px !important;margin:0 auto}
+ .live .sc{transform:scale(.35) !important}
+ .step{border-left:0 !important;border-top:1px solid #16161A;padding:18px 0 !important}
+ .pull{font-size:28px !important}
+ .ad{flex-direction:column !important;text-align:center}
+ .price-num{font-size:44px !important}
+ .dead{font-size:30px !important}
+ .tilt{transform:none !important}
+ .nav-d{display:none !important}
+}
+</style>
+</helmet>
+<div class="mzp">
+
+<!-- ШАПКА САЙТА (общая) -->
+<header style="background: #ffffff; border-bottom: 1px solid #e6eaf2">
+<div class="wrap" style="height: 80px; display: flex; align-items: center; gap: 32px; font-family: 'Open Sans', sans-serif">
+<a href="#" aria-label="Типография Лазурь — главная" style="display: flex"><img src="/_blob/76dd894e1a561a19bfb48c4f2f98b4f7" alt="Типография Лазурь" style="height: 36px; width: auto"></a>
+<nav class="nav-d" aria-label="Меню" style="display: flex; gap: 28px; font-size: 15px; font-weight: 600; flex: 1">
+<a href="#" style="color: #081f5c; text-decoration: none">О компании</a>
+<a href="#" style="color: #081f5c; text-decoration: none">Клиенту</a>
+<a href="#" style="color: #081f5c; text-decoration: none">Услуги печати</a>
+<a href="#" style="color: #081f5c; text-decoration: none">Сувениры</a>
+<a href="#" style="color: #081f5c; text-decoration: none">Контакты</a>
+</nav>
+<a href="tel:+78007079540" class="nav-d" style="color: #081f5c; font-weight: 700; text-decoration: none; font-size: 16px">8 800 707-95-40</a>
+<button type="button" aria-label="Открыть меню" style="margin-left: auto; width: 44px; height: 44px; border: 0; background: transparent; cursor: pointer; color: #081f5c"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"></path></svg></button>
+</div>
+</header>
+
+<!-- 01 · ШАПКА НОМЕРА -->
+<section id="top" style="padding: 0 0 72px">
+<div class="wrap">
+<div class="mast-strip" style="display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid #16161A; padding: 18px 0 12px; font-family: Oswald, sans-serif; font-size: 13px; letter-spacing: .16em; text-transform: uppercase">
+<span>Типография «Лазурь» представляет</span>
+<span>№ 1 · 2027</span>
+<span>Цена: от 7 000 ₽</span>
+</div>
+<h1 class="mast-title" style="font-family: 'Playfair Display', serif; font-weight: 900; font-size: 168px; line-height: .9; letter-spacing: -.02em; margin: 26px 0 0; text-align: center">Именной журнал</h1>
+<p style="font-family: 'Playfair Display', serif; font-style: italic; font-size: 26px; text-align: center; margin: 14px 0 0; color: #3b362f">в подарок — глянцевый номер о человеке, которого вы любите</p>
+<div style="height: 6px; border-top: 3px solid #16161A; border-bottom: 1px solid #16161A; margin: 26px 0 40px"></div>
+
+<div class="g-hero">
+<div>
+<p class="drop" style="font-size: 19px; line-height: 1.55; margin: 0">Вы втайне отвечаете на вопросы о папе, маме или муже и загружаете фото. Мы превращаем это в настоящий журнал: обложка с героем, интервью близких, «тогда и сейчас», цифры, шуточная реклама и гороскоп. Печатаем сами, от одного экземпляра.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; margin: 32px 0 0">
+<a href="#" class="btn btn-p">Собрать журнал за 15 минут</a>
+<a href="#example" class="btn btn-o">Посмотреть пример</a>
+</div>
+<p class="cap" style="margin: 14px 0 0">Ответы сохраняются — можно прерваться и вернуться.</p>
+
+<nav aria-label="В этом номере" style="margin: 44px 0 0; border-top: 3px solid #16161A; padding-top: 14px">
+<div class="kick" style="color: #C8372D">В этом номере</div>
+<sc-for list="{{ toc }}" as="t" hint-placeholder-count="7">
+<a href="{{ t.href }}" style="display: flex; align-items: baseline; gap: 12px; padding: 11px 0; border-bottom: 1px solid #d8d0c2; color: #16161A; text-decoration: none">
+<span style="font-family: Oswald, sans-serif; font-size: 13px; letter-spacing: .1em; color: #C8372D; width: 52px">стр. {{ t.p }}</span>
+<span style="font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; flex: 1">{{ t.title }}</span>
+<span class="cap hide-m">{{ t.note }}</span>
+</a>
+</sc-for>
+</nav>
+</div>
+
+<div class="stage-hero">
+<img class="spread-hero" src="/_blob/1c08f86bf0bc429cd5cbc46610a6b0da" alt="Открытый разворот журнала" style="object-fit: cover">
+<div class="cover-hero">
+<div class="sc"><dc-import name="Cover" cover-style="gloss" show-guides="{{ false }}" hint-size="816px,1145px"></dc-import></div>
+<div style="position: absolute; left: 6px; top: 140px; width: 4px; height: 26px; background: linear-gradient(90deg,#9aa0a6,#e9ecef,#8d939a); border-radius: 1px"></div>
+<div style="position: absolute; left: 6px; bottom: 140px; width: 4px; height: 26px; background: linear-gradient(90deg,#9aa0a6,#e9ecef,#8d939a); border-radius: 1px"></div>
+</div>
+<p class="cap hide-m" style="position: absolute; left: 0; top: 500px; width: 200px; border-top: 1px solid #16161A; padding-top: 8px">На обложке — тестовый герой Николай Иванович. На вашем журнале будет ваш человек и ваши заголовки.</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 02 · КАК ЭТО РАБОТАЕТ -->
+<section id="how" style="background: #ffffff; padding: 0 0 80px">
+<div class="wrap">
+<div class="folio"><span style="color: #C8372D">стр. 02</span><span class="ln"></span><span>Как это работает</span></div>
+<h2 class="h2">Пять шагов от анкеты до подарка</h2>
+<div class="g-steps" style="margin: 44px 0 0">
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="5">
+<div class="step" style="border-left: 1px solid #16161A; padding: 0 22px 0 22px">
+<div style="font-family: 'Playfair Display', serif; font-weight: 900; font-size: 76px; line-height: 1; color: transparent; -webkit-text-stroke: 1.5px #16161A">{{ s.n }}</div>
+<h3 style="font-family: 'Playfair Display', serif; font-size: 23px; margin: 14px 0 8px">{{ s.t }}</h3>
+<p style="font-size: 16px; line-height: 1.55; margin: 0; color: #333">{{ s.d }}</p>
+<p class="cap" style="margin: 10px 0 0">{{ s.who }}</p>
+</div>
+</sc-for>
+</div>
+
+<div class="g-2" style="margin: 64px 0 0; align-items: center">
+<figure style="margin: 0">
+<img src="/_blob/3b58a80bec5d3d83409ef289e0fac975" alt="Журнал в руках" style="display: block; width: 100%; height: 380px; object-fit: cover">
+<figcaption class="cap" style="margin-top: 10px">Журнал А4 на мелованной бумаге, глянцевая обложка, скрепка.</figcaption>
+</figure>
+<div>
+<div class="kick" style="color: #C8372D">Три даты, которые вы узнаете сразу</div>
+<p style="font-size: 17px; line-height: 1.55; margin: 12px 0 24px">Выбираете в анкете, к какому дню нужен журнал и в какой город, — и сразу видите сроки. Например, к 23 февраля:</p>
+<sc-for list="{{ dates }}" as="d" hint-placeholder-count="3">
+<div style="display: flex; align-items: baseline; gap: 20px; padding: 16px 0; border-top: 1px solid #16161A">
+<span class="kick" style="width: 130px">{{ d.k }}</span>
+<span style="font-family: 'Playfair Display', serif; font-weight: 900; font-size: 40px; line-height: 1">{{ d.v }}</span>
+<span class="cap">{{ d.n }}</span>
+</div>
+</sc-for>
+<p class="cap" style="margin: 14px 0 0">Обычный срок — от 7 рабочих дней после анкеты. Срочно, за 3–4 рабочих дня, — +50%.</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 04 · ЧТО ВНУТРИ -->
+<section id="inside" style="padding: 0 0 80px">
+<div class="wrap">
+<div class="folio"><span style="color: #C8372D">стр. 04</span><span class="ln"></span><span>Что внутри журнала</span></div>
+<h2 class="h2">24 полосы о нём — от обложки до диплома</h2>
+<div class="cols3" style="margin: 36px 0 0; font-size: 16px; line-height: 1.6">
+<p class="drop" style="margin: 0 0 14px">Журнал собран как настоящий: письмо редактора от вас, досье героя, главный материал «О нём говорят близкие» на развороте с большим портретом. Дальше — фотохроника «Тогда и сейчас»: первая гитара и та же улыбка тридцать лет спустя.</p>
+<p style="margin: 0 0 14px">Отдельная полоса — «В цифрах»: сколько лет на заводе, сколько килограммов весила та самая щука и сколько тарелок плова съела семья. Есть хобби, кухня с фирменным рецептом, тест «Насколько хорошо вы его знаете», гороскоп и шуточные рекламы по его привычкам.</p>
+<p style="margin: 0">В конце — пожелания родных и друзей и диплом «Мужчина года», который можно вырезать и повесить на стену. Если какой-то рубрики не хватает, редактор заменит её другой — пустых полос не будет.</p>
+</div>
+<blockquote class="pull" style="margin: 48px 0; padding: 24px 0; border-top: 3px solid #16161A; border-bottom: 1px solid #16161A; font-family: 'Playfair Display', serif; font-style: italic; font-size: 40px; line-height: 1.2; text-align: center">«Папа читал его весь вечер, а потом спрятал в шкаф — к документам»</blockquote>
+<p class="cap" style="text-align: center; margin: -36px 0 40px">Так мы представляем себе реакцию. Настоящие отзывы появятся после первых заказов.</p>
+<div class="g-map">
+<sc-for list="{{ map }}" as="m" hint-placeholder-count="19">
+<div>
+<div style="aspect-ratio: 210 / 297; background: {{ m.bg }}; border: 1px solid #16161A; padding: 7px; display: flex; flex-direction: column; gap: 4px">
+<div style="height: 6px; width: 60%; background: {{ m.fg }}"></div>
+<div style="flex: 1; background: {{ m.block }}"></div>
+<div style="height: 3px; background: {{ m.fg }}; opacity: .5"></div>
+<div style="height: 3px; width: 70%; background: {{ m.fg }}; opacity: .5"></div>
+</div>
+<div style="font-family: Oswald, sans-serif; font-size: 12px; letter-spacing: .08em; color: #C8372D; margin-top: 6px">{{ m.p }}</div>
+<div style="font-size: 13px; line-height: 1.25">{{ m.t }}</div>
+</div>
+</sc-for>
+</div>
+<p class="cap" style="margin: 16px 0 0">Карта номера на 24 полосы. 16 полос — быстрый вариант без хобби, стиля, кухни и теста; 32 — с историями, друзьями и кроссвордом.</p>
+</div>
+</section>
+
+<!-- 06 · ПРИМЕР -->
+<section id="example" style="background: #16161A; color: #FAF7F2; padding: 0 0 80px">
+<div class="wrap">
+<div class="folio" style="color: #FAF7F2"><span style="color: #e7a33c">стр. 06</span><span class="ln" style="background: #FAF7F2"></span><span>Листаем пример</span></div>
+<h2 class="h2" style="color: #FAF7F2">Журнал Николая Ивановича</h2>
+<p style="font-size: 17px; line-height: 1.55; max-width: 720px; margin: 14px 0 36px; color: #d9d3c8">Тестовый номер о выдуманном герое: инженер, 30 лет на заводе, рыбак и лучший плов в семье. Ваш журнал соберём по тем же правилам из ваших ответов.</p>
+<div class="flip">
+<sc-if value="{{ isS0 }}" hint-placeholder-val="{{ true }}"><div class="sc"><dc-import name="Blizkie" show-guides="{{ false }}" hint-size="1610px,1145px"></dc-import></div></sc-if>
+<sc-if value="{{ isS1 }}" hint-placeholder-val="{{ false }}"><div class="sc"><dc-import name="Togda" show-guides="{{ false }}" hint-size="1610px,1145px"></dc-import></div></sc-if>
+<sc-if value="{{ isS2 }}" hint-placeholder-val="{{ false }}"><div class="sc2"><dc-import name="Cifry" show-guides="{{ false }}" hint-size="816px,1145px"></dc-import><dc-import name="Reklama" show-guides="{{ false }}" hint-size="816px,1145px"></dc-import></div></sc-if>
+</div>
+<div style="display: flex; align-items: center; justify-content: center; gap: 20px; margin: 28px 0 0; flex-wrap: wrap">
+<button type="button" onClick="{{ prev }}" aria-label="Предыдущий разворот" style="width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid #FAF7F2; background: transparent; color: #FAF7F2; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div style="text-align: center; min-width: 260px">
+<div class="kick" style="color: #e7a33c">Полосы {{ spread.p }}</div>
+<div style="font-family: 'Playfair Display', serif; font-size: 24px; margin-top: 4px">{{ spread.t }}</div>
+</div>
+<button type="button" onClick="{{ next }}" aria-label="Следующий разворот" style="width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid #FAF7F2; background: transparent; color: #FAF7F2; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+</div>
+</div>
+</section>
+
+<!-- 08 · ОТЛИЧИЯ -->
+<section id="why" style="padding: 0 0 72px">
+<div class="wrap">
+<div class="folio"><span style="color: #C8372D">стр. 08</span><span class="ln"></span><span>Почему у нас</span></div>
+<h2 class="h2">Шесть причин собрать журнал в «Лазури»</h2>
+<div class="g-2" style="margin: 40px 0 0; grid-template-columns: 7fr 5fr">
+<div class="g-2" style="gap: 0 40px">
+<sc-for list="{{ why }}" as="w" hint-placeholder-count="6">
+<div style="border-top: 1px solid #16161A; padding: 18px 0 22px">
+<div style="display: flex; gap: 14px; align-items: baseline">
+<span style="font-family: 'Playfair Display', serif; font-weight: 900; font-size: 34px; color: #C8372D; line-height: 1">{{ w.n }}</span>
+<h3 style="font-family: 'Playfair Display', serif; font-size: 22px; margin: 0">{{ w.t }}</h3>
+</div>
+<p style="font-size: 15.5px; line-height: 1.55; margin: 8px 0 0; color: #333">{{ w.d }}</p>
+</div>
+</sc-for>
+</div>
+<figure class="tilt" style="margin: 10px 0 0; position: relative; background: #ffffff; padding: 14px 14px 18px; box-shadow: 0 18px 40px rgba(22,22,26,.18)">
+<div class="tape"></div>
+<img src="/_blob/f7cb2fb266c1c969474eb36e4d3b80d3" alt="Герой открывает журнал-подарок" style="display: block; width: 100%; height: 360px; object-fit: cover">
+<figcaption class="cap" style="margin-top: 10px">Момент, ради которого всё затевается: журнал открыт, герой узнаёт себя на каждой странице.</figcaption>
+</figure>
+</div>
+</div>
+</section>
+
+<!-- 09 · ЖИВАЯ ОБЛОЖКА -->
+<section id="live" style="background: #EFE8DC; padding: 0 0 80px">
+<div class="wrap">
+<div class="folio"><span style="color: #C8372D">стр. 09</span><span class="ln"></span><span>Примерьте обложку</span></div>
+<div class="g-2" style="margin: 28px 0 0; align-items: center; grid-template-columns: 6fr 5fr">
+<div>
+<h2 class="h2" style="margin: 0">Напишите имя — и он уже на обложке</h2>
+<p style="font-size: 17px; line-height: 1.55; margin: 16px 0 28px">В анкете обложка собирается у вас на глазах: ваше фото, ваши заголовки, один из трёх стилей. Попробуйте прямо здесь.</p>
+<label for="mz-name" class="kick" style="display: block; color: #C8372D">Как зовут героя?</label>
+<input id="mz-name" class="inp" type="text" placeholder="Например, Николай" value="{{ heroName }}" onInput="{{ setName }}" maxlength="24">
+<div class="kick" style="margin: 28px 0 10px">Тема номера</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<sc-for list="{{ themeChips }}" as="c" hint-placeholder-count="4">
+<button type="button" class="{{ c.cls }}" onClick="{{ c.pick }}">{{ c.t }}</button>
+</sc-for>
+</div>
+<div class="kick" style="margin: 24px 0 10px">Стиль обложки</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<sc-for list="{{ styleChips }}" as="c" hint-placeholder-count="3">
+<button type="button" class="{{ c.cls }}" onClick="{{ c.pick }}">{{ c.t }}</button>
+</sc-for>
+</div>
+<div style="margin: 32px 0 0"><a href="#" class="btn btn-p">Собрать журнал за 15 минут</a></div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
+<div class="live"><div class="sc"><dc-import name="Cover" cover-style="{{ coverStyle }}" cover-title="{{ coverTitle }}" hero-name="{{ shownName }}" draft="{{ true }}" show-guides="{{ false }}" hint-size="816px,1145px"></dc-import></div></div>
+<p class="cap" style="text-align: center; max-width: 340px; margin: 0">Пустое поле — на обложке «Имя героя». Ввели имя — оно появляется в заголовке и в подписи.</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- РЕКЛАМА (шуточная) -->
+<section aria-label="Шуточная реклама" style="padding: 48px 0">
+<div class="wrap">
+<div class="ad" style="display: flex; gap: 40px; align-items: center; border: 3px double #16161A; padding: 32px 40px; background: #ffffff; position: relative">
+<span style="position: absolute; top: -11px; left: 24px; background: #FAF7F2; padding: 0 10px; font-family: Oswald, sans-serif; font-size: 12px; letter-spacing: .2em">РЕКЛАМА</span>
+<div style="font-family: 'Playfair Display', serif; font-weight: 900; font-size: 52px; line-height: .95; min-width: 300px">Служба<br>«Папа, где?»</div>
+<p style="font-size: 18px; line-height: 1.5; margin: 0; flex: 1">Найдём пульт, ключи и очки за три секунды. Починим кран, полку и настроение. Работаем круглосуточно с 1994 года. <i>Звонить: папе.</i></p>
+<p class="cap" style="max-width: 220px; margin: 0">Такие рекламы мы придумываем по привычкам вашего героя — их в журнале две или три.</p>
+</div>
+</div>
+</section>
+
+<!-- 10 · ТЕМЫ -->
+<section id="themes" style="background: #ffffff; padding: 0 0 80px">
+<div class="wrap">
+<div class="folio"><span style="color: #C8372D">стр. 10</span><span class="ln"></span><span>Темы номера</span></div>
+<h2 class="h2">Для кого собрать журнал</h2>
+<div class="g-6" style="margin: 40px 0 0">
+<sc-for list="{{ themes }}" as="t" hint-placeholder-count="6">
+<a href="#" style="text-decoration: none; color: #16161A; display: block">
+<div style="aspect-ratio: 210 / 297; background: {{ t.bg }}; color: {{ t.fg }}; padding: 14px 12px; display: flex; flex-direction: column; box-shadow: 0 10px 24px rgba(22,22,26,.15)">
+<div style="font-family: Oswald, sans-serif; font-size: 10px; letter-spacing: .14em; opacity: .8">№ 1 · 2027</div>
+<div style="font-family: 'Playfair Display', serif; font-weight: 900; font-size: {{ t.px }}; line-height: .95; margin-top: 8px; white-space: pre-line">{{ t.title }}</div>
+<img src="{{ t.img }}" alt="" style="flex: 1; min-height: 0; width: 100%; margin-top: 10px; object-fit: cover; object-position: 50% 25%; display: block">
+<div style="font-family: 'Playfair Display', serif; font-style: italic; font-size: 13px; margin-top: 8px">{{ t.sub }}</div>
+</div>
+<div style="font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; margin-top: 12px">{{ t.name }}</div>
+<div class="cap" style="font-style: normal">{{ t.occ }}</div>
+</a>
+</sc-for>
+</div>
+</div>
+</section>
+
+<!-- 12 · ЦЕНА -->
+<section id="price" style="padding: 0 0 80px">
+<div class="wrap">
+<div class="folio"><span style="color: #C8372D">стр. 12</span><span class="ln"></span><span>Цена номера</span></div>
+<h2 class="h2">Под ключ: тексты, вёрстка, печать</h2>
+<div class="g-3" style="margin: 40px 0 0">
+<sc-for list="{{ prices }}" as="p" hint-placeholder-count="3">
+<div style="border: 1.5px dashed #16161A; padding: 28px 26px 26px; background: {{ p.bg }}; position: relative">
+<sc-if value="{{ p.main }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: -13px; right: 20px; background: #C8372D; color: #ffffff; font-family: Oswald, sans-serif; font-size: 12px; letter-spacing: .14em; padding: 4px 10px">ОСНОВНОЙ</span></sc-if>
+<div class="kick">{{ p.pages }} полос</div>
+<div class="price-num" style="font-family: 'Playfair Display', serif; font-weight: 900; font-size: 58px; line-height: 1; margin: 10px 0 6px">{{ p.price }}</div>
+<p class="cap" style="margin: 0 0 16px">{{ p.note }}</p>
+<div style="border-top: 1px solid #16161A; padding-top: 12px; font-size: 15px; line-height: 1.7">
+<div>Доп. экземпляр — <b>{{ p.extra }}</b></div>
+<div>2 круга правок входят</div>
+<div>Печать 1 экземпляра включена</div>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 28px 0 0; font-size: 16px; line-height: 1.5">
+<span><b>Срочно</b> за 3–4 рабочих дня — +50%</span>
+<span><b>Правки</b> сверх двух кругов — 500 ₽ за круг</span>
+<span><b>Получение:</b> самовывоз в Реже или СДЭК в ваш город</span>
+</div>
+<p class="cap" style="margin: 10px 0 0">К журналу можно добавить постер или магнит с обложкой — отметите в анкете.</p>
+</div>
+</section>
+
+<!-- 13 · ДЕДЛАЙН -->
+<section id="deadline" style="background: #081f5c; color: #ffffff">
+<div class="wrap g-2" style="align-items: center; padding-top: 64px; padding-bottom: 64px">
+<div>
+<div class="kick" style="color: #6de2eb">стр. 13 · Срочно в номер</div>
+<p class="dead" style="font-family: 'Playfair Display', serif; font-weight: 900; font-size: 46px; line-height: 1.1; margin: 16px 0 0">Чтобы успеть к 23 февраля, заполните анкету до 10 февраля</p>
+<p style="font-size: 17px; line-height: 1.55; margin: 18px 0 28px; color: #d6def5">Тексты, вёрстку и согласование макета делаем за несколько дней, печатаем в своей типографии.</p>
+<a href="#" class="btn btn-p" style="background: #ffffff; color: #081f5c; border-color: #ffffff">Собрать журнал за 15 минут</a>
+</div>
+<figure style="margin: 0">
+<img src="/_blob/bd0a3f240eb5e20fd51d23d4ab2a72da" alt="Журнал среди подарочной упаковки" style="display: block; width: 100%; height: 330px; object-fit: cover">
+</figure>
+</div>
+</section>
+
+<!-- 14 · FAQ -->
+<section id="faq" style="padding: 0 0 80px">
+<div class="wrap">
+<div class="folio"><span style="color: #C8372D">стр. 14</span><span class="ln"></span><span>Вопросы редакции</span></div>
+<h2 class="h2">Интервью с типографией</h2>
+<div class="cols2" style="margin: 36px 0 0">
+<sc-for list="{{ faq }}" as="f" hint-placeholder-count="7">
+<div style="break-inside: avoid; padding: 0 0 22px">
+<p style="font-family: 'Playfair Display', serif; font-weight: 700; font-size: 20px; line-height: 1.3; margin: 0 0 6px">— {{ f.q }}</p>
+<p style="font-size: 16px; line-height: 1.6; margin: 0; color: #333">{{ f.a }}</p>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<!-- 16 · СОСЕДНИЙ ЖУРНАЛ -->
+<section id="book" style="padding: 0 0 80px">
+<div class="wrap">
+<div style="display: flex; gap: 32px; align-items: center; border-top: 3px solid #16161A; border-bottom: 1px solid #16161A; padding: 28px 0; flex-wrap: wrap">
+<div class="kick" style="color: #C8372D; width: 160px">Читайте также</div>
+<div style="flex: 1; min-width: 260px">
+<div style="font-family: 'Playfair Display', serif; font-weight: 900; font-size: 34px; line-height: 1.1">«Книга о вашей жизни»</div>
+<p style="font-size: 16px; line-height: 1.55; margin: 8px 0 0; color: #333">Не журнал на праздник, а книга воспоминаний: 50 вопросов, переплёт, от 48 страниц. Для тех, кто хочет сохранить историю семьи.</p>
+</div>
+<a href="#" class="btn btn-o">Подробнее о книге</a>
+</div>
+</div>
+</section>
+
+<!-- ПОДВАЛ САЙТА (общий) -->
+<footer style="background: #eaf3fe; font-family: 'Open Sans', sans-serif; color: #081f5c">
+<div class="wrap" style="display: flex; flex-wrap: wrap; gap: 24px 64px; padding-top: 40px; padding-bottom: 40px; font-size: 15px; line-height: 1.7">
+<div style="min-width: 220px"><img src="/_blob/76dd894e1a561a19bfb48c4f2f98b4f7" alt="Типография Лазурь" style="height: 30px; width: auto"><div style="margin-top: 10px">Типография полного цикла, г. Реж</div></div>
+<div><b>Телефоны</b><br><a href="tel:+78007079540" style="color: #081f5c">8 800 707-95-40</a><br><a href="tel:+73432272323" style="color: #081f5c">+7 (343) 227-23-23</a></div>
+<div><b>Почта</b><br><a href="mailto:info@lazurprint.ru" style="color: #081f5c">info@lazurprint.ru</a></div>
+<div><b>Клиенту</b><br>Как заказать · Доставка · Частые вопросы</div>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":8600}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { name: '', theme: 'man', style: 'gloss', s: 0 }; }
+  renderVals() {
+    const st = this.state;
+    const themesT = { man: 'МУЖЧИНА ГОДА', woman: 'ЖЕНЩИНА ГОДА', dad: 'ПАПА ГОДА', grand: 'ЛУЧШИЙ ДЕДУШКА' };
+    const tc = [['man','Мужчина года'],['woman','Женщина года'],['dad','Папа года'],['grand','Лучший дедушка']];
+    const sc = [['gloss','Глянец'],['business','Деловой'],['retro','Ретро']];
+    const spreads = [{ p: '6–7', t: 'О нём говорят близкие' }, { p: '8–9', t: 'Тогда и сейчас' }, { p: '10–11', t: 'В цифрах · Реклама' }];
+    const n = (st.name || '').trim();
+    return {
+      heroName: st.name,
+      shownName: n ? n : 'Имя героя',
+      coverTitle: themesT[st.theme],
+      coverStyle: st.style,
+      setName: (e) => this.setState({ name: e.target.value }),
+      themeChips: tc.map(([id, t]) => ({ t, cls: 'chip' + (st.theme === id ? ' chip-on' : ''), pick: () => this.setState({ theme: id }) })),
+      styleChips: sc.map(([id, t]) => ({ t, cls: 'chip' + (st.style === id ? ' chip-on' : ''), pick: () => this.setState({ style: id }) })),
+      isS0: st.s === 0, isS1: st.s === 1, isS2: st.s === 2,
+      spread: spreads[st.s],
+      prev: () => this.setState({ s: (st.s + 2) % 3 }),
+      next: () => this.setState({ s: (st.s + 1) % 3 }),
+      toc: [
+        { p: '02', title: 'Как это работает', note: 'пять шагов и три даты', href: '#how' },
+        { p: '04', title: 'Что внутри журнала', note: '24 полосы о нём', href: '#inside' },
+        { p: '06', title: 'Листаем пример', note: 'журнал Николая Ивановича', href: '#example' },
+        { p: '09', title: 'Примерьте обложку', note: 'впишите имя', href: '#live' },
+        { p: '10', title: 'Темы номера', note: 'папа, мама, юбиляр, пара', href: '#themes' },
+        { p: '12', title: 'Цена номера', note: 'от 7 000 ₽', href: '#price' },
+        { p: '14', title: 'Вопросы редакции', note: 'сюрприз, сроки, правки', href: '#faq' }
+      ],
+      steps: [
+        { n: '1', t: 'Анкета', d: 'Отвечаете на вопросы о герое и загружаете фото прямо в анкету. Быстрый режим — около 15 минут.', who: 'вы, втайне от героя' },
+        { n: '2', t: 'Тексты и вёрстка', d: 'Редактор пишет журнальные тексты строго по вашим фактам, верстальщик собирает полосы.', who: '2–3 рабочих дня' },
+        { n: '3', t: 'Макет по ссылке', d: 'Листаете готовый журнал на экране. Две правки входят в цену.', who: 'вы смотрите и правите' },
+        { n: '4', t: 'Печать', d: 'Печатаем в своей типографии: мелованная бумага, глянцевая обложка, скрепка.', who: '1–2 дня' },
+        { n: '5', t: 'Получение', d: 'Забираете в Реже или получаете СДЭК в своём городе — и дарите.', who: 'к вашей дате' }
+      ],
+      dates: [
+        { k: 'Макет', v: '12.02', n: 'присылаем ссылку' },
+        { k: 'Печать', v: '14.02', n: 'после согласования' },
+        { k: 'У вас', v: '18.02', n: 'самовывоз или СДЭК' }
+      ],
+      map: [
+        ['1','Обложка','#16161A','#e7a33c','#3a3a40'],['2','Реклама','#0f3b4a','#e9f2f2','#1e5a6c'],['3','Содержание','#ffffff','#16161A','#efe8dc'],['4','Письмо редактора','#ffffff','#16161A','#d9d1c3'],['5','Досье','#ffffff','#C8372D','#d9d1c3'],
+        ['6–7','О нём говорят близкие','#ffffff','#C8372D','#bfb5a5'],['8–9','Тогда и сейчас','#efe8dc','#16161A','#cbbfa9'],['10','В цифрах','#C8372D','#ffffff','#d85a4f'],['11','Реклама № 2','#16161A','#e7a33c','#3a3a40'],['12–13','Хобби','#ffffff','#16161A','#bfb5a5'],
+        ['14','Профессионал года','#ffffff','#16161A','#cbbfa9'],['15','Стиль героя','#efe8dc','#16161A','#d9d1c3'],['16','Кухня','#ffffff','#C8372D','#d9d1c3'],['17','Тест','#ffffff','#16161A','#efe8dc'],['18–19','Семья','#ffffff','#16161A','#bfb5a5'],
+        ['20','Гороскоп','#081f5c','#e7a33c','#1d3a7a'],['21–22','Пожелания близких','#ffffff','#C8372D','#efe8dc'],['23','Диплом','#f5efe2','#b08a3e','#efe3c8'],['24','Задняя обложка','#16161A','#FAF7F2','#3a3a40']
+      ].map(([p, t, bg, fg, block]) => ({ p, t, bg, fg, block })),
+      why: [
+        { n: '01', t: '15 минут вместо часа', d: 'Быстрый режим: 14 главных вопросов и фото. Остальное редактор возьмёт из ответов.' },
+        { n: '02', t: 'Ответы сохраняются', d: 'Закрыли вкладку — всё на месте. Можно заполнять в несколько подходов.' },
+        { n: '03', t: 'Фото прямо в анкету', d: 'Не нужно собирать ссылки на диски: загружаете снимки с телефона по ролям — «обложка», «тогда», «сейчас».' },
+        { n: '04', t: 'Живая обложка', d: 'Видите обложку с вашим фото и заголовками ещё до заказа.' },
+        { n: '05', t: 'Подсказки редактора', d: 'Не знаете, что написать? Примеры ответов под вашего героя и помощь редактора у каждого вопроса.' },
+        { n: '06', t: 'Печатаем сами', d: 'Своя типография в Реже: отвечаем за бумагу, цвет и срок без посредников.' }
+      ],
+      themes: [
+        { name: 'Мужчина года', occ: 'Новый год, 23 февраля, день рождения', title: 'МУЖЧИНА\nГОДА', sub: 'Наш папа', bg: '#16161A', fg: '#FAF7F2', img: '/_blob/fb4a8c999b620b70f6d78f7e62929216' },
+        { name: 'Женщина года', occ: '8 марта, день рождения', title: 'ЖЕНЩИНА\nГОДА', sub: 'Наша мама', bg: '#F3E6E1', fg: '#7a1f2b', img: '/_blob/4eb4b9f3582898829e4400b0b27a573c' },
+        { name: 'Папа / мама года', occ: 'День матери, День отца', title: 'ПАПА\nГОДА', sub: 'Главный по всему', bg: '#081f5c', fg: '#ffffff', img: '/_blob/08ba44bae5f6d5909fabf1df1ec5bba8' },
+        { name: 'Бабушка / дедушка', occ: 'юбилей, Новый год', title: 'БАБУШКА\nГОДА', sub: 'Лучшие блины', bg: '#E9DCC3', fg: '#3B2A1E', img: '/_blob/b9765d878e86ac3da7cc4d96f213bc4c' },
+        { name: 'Юбиляр', occ: 'юбилей', title: 'ЮБИЛЕЙНЫЙ\nВЫПУСК. 60', sub: 'Специальный номер', bg: '#b08a3e', fg: '#16161A', img: '/_blob/bdad79b931275bbecee6b5e4eca0c25c' },
+        { name: 'Пара года', occ: 'годовщина, свадьба', title: 'ПАРА\nГОДА', sub: '30 лет вместе', bg: '#C8372D', fg: '#ffffff', img: '/_blob/9fc1b9819992541c06bee3958aa3787e' }
+      ].map(t => Object.assign(t, { px: Math.min(24, Math.floor(130 / (Math.max(...t.title.split('\n').map(w => w.length)) * 0.82))) + 'px' })),
+      prices: [
+        { pages: '16', price: '7 000 ₽', extra: '1 500 ₽', note: 'Быстрый номер: главное о герое, фото, цифры, пожелания.', bg: 'transparent', main: false },
+        { pages: '24', price: '9 000 ₽', extra: '1 500 ₽', note: 'Полный номер: все рубрики, хобби, кухня, тест и гороскоп.', bg: '#ffffff', main: true },
+        { pages: '32', price: '11 000 ₽', extra: '1 800 ₽', note: 'Толстый номер: истории, друзья, второй фоторазворот, кроссворд.', bg: 'transparent', main: false }
+      ],
+      faq: [
+        { q: 'Как сохранить сюрприз?', a: 'Анкету заполняете вы, герою ничего не приходит. Связываемся только с вами и так, как вы попросите: только WhatsApp, звонок после 18:00 или почта.' },
+        { q: 'Кто пишет тексты?', a: 'Вы отвечаете простыми словами, редактор превращает ответы в журнальные тексты. Только ваши факты — ничего не выдумываем, всё увидите в макете.' },
+        { q: 'А если фотографий мало?', a: 'Достаточно 10–15 снимков, главное — один портрет крупно для обложки. Часть фото можно догрузить позже. Если фото не хватает на 24 полосы, предложим 16.' },
+        { q: 'Сколько ждать?', a: 'От 7 рабочих дней после анкеты: 2–3 дня тексты и вёрстка, согласование, 1–2 дня печать. Срочно — за 3–4 рабочих дня, +50%.' },
+        { q: 'Можно что-то поправить?', a: 'Да. Макет присылаем ссылкой, два круга правок входят в цену, дальше — 500 ₽ за круг.' },
+        { q: 'Как получить журнал?', a: 'Самовывоз в Реже или СДЭК в ваш город. Дополнительные экземпляры — родным и друзьям.' },
+        { q: 'Что будет с моими ответами и фото?', a: 'Используем только для вашего журнала. Показать его как пример работ можем лишь с вашего отдельного разрешения и без фамилии.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

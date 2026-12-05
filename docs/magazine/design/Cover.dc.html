@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Обложка именного журнала</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&amp;family=PT+Serif:ital,wght@0,400;0,700;1,400&amp;family=Oswald:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mzc *{box-sizing:border-box}
+.k{font-family:Oswald,sans-serif;font-weight:500;letter-spacing:.16em;text-transform:uppercase}
+</style>
+</helmet>
+<div class="mzc" style="width: 816px; height: 1145px; position: relative; overflow: hidden; font-family: 'PT Serif', serif">
+
+<!-- ===================== ГЛЯНЕЦ ===================== -->
+<sc-if value="{{ isGloss }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; inset: 0; background: radial-gradient(ellipse 70% 55% at 50% 58%, #2c3038 0%, #121418 72%)"></div>
+<sc-if value="{{ hasPhoto }}" hint-placeholder-val="{{ true }}">
+<img src="{{ photo }}" alt="" style="position: absolute; left: 0; top: 0; width: 816px; height: 1145px; object-fit: cover; object-position: 50% 0">
+<div style="position: absolute; inset: 0; background: radial-gradient(ellipse 62% 58% at 50% 52%, rgba(18,20,24,0) 35%, rgba(18,20,24,.88) 100%)"></div>
+<div style="position: absolute; left: 0; right: 0; top: 0; height: 380px; background: linear-gradient(180deg, rgba(18,20,24,.82) 0%, rgba(18,20,24,.35) 70%, rgba(18,20,24,0) 100%)"></div>
+</sc-if>
+<div style="position: absolute; left: 49px; right: 49px; top: 49px; display: flex; justify-content: space-between; align-items: center; color: #E4A53A; font-size: 15px" class="k">
+<span>№ 1 · 2027</span><span>Семейное издание</span><span>Цена: бесценно</span>
+</div>
+<div style="position: absolute; left: 49px; right: 49px; top: 82px; text-align: center; font-family: 'Playfair Display', serif; font-weight: 900; color: #F5F1EA; font-size: {{ titlePx }}; line-height: .86; letter-spacing: -.01em; white-space: pre-line; text-shadow: 0 4px 24px rgba(0,0,0,.45)">{{ titleLines }}</div>
+<sc-if value="{{ noPhoto }}" hint-placeholder-val="{{ true }}">
+<svg style="position: absolute; left: 42px; top: {{ photoTop }}" width="732" height="1025" viewBox="0 0 600 840" role="img" aria-label="Заглушка портрета героя"><circle cx="300" cy="230" r="130" fill="#3b3f47"></circle><path d="M40 840 C 50 560 160 440 300 430 C 440 440 550 560 560 840 Z" fill="#3b3f47"></path></svg>
+<span class="k" style="position: absolute; left: 50%; top: 600px; transform: translateX(-50%); font-size: 12px; color: #8b8f98; white-space: nowrap">фото · mz-cover-portrait · фон вырезан</span>
+</sc-if>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 430px; background: linear-gradient(180deg, rgba(18,20,24,0) 0%, rgba(18,20,24,.86) 70%)"></div>
+<div style="position: absolute; left: 49px; top: 470px; width: 210px; display: flex; flex-direction: column; gap: 26px">
+<sc-for list="{{ annL }}" as="a" hint-placeholder-count="2">
+<div><div style="width: 34px; height: 3px; background: #E4A53A; margin-bottom: 8px"></div><div style="font-family: 'Playfair Display', serif; font-weight: 700; font-size: 21px; line-height: 1.12; color: #F5F1EA; text-shadow: 0 2px 10px rgba(0,0,0,.7)">{{ a.t }}</div><div style="font-family: 'PT Serif', serif; font-style: italic; font-size: 14px; color: #c9c3b8; margin-top: 4px">{{ a.s }}</div></div>
+</sc-for>
+</div>
+<div style="position: absolute; right: 49px; top: 470px; width: 210px; display: flex; flex-direction: column; gap: 26px; text-align: right">
+<sc-for list="{{ annR }}" as="a" hint-placeholder-count="2">
+<div><div style="width: 34px; height: 3px; background: #E4A53A; margin: 0 0 8px auto"></div><div style="font-family: 'Playfair Display', serif; font-weight: 700; font-size: 21px; line-height: 1.12; color: #F5F1EA; text-shadow: 0 2px 10px rgba(0,0,0,.7)">{{ a.t }}</div><div style="font-family: 'PT Serif', serif; font-style: italic; font-size: 14px; color: #c9c3b8; margin-top: 4px">{{ a.s }}</div></div>
+</sc-for>
+</div>
+<div style="position: absolute; left: 49px; right: 140px; bottom: 96px">
+<span class="k" style="display: inline-block; background: #C8372D; color: #fff; font-size: 16px; padding: 5px 12px">{{ subtitle }}</span>
+<div style="font-family: 'Playfair Display', serif; font-style: italic; font-weight: 700; color: #F5F1EA; font-size: {{ namePx }}; line-height: 1; margin-top: 12px">{{ heroName }}</div>
+</div>
+<div class="k" style="position: absolute; left: 49px; bottom: 56px; font-size: 10px; color: #9a958c; letter-spacing: .12em">Типография «Лазурь» · печать от 1 экземпляра</div>
+<div style="position: absolute; right: 49px; bottom: 56px; text-align: center">
+<div style="width: 72px; height: 72px; background: #fff; padding: 5px; display: grid; grid-template-columns: repeat(21, minmax(0, 1fr))"><sc-for list="{{ qr }}" as="c" hint-placeholder-count="441"><div style="background: {{ c }}"></div></sc-for></div>
+<div class="k" style="font-size: 9px; color: #c9c3b8; margin-top: 4px; letter-spacing: .08em">видео</div>
+</div>
+</sc-if>
+
+<!-- ===================== ДЕЛОВОЙ ===================== -->
+<sc-if value="{{ isBusiness }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: #F3F1EC"></div>
+<div style="position: absolute; left: 330px; right: 0; top: 0; bottom: 0; background: #E4E0D6"></div>
+<sc-if value="{{ hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ photo }}" alt="" style="position: absolute; right: 0; bottom: 140px; width: 560px; height: 760px; object-fit: cover; object-position: 50% 0"></sc-if>
+<sc-if value="{{ noPhoto }}" hint-placeholder-val="{{ true }}">
+<svg style="position: absolute; right: 10px; bottom: 140px" width="540" height="740" viewBox="0 0 600 840" role="img" aria-label="Заглушка портрета героя"><circle cx="300" cy="230" r="130" fill="#c9c2b4"></circle><path d="M40 840 C 50 560 160 440 300 430 C 440 440 550 560 560 840 Z" fill="#c9c2b4"></path></svg>
+<span class="k" style="position: absolute; right: 120px; top: 640px; font-size: 12px; color: #6f685c">фото · mz-cover-portrait</span>
+</sc-if>
+<div style="position: absolute; left: 49px; right: 49px; top: 49px; display: flex; justify-content: space-between; color: #111827; font-size: 14px; border-bottom: 2px solid #111827; padding-bottom: 10px" class="k">
+<span>№ 1 · 2027</span><span>Цена: бесценно</span>
+</div>
+<div style="position: absolute; left: 49px; right: 49px; top: 92px; font-family: 'Playfair Display', serif; font-weight: 900; color: #111827; font-size: {{ titlePx }}; line-height: .86; letter-spacing: -.015em; white-space: pre-line">{{ titleLines }}</div>
+<div style="position: absolute; left: 49px; top: 430px; width: 250px; display: flex; flex-direction: column">
+<sc-for list="{{ annNum }}" as="a" hint-placeholder-count="4">
+<div style="border-top: 1px solid #111827; padding: 12px 0 16px"><div style="font-family: 'Playfair Display', serif; font-weight: 900; font-size: 58px; line-height: .95; color: #B8322A">{{ a.n }}</div><div style="font-family: 'PT Serif', serif; font-size: 15px; line-height: 1.3; color: #111827; margin-top: 4px">{{ a.t }}</div></div>
+</sc-for>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 140px; background: #111827"></div>
+<div style="position: absolute; left: 49px; right: 150px; bottom: 49px; color: #F3F1EC">
+<div class="k" style="font-size: 14px; color: #E4A53A">{{ subtitle }}</div>
+<div style="font-family: 'Playfair Display', serif; font-weight: 700; font-size: {{ namePxB }}; line-height: 1; margin-top: 6px">{{ heroName }}</div>
+</div>
+<div style="position: absolute; right: 49px; bottom: 49px; text-align: center">
+<div style="width: 68px; height: 68px; background: #fff; padding: 5px; display: grid; grid-template-columns: repeat(21, minmax(0, 1fr))"><sc-for list="{{ qr }}" as="c" hint-placeholder-count="441"><div style="background: {{ c }}"></div></sc-for></div>
+</div>
+<div class="k" style="position: absolute; left: 330px; bottom: 150px; padding-left: 16px; font-size: 10px; color: #6f685c; letter-spacing: .12em">Типография «Лазурь»</div>
+</sc-if>
+
+<!-- ===================== РЕТРО ===================== -->
+<sc-if value="{{ isRetro }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background-color: #E9DCC3; background-image: repeating-linear-gradient(0deg, rgba(59,42,30,.035) 0 1px, transparent 1px 4px)"></div>
+<div style="position: absolute; inset: 49px; border: 3px double #3B2A1E"></div>
+<div style="position: absolute; left: 70px; right: 70px; top: 70px; display: flex; justify-content: space-between; color: #3B2A1E; font-size: 13px; border-bottom: 1px solid #3B2A1E; padding-bottom: 8px" class="k">
+<span>Семейное издание</span><span>★ № 1 · 2027 ★</span><span>Выходит раз в жизнь</span>
+</div>
+<div style="position: absolute; left: 70px; right: 70px; top: 112px; text-align: center; font-family: 'Playfair Display', serif; font-weight: 900; color: #B5452B; font-size: {{ titlePxR }}; line-height: .9; letter-spacing: .03em; text-shadow: 4px 4px 0 #3B2A1E; white-space: pre-line">{{ titleLines }}</div>
+<div style="position: absolute; left: 50%; top: 440px; width: 400px; height: 500px; margin-left: -200px; border-radius: 200px 200px 6px 6px; overflow: hidden; border: 6px solid #3B2A1E; background: #cdb894">
+<sc-if value="{{ hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ photo }}" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; filter: sepia(.55) contrast(1.05) saturate(.8)"></sc-if>
+<sc-if value="{{ noPhoto }}" hint-placeholder-val="{{ true }}">
+<svg width="388" height="488" viewBox="0 0 600 760" role="img" aria-label="Заглушка портрета героя" style="display: block"><circle cx="300" cy="290" r="130" fill="#b39d76"></circle><path d="M40 760 C 50 620 160 500 300 490 C 440 500 550 620 560 760 Z" fill="#b39d76"></path></svg>
+<span class="k" style="position: absolute; left: 0; right: 0; top: 220px; text-align: center; font-size: 11px; color: #5a4632">фото · mz-cover-portrait · сепия</span>
+</sc-if>
+</div>
+<div style="position: absolute; left: 70px; top: 470px; width: 150px; display: flex; flex-direction: column; gap: 20px; color: #3B2A1E">
+<sc-for list="{{ annL }}" as="a" hint-placeholder-count="2">
+<div style="text-align: center"><div style="color: #2F5D50; font-size: 14px">✦</div><div style="font-family: 'Playfair Display', serif; font-weight: 700; font-size: 18px; line-height: 1.12">{{ a.t }}</div><div style="font-style: italic; font-size: 13px; margin-top: 4px">{{ a.s }}</div></div>
+</sc-for>
+</div>
+<div style="position: absolute; right: 70px; top: 470px; width: 150px; display: flex; flex-direction: column; gap: 20px; color: #3B2A1E">
+<sc-for list="{{ annR }}" as="a" hint-placeholder-count="2">
+<div style="text-align: center"><div style="color: #2F5D50; font-size: 14px">✦</div><div style="font-family: 'Playfair Display', serif; font-weight: 700; font-size: 18px; line-height: 1.12">{{ a.t }}</div><div style="font-style: italic; font-size: 13px; margin-top: 4px">{{ a.s }}</div></div>
+</sc-for>
+</div>
+<div style="position: absolute; right: 86px; top: 860px; width: 118px; height: 118px; border-radius: 50%; background: #2F5D50; color: #E9DCC3; display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(-12deg); text-align: center; border: 3px dashed #E9DCC3; outline: 3px solid #2F5D50">
+<span class="k" style="font-size: 11px">Цена</span><span style="font-family: 'Playfair Display', serif; font-style: italic; font-weight: 700; font-size: 21px; line-height: 1">бесценно</span>
+</div>
+<div style="position: absolute; left: 70px; right: 70px; top: 952px; text-align: center; color: #3B2A1E">
+<div class="k" style="font-size: 14px; color: #B5452B">— {{ subtitle }} —</div>
+<div style="font-family: 'Playfair Display', serif; font-style: italic; font-weight: 700; font-size: {{ namePxR }}; line-height: 1.05; margin-top: 4px">{{ heroName }}</div>
+</div>
+<div style="position: absolute; left: 70px; bottom: 66px; text-align: center">
+<div style="width: 60px; height: 60px; background: #F5EEDD; padding: 4px; display: grid; grid-template-columns: repeat(21, minmax(0, 1fr))"><sc-for list="{{ qrR }}" as="c" hint-placeholder-count="441"><div style="background: {{ c }}"></div></sc-for></div>
+</div>
+<div class="k" style="position: absolute; right: 70px; bottom: 70px; font-size: 10px; color: #5a4632; letter-spacing: .12em">Отпечатано в типографии «Лазурь»</div>
+</sc-if>
+
+<!-- ЧЕРНОВИК (превью в анкете) -->
+<sc-if value="{{ draft }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; right: 0; top: 520px; text-align: center; transform: rotate(-24deg); font-family: Oswald, sans-serif; font-weight: 600; font-size: 130px; letter-spacing: .1em; color: rgba(255,255,255,.12); -webkit-text-stroke: 2px rgba(200,55,45,.35); pointer-events: none">ЧЕРНОВИК</div>
+<div class="k" style="position: absolute; left: 50%; top: 18px; transform: translateX(-50%); background: #C8372D; color: #fff; font-size: 16px; padding: 6px 14px; white-space: nowrap">Ваша обложка — черновик</div>
+</sc-if>
+
+<!-- НАПРАВЛЯЮЩИЕ: обрез (пунктир) и безопасное поле -->
+<sc-if value="{{ guides }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; inset: 11px; border: 1px dashed #ff2d95; pointer-events: none"></div>
+<div style="position: absolute; inset: 49px; border: 1px solid rgba(0,160,255,.75); pointer-events: none"></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"coverStyle":{"editor":"enum","options":["gloss","business","retro"],"default":"gloss"},"coverTitle":{"editor":"text","default":"МУЖЧИНА ГОДА"},"heroName":{"editor":"text","default":"Николай Иванович"},"subtitle":{"editor":"text","default":"Наш папа"},"showGuides":{"editor":"boolean","default":true},"draft":{"editor":"boolean","default":false},"photo":{"editor":null},"$preview":{"width":816,"height":1145}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const style = p.coverStyle ?? 'gloss';
+    const title = (p.coverTitle ?? 'МУЖЧИНА ГОДА').toUpperCase();
+    const name = p.heroName ?? 'Николай Иванович';
+    // Заголовок: каждое слово — строка; кегль по самому длинному слову, чтобы влезть в поле 718 px.
+    const words = title.split(/\s+/).filter(Boolean);
+    const longest = Math.max(...words.map(w => w.length), 4);
+    const fit = (w, k, max) => Math.min(max, Math.floor(w / (longest * k)));
+    const nameFit = (w, max) => Math.min(max, Math.floor(w / (Math.max(name.length, 6) * 0.5)));
+    // псевдо-QR 21×21 с тремя «глазками»
+    const cells = [];
+    let seed = 7;
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) {
+      const inF = (fx, fy) => x >= fx && x < fx + 7 && y >= fy && y < fy + 7;
+      let on;
+      if (inF(0,0) || inF(14,0) || inF(0,14)) {
+        const fx = x >= 14 ? 14 : 0, fy = y >= 14 ? 14 : 0;
+        const dx = x - fx, dy = y - fy;
+        on = dx === 0 || dx === 6 || dy === 0 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4);
+      } else { seed = (seed * 1103515245 + 12345) % 2147483648; on = (seed >> 8) % 2 === 0; }
+      cells.push(on);
+    }
+    return {
+      isGloss: style === 'gloss', isBusiness: style === 'business', isRetro: style === 'retro',
+      titleLines: words.join('\n'),
+      // Голова заходит на последнюю строку названия: при 3+ строках портрет сдвигается вниз.
+      photoTop: (120 + Math.max(0, words.length - 2) * Math.round(fit(718, 0.8, 172) * 0.86)) + 'px',
+      titlePx: fit(718, 0.8, 172) + 'px',
+      titlePxR: fit(676, 0.86, 140) + 'px',
+      heroName: name,
+      namePx: nameFit(620, 64) + 'px',
+      namePxB: nameFit(600, 54) + 'px',
+      namePxR: nameFit(660, 50) + 'px',
+      subtitle: p.subtitle ?? 'Наш папа',
+      // по умолчанию — тестовый портрет; photo="" — заглушка-силуэт
+      photo: p.photo ?? '/_blob/fb4a8c999b620b70f6d78f7e62929216',
+      hasPhoto: (p.photo ?? 'x') !== '', noPhoto: (p.photo ?? 'x') === '',
+      guides: p.showGuides ?? true,
+      draft: p.draft ?? false,
+      annL: [ { t: '30 лет на одном заводе', s: 'Профессионал года — стр. 14' }, { t: 'Щука на 7 кг', s: 'и почему никто не поверил' } ],
+      annR: [ { t: 'Плов, о котором говорит весь подъезд', s: 'рецепт — стр. 16' }, { t: 'Что о нём говорят близкие', s: 'главный материал' } ],
+      annNum: [ { n: '30', t: 'лет на одном заводе' }, { n: '7 кг', t: 'щука, в которую никто не поверил' }, { n: '12', t: 'порций плова из одного казана' }, { n: '∞', t: 'починенных соседских кранов' } ],
+      qr: cells.map(on => on ? '#111111' : '#ffffff'),
+      qrR: cells.map(on => on ? '#3B2A1E' : '#F5EEDD')
+    };
+  }
+}
+</script>
+</body>
+</html>

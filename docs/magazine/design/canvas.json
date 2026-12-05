@@ -1,0 +1,30 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-12-05T15:00:00Z"},
+  "title": "Именной журнал — дизайн",
+  "launch": {"view": "canvas", "page": "site"},
+  "pages": [
+    {"id": "site", "name": "Страница сайта"},
+    {"id": "mag", "name": "Журнал (печать)"}
+  ],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 1440, "h": 8600, "title": "imennoy-zhurnal.html · 1440", "page": "site", "expand": "fill", "is_interactive": true},
+    "Mobile.dc.html": {"x": 1520, "y": 0, "w": 375, "h": 8000, "title": "imennoy-zhurnal.html · 375", "page": "site", "is_interactive": true},
+    "Cover.dc.html": {"x": 0, "y": 0, "w": 816, "h": 1145, "title": "Обложка · Глянец", "page": "mag"},
+    "CoverBusiness.dc.html": {"x": 896, "y": 0, "w": 816, "h": 1145, "title": "Обложка · Деловой", "page": "mag"},
+    "CoverRetro.dc.html": {"x": 1792, "y": 0, "w": 816, "h": 1145, "title": "Обложка · Ретро", "page": "mag"},
+    "Reklama.dc.html": {"x": 2688, "y": 0, "w": 816, "h": 1145, "title": "Полоса 2 · Реклама", "page": "mag"},
+    "Blizkie.dc.html": {"x": 0, "y": 1265, "w": 1610, "h": 1145, "title": "Полосы 6–7 · О нём говорят близкие", "page": "mag"},
+    "Togda.dc.html": {"x": 1690, "y": 1265, "w": 1610, "h": 1145, "title": "Полосы 8–9 · Тогда и сейчас", "page": "mag"},
+    "Cifry.dc.html": {"x": 0, "y": 2530, "w": 816, "h": 1145, "title": "Полоса 10 · В цифрах", "page": "mag"},
+    "Variants.dc.html": {"x": 896, "y": 2530, "w": 1700, "h": 1145, "title": "Длинный / короткий текст · живая обложка", "page": "mag"},
+    "Thumbs.dc.html": {"x": 0, "y": 3795, "w": 1700, "h": 640, "title": "Карта журнала · 24 полосы", "page": "mag"}
+  },
+  "order": ["Main.dc.html", "Mobile.dc.html", "Cover.dc.html", "CoverBusiness.dc.html", "CoverRetro.dc.html", "Reklama.dc.html", "Blizkie.dc.html", "Togda.dc.html", "Cifry.dc.html", "Variants.dc.html", "Thumbs.dc.html"],
+  "notes": {
+    "siteTitle": {"x": 0, "y": -300, "text": "Страница услуги · 1440 и 375", "kind": "title1", "maxW": 1895, "page": "site"},
+    "magTitle": {"x": 0, "y": -300, "text": "Журнал A4 · обрез 210×297 + вылеты 3 мм", "kind": "title1", "maxW": 3504, "page": "mag"},
+    "magNote": {"x": 3584, "y": 0, "text": "Линии на полосах: пунктир — обрез (210×297), сплошная тонкая — безопасное поле 10 мм. Отключаются переключателем «Направляющие» в Tweaks. Фото пока заглушки с именами файлов из docs/image-prompts/imennoy-zhurnal.md.", "w": 420, "size": "m", "fill": "orange", "page": "mag"}
+  },
+  "designSystems": []
+}

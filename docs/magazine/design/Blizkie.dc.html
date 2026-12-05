@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Разворот «О нём говорят близкие»</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&amp;family=PT+Serif:ital,wght@0,400;0,700;1,400&amp;family=Oswald:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.k{font-family:Oswald,sans-serif;font-weight:500;letter-spacing:.16em;text-transform:uppercase}
+.ph{position:relative;background-color:#cfc6b6;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.25) 0 2px,transparent 2px 14px);overflow:hidden}
+.ph>span{position:absolute;left:10px;bottom:8px;font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#4a4339;background:rgba(255,255,255,.8);padding:2px 7px}
+</style>
+</helmet>
+<div style="width: 1610px; height: 1145px; position: relative; overflow: hidden; background: #FFFFFF; font-family: 'PT Serif', serif; color: #16161A">
+
+<!-- ЛЕВАЯ ПОЛОСА 6: портрет на всю полосу, под обрез -->
+<div style="position: absolute; left: 0; top: 0; width: 805px; height: 1145px">
+<sc-if value="{{ hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ photo }}" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: 30% 20%"></sc-if>
+<sc-if value="{{ noPhoto }}" hint-placeholder-val="{{ true }}"><div class="ph" style="width: 100%; height: 100%; background-color: #8f8778"><span>фото · mz-cover-portrait (или mz-now-tea) · на всю полосу</span></div></sc-if>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 360px; background: linear-gradient(180deg, rgba(22,22,26,0), rgba(22,22,26,.75))"></div>
+<div class="k" style="position: absolute; left: 49px; top: 49px; color: #fff; font-size: 14px">Главный материал</div>
+<div style="position: absolute; left: 49px; right: 100px; bottom: 92px; color: #fff">
+<div style="font-family: 'Playfair Display', serif; font-style: italic; font-size: 29px; line-height: 1.2">«{{ portraitQuote }}»</div>
+<div style="font-family: 'PT Serif', serif; font-style: italic; font-size: 10.5px; margin-top: 12px; opacity: .85">Николай Иванович на кухне, 6:30 утра. Зарядка уже сделана, чай уже крепкий.</div>
+</div>
+<div class="k" style="position: absolute; left: 49px; bottom: 52px; color: #fff; font-size: 10px; letter-spacing: .12em">6 · Мужчина года · № 1 · 2027</div>
+</div>
+
+<!-- ПРАВАЯ ПОЛОСА 7 -->
+<div style="position: absolute; left: 843px; top: 49px; width: 718px; height: 1047px; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 14px">
+<span class="k" style="color: #C8372D; font-size: 13px">О нём говорят близкие</span><span style="flex: 1; height: 1px; background: #16161A"></span>
+</div>
+<h1 style="font-family: 'Playfair Display', serif; font-weight: 900; font-size: {{ headPx }}; line-height: 1.02; letter-spacing: -.01em; margin: 22px 0 0; text-wrap: balance">{{ headline }}</h1>
+<p style="font-family: 'PT Serif', serif; font-style: italic; font-size: 17.3px; line-height: 1.45; margin: 16px 0 0; color: #3b362f">{{ lead }}</p>
+<div style="height: 3px; background: #16161A; margin: 22px 0 0"></div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; margin-top: 4px">
+<sc-for list="{{ replicasA }}" as="r" hint-placeholder-count="2">
+<div style="border-bottom: 1px solid #d8d0c2; padding: 16px 0 16px">
+<p style="font-size: 13.5px; line-height: 1.5; margin: 0">{{ r.text }}</p>
+<div style="margin-top: 9px"><span class="k" style="font-size: 10.7px; color: #16161A; letter-spacing: .1em">{{ r.who }}</span><span style="font-style: italic; font-size: 10.7px; color: #6a6257"> · {{ r.rel }}</span></div>
+</div>
+</sc-for>
+</div>
+
+<blockquote style="margin: 18px 0; padding: 0 0 0 0; display: flex; gap: 14px; align-items: flex-start">
+<span style="font-family: 'Playfair Display', serif; font-weight: 900; font-size: 90px; line-height: .7; color: #C8372D">«</span>
+<span style="font-family: 'Playfair Display', serif; font-style: italic; font-size: 29px; line-height: 1.2">{{ pull }}</span>
+</blockquote>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px">
+<sc-for list="{{ replicasB }}" as="r" hint-placeholder-count="2">
+<div style="border-top: 1px solid #d8d0c2; padding: 16px 0 16px">
+<p style="font-size: 13.5px; line-height: 1.5; margin: 0">{{ r.text }}</p>
+<div style="margin-top: 9px"><span class="k" style="font-size: 10.7px; color: #16161A; letter-spacing: .1em">{{ r.who }}</span><span style="font-style: italic; font-size: 10.7px; color: #6a6257"> · {{ r.rel }}</span></div>
+</div>
+</sc-for>
+</div>
+
+<sc-if value="{{ showSmallPhoto }}" hint-placeholder-val="{{ true }}">
+<figure style="margin: 14px 0 0; flex: 1; min-height: 0; display: flex; flex-direction: column">
+<img src="/_blob/b9765d878e86ac3da7cc4d96f213bc4c" alt="" style="flex: 1; min-height: 120px; width: 100%; object-fit: cover; object-position: 50% 30%; display: block">
+<figcaption style="font-style: italic; font-size: 10px; color: #5b554c; margin-top: 6px">Главный мастер двора: велосипед внука снова на ходу.</figcaption>
+</figure>
+</sc-if>
+
+<div class="k" style="margin-top: auto; padding-top: 14px; display: flex; justify-content: flex-end; font-size: 10px; letter-spacing: .12em; color: #6a6257">Мужчина года · № 1 · 2027 · 7</div>
+</div>
+
+<sc-if value="{{ guides }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; inset: 11px; border: 1px dashed #ff2d95; pointer-events: none"></div>
+<div style="position: absolute; left: 805px; top: 0; bottom: 0; border-left: 1px dashed #ff2d95; pointer-events: none"></div>
+<div style="position: absolute; left: 49px; top: 49px; width: 718px; height: 1047px; border: 1px solid rgba(0,160,255,.75); pointer-events: none"></div>
+<div style="position: absolute; left: 843px; top: 49px; width: 718px; height: 1047px; border: 1px solid rgba(0,160,255,.75); pointer-events: none"></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"replicaCount":{"editor":"range","min":2,"max":6,"step":1,"default":4},"headline":{"editor":"text","default":"Человек, который всегда приезжает первым"},"showGuides":{"editor":"boolean","default":true},"photo":{"editor":null},"$preview":{"width":1610,"height":1145}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const n = Math.max(2, Math.min(6, p.replicaCount ?? 4));
+    const head = p.headline ?? 'Человек, который всегда приезжает первым';
+    const pool = [
+      { who: 'Анна', rel: 'дочь, главный редактор', text: 'Когда у меня сломалась машина зимой на трассе, папа приехал через сорок минут — с термосом, тросом и фразой «Ну чего сразу не позвонила?».' },
+      { who: 'Татьяна', rel: 'жена', text: 'Тридцать лет он встаёт в шесть, делает зарядку и заваривает чай так крепко, что ложка стоит. Без этого день у нас не начинается.' },
+      { who: 'Миша', rel: 'внук, 7 лет', text: 'Дедушка умеет чинить всё. Даже то, что сломал я и никому не сказал.' },
+      { who: 'Сергей Петрович', rel: 'сосед', text: 'У нас в подъезде есть управляющая компания. А есть Николай Иванович — и он работает быстрее.' },
+      { who: 'Игорь', rel: 'друг, напарник по рыбалке', text: 'Про щуку на семь килограммов — правда. Я видел. Но фото, конечно, никто не сделал.' },
+      { who: 'Лена', rel: 'племянница', text: 'Его плов я заказываю на каждый свой праздник. Рецепт он не отдаёт уже пятнадцать лет.' }
+    ];
+    const list = pool.slice(0, n);
+    const half = Math.ceil(list.length / 2);
+    const len = head.length;
+    return {
+      guides: p.showGuides ?? true,
+      photo: p.photo ?? '/_blob/0bf992ae9c9b557c4d49d4d922447a16',
+      hasPhoto: (p.photo ?? 'x') !== '', noPhoto: (p.photo ?? 'x') === '',
+      headline: head,
+      headPx: (len <= 28 ? 64 : len <= 48 ? 54 : len <= 70 ? 44 : 36) + 'px',
+      lead: 'Мы спросили родных, друзей и соседей, каким они знают Николая Ивановича. Ответы совпали в главном: на него можно положиться — в шесть утра, в мороз и на рыбалке.',
+      portraitQuote: 'Не торопись — успеешь. Но лучше приехать заранее',
+      pull: 'На него можно положиться в шесть утра, в мороз и на рыбалке',
+      replicasA: list.slice(0, half >= 2 ? 2 : half),
+      replicasB: list.slice(2),
+      showSmallPhoto: n <= 4
+    };
+  }
+}
+</script>
+</body>
+</html>

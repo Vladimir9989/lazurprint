@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    @@include('html/counters.html', {})
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- До запуска услуги (этап 8 ТЗ docs/magazine-spec.md): noindex и исключение из sitemap -->
+    <meta name="robots" content="noindex, nofollow">
+    <title>Анкета «Именной журнал» | Типография «Лазурь»</title>
+    <meta name="description" content="Анкета для именного журнала в подарок: отвечайте на вопросы о близком человеке в своём темпе — ответы сохраняются на вашем устройстве.">
+    <link rel="canonical" href="https://lazurprint.ru/imennoy-zhurnal-anketa.html">
+    <link rel="stylesheet" href="magazine-pages.css">
+    <link rel="stylesheet" href="main.css">
+    <link rel="icon" href="images/img/favicon.ico">
+    <script defer src="inputmask.min.js"></script>
+    <script defer src="just-validate.min.js"></script>
+    <script defer src="magazine-pages.js"></script>
+    <script defer src="magazine-anketa.js"></script>
+    <script defer src="app.js"></script>
+</head>
+
+<body>
+    @@include('html/header.html', {})
+    @@include('html/main-button.html', {})
+    <main class="mza-page">
+        <div class="mza-wrap">
+            <ol class="vacancy__nav-cnt mza-crumbs">
+                <li>
+                    <a href="index.html" class="vacancy__nav-link">Главная </a>/
+                </li>
+                <li>
+                    <a href="imennoy-zhurnal.html" class="vacancy__nav-link">Именной журнал</a>/
+                </li>
+                <li>
+                    <a href="imennoy-zhurnal-anketa.html" class="vacancy__nav-link">Анкета</a>
+                </li>
+            </ol>
+
+            <div class="mza-app" id="mza-app">
+                <noscript>
+                    <p class="mza-error">Для работы анкеты нужен включённый JavaScript. Включите его в настройках браузера или позвоните нам.</p>
+                </noscript>
+                <p class="mza-lead">Загружаем вопросы…</p>
+            </div>
+        </div>
+    </main>
+    @@include('html/footer.html', {})
+</body>
+
+</html>

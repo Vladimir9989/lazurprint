@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Полоса «Реклама»</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&amp;family=PT+Serif:ital,wght@0,400;0,700;1,400&amp;family=Oswald:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.k{font-family:Oswald,sans-serif;font-weight:500;letter-spacing:.16em;text-transform:uppercase}
+</style>
+</helmet>
+<div style="width: 816px; height: 1145px; position: relative; overflow: hidden; background: radial-gradient(ellipse 80% 60% at 50% 45%, #145466 0%, #082a35 60%, #051a22 100%); font-family: 'PT Serif', serif; color: #EAF4F2">
+<div style="position: absolute; left: 0; right: 0; top: 0; height: 520px; background: repeating-linear-gradient(100deg, rgba(255,255,255,.05) 0 40px, transparent 40px 110px); opacity: .7"></div>
+
+<sc-if value="{{ hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ photo }}" alt="" style="position: absolute; left: 168px; top: 300px; width: 480px; height: 720px; object-fit: cover; -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%)"></sc-if>
+<sc-if value="{{ noPhoto }}" hint-placeholder-val="{{ true }}">
+<svg style="position: absolute; left: 300px; top: 330px; transform: rotate(-28deg)" width="210" height="380" viewBox="0 0 210 380" role="img" aria-label="Заглушка фото блесны"><path d="M105 20 C 175 60 190 190 105 300 C 20 190 35 60 105 20 Z" fill="#d9c27a" stroke="#f4e7b5" stroke-width="3"></path><circle cx="105" cy="70" r="12" fill="none" stroke="#c9ccd1" stroke-width="5"></circle><circle cx="105" cy="250" r="9" fill="#C8372D"></circle><path d="M105 300 L105 345 M105 345 C 85 350 80 370 92 372 M105 345 C 125 350 130 370 118 372" stroke="#c9ccd1" stroke-width="4" fill="none"></path></svg>
+<span class="k" style="position: absolute; left: 0; right: 0; top: 730px; text-align: center; font-size: 12px; color: #8fb9bd">фото · mz-ad-lure</span>
+</sc-if>
+
+<div class="k" style="position: absolute; right: 49px; top: 49px; font-size: 11px; border: 1px solid #EAF4F2; padding: 3px 8px">Реклама</div>
+<div class="k" style="position: absolute; left: 49px; top: 52px; font-size: 13px; color: #E4A53A">Новинка сезона</div>
+
+<div style="position: absolute; left: 49px; right: 49px; top: 104px; text-align: center">
+<div style="font-family: 'Playfair Display', serif; font-weight: 900; font-style: italic; font-size: 118px; line-height: .9; color: #E4A53A; letter-spacing: -.01em">{{ brand }}</div>
+<div style="font-family: 'Playfair Display', serif; font-size: 27px; line-height: 1.25; margin: 18px auto 0; max-width: 560px">{{ claim }}</div>
+</div>
+
+<div style="position: absolute; left: 49px; right: 49px; top: 862px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; border-top: 1px solid rgba(234,244,242,.5); padding-top: 18px">
+<sc-for list="{{ feats }}" as="f" hint-placeholder-count="3">
+<div><div style="font-family: 'Playfair Display', serif; font-weight: 900; font-size: 30px; color: #E4A53A; line-height: 1">{{ f.n }}</div><div style="font-size: 14px; line-height: 1.35; margin-top: 6px">{{ f.t }}</div></div>
+</sc-for>
+</div>
+
+<div style="position: absolute; left: 49px; right: 49px; bottom: 96px; display: flex; justify-content: space-between; align-items: flex-end; gap: 30px">
+<div style="font-family: 'Playfair Display', serif; font-style: italic; font-size: 20px; line-height: 1.3; max-width: 440px">{{ cta }}</div>
+<div style="text-align: right; font-size: 10px; line-height: 1.35; color: #a9c9c9; max-width: 220px; font-style: italic">{{ fine }}</div>
+</div>
+
+<div class="k" style="position: absolute; left: 49px; right: 49px; bottom: 52px; display: flex; justify-content: space-between; font-size: 10px; color: #a9c9c9; letter-spacing: .12em">
+<span>2</span><span>Мужчина года · № 1 · 2027</span>
+</div>
+
+<sc-if value="{{ guides }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; inset: 11px; border: 1px dashed #ff2d95; pointer-events: none"></div>
+<div style="position: absolute; inset: 49px; border: 1px solid rgba(0,160,255,.75); pointer-events: none"></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"showGuides":{"editor":"boolean","default":true},"photo":{"editor":null},"$preview":{"width":816,"height":1145}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    return {
+      guides: p.showGuides ?? true,
+      photo: p.photo ?? '/_blob/e1b88e81fda42f22c7296543f7823559',
+      hasPhoto: (p.photo ?? 'x') !== '', noPhoto: (p.photo ?? 'x') === '',
+      brand: 'Папин улов',
+      claim: 'Новая блесна, которая ловит даже то, во что никто не поверит',
+      feats: [
+        { n: '7 кг', t: 'проверена на щуке, о которой до сих пор спорят' },
+        { n: '04:30', t: 'лучше всего работает на рассвете — как и её создатель' },
+        { n: '100%', t: 'улов, свидетели и фото — по отдельной договорённости' }
+      ],
+      cta: 'Спрашивайте у Николая Ивановича. Консультации бесплатно, с подробностями и показом размера руками.',
+      fine: 'Реклама шуточная. Рыба на фото может казаться меньше, чем была на самом деле.'
+    };
+  }
+}
+</script>
+</body>
+</html>
