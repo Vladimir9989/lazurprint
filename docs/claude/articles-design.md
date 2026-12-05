@@ -38,7 +38,7 @@ npm run new-page -- article "Заголовок" --prefix xyz --desc "Описа
 
 Дальше — `grep TODO` по созданным файлам: текст, палитра и оформление, фото. В конце — `node tools/check-links.js articlesN.html articles.html`.
 
-- Нет фото — не ставить `<img>` на несуществующий файл: CSS-плейсхолдер (пунктирная рамка + подпись, что должно быть на фото) или общий `images/img/articles/file.jpg` для карточки в списке. Сразу предложить промпты для генерации иллюстраций — пользователь генерирует и присылает.
+- Нет фото — не ставить `<img>` на несуществующий файл: CSS-плейсхолдер (пунктирная рамка + подпись, что должно быть на фото) или общий `images/img/articles/file.jpg` для карточки в списке. Нужны иллюстрации — написать задание для GPT (Codex) в `docs/image-prompts/<материал>.md`: размер, соотношение сторон, качество high, PNG, точные имена файлов в `docs/image-prompts/out/` (в .gitignore), «проект не трогать». Владимир запускает GPT. Потом посмотреть PNG, сжать через `sharp` (`tools/img-tools/node_modules`) в `src/images/img/news|articles/`, заменить временные картинки, PNG из `out/` удалить. Образец — `docs/image-prompts/news65-kniga-zhizni.md`.
 - Промпты с людьми: славянская внешность («young Slavic woman, typical Ural Russian appearance»); принт на одежде — не «close-up portrait», а waist-up/full-body, принт в фокусе и не обрезан.
 - Когда появились фото — заменить заглушку `file.jpg` во всех местах: страница, `og:image`, JSON-LD страницы, карточка в списке, для новости — JSON-LD в `news.html`.
 - `loading="lazy"` для картинок тела начиная с 3-й.
