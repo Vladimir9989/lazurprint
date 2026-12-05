@@ -40,6 +40,7 @@ npm run js-smoke -- --all | page.html  # JS страниц в jsdom (нужен 
 node tools/js-form-test.js             # сценарии формы заявки (после npx gulp scripts)
 node tools/magazine-check.js           # данные анкеты именного журнала (после правки magazine-data.json)
 node tools/magazine-build.js --pdf out.pdf   # тестовый именной журнал в печатный PDF (--preview / --landing — см. шапку)
+node tools/magazine-proof.js <zip>/draft.json --order <id>   # «Макет по ссылке»: картинки с водяным знаком на хостинг + ссылка клиенту
 npm run new-page -- article|news "Заголовок" --prefix xyz [--desc "..."]
 ```
 

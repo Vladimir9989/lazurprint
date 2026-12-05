@@ -1,0 +1,139 @@
+/* ============================================================
+   «Макет по ссылке» именного журнала (imennoy-zhurnal-maket.html). Префикс .mzm-
+   Разметку рисует src/resources/magazine-maket.js; страница внутри .mza-page — переменные, кнопки и поля анкеты.
+   Текст не выделяется, печать страницы скрывает макет (защита от копирования — ТЗ книги, раздел 13, п. 2).
+   ============================================================ */
+
+.mzm {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+
+    > * + * {
+        margin-top: 16px;
+    }
+
+    textarea {
+        user-select: text;
+        -webkit-user-select: text;
+    }
+}
+
+.mzm-versions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.mzm-ver {
+    padding: 6px 14px;
+    border: 1px solid var(--mza-line);
+    border-radius: 999px;
+    background: var(--mza-card);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+
+    &.is-active {
+        border-color: var(--mza-blue);
+        color: var(--mza-blue);
+        font-weight: 700;
+    }
+}
+
+.mzm-status {
+    padding: 14px 18px;
+    border-radius: 8px;
+    background: var(--mza-warm);
+
+    &.is-ok {
+        background: #e2f3e9;
+        border: 1px solid var(--mza-green);
+    }
+}
+
+.mzm-pages {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    margin-top: 28px !important;
+}
+
+.mzm-page {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    &.is-single {
+        max-width: 520px;
+    }
+}
+
+.mzm-page__frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: var(--mza-warm);
+    box-shadow: 0 8px 28px rgba(22, 22, 26, .18);
+    cursor: zoom-in;
+    aspect-ratio: 794 / 1123;
+
+    .is-spread & {
+        aspect-ratio: 1588 / 1123;
+    }
+
+    img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+}
+
+.mzm-page__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--mza-label);
+    font-size: 14px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--mza-ink-soft);
+}
+
+.mzm-page__comment {
+    border-left: 3px solid var(--mza-red);
+    padding: 8px 12px;
+    background: #fff;
+    font-size: 15px;
+    white-space: pre-wrap;
+}
+
+.mzm-zoom {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    overflow: auto;
+    background: rgba(10, 10, 14, .92);
+    cursor: zoom-out;
+
+    img {
+        display: block;
+        width: 1500px;
+        max-width: none;
+        margin: 0 auto;
+    }
+
+    &.is-single img {
+        width: 750px;
+    }
+}
+
+@media print {
+    .mzm {
+        display: none !important;
+    }
+}

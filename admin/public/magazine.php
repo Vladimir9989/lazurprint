@@ -106,6 +106,45 @@ flash_messages();
     </p>
 </div>
 
+<?php $proof = mzn_proof($id); ?>
+<div class="panel" id="mz-proof">
+    <h2>Макет по ссылке</h2>
+    <?php if (!$proof): ?>
+    <p class="dim">Макета ещё нет. Выкладывает Кодер: <code>node tools/magazine-proof.js папка-zip/draft.json --order <?php echo h($id); ?></code> —
+        страницы картинками с водяным знаком; статус станет «Макет у клиента», ссылка появится здесь.</p>
+    <?php else: $proof_link = mzn_proof_link($id, $proof); $rounds = 0; ?>
+    <p style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input type="text" readonly value="<?php echo h($proof_link); ?>" style="flex:1 1 420px;" onfocus="this.select()" id="mz-proof-link">
+        <button type="button" class="btn btn--sm btn--secondary" onclick="var i=document.getElementById('mz-proof-link');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(function(){},function(){document.execCommand('copy');});this.textContent='Скопировано';">Скопировать</button>
+        <a class="btn btn--sm btn--secondary" href="<?php echo h($proof_link); ?>" target="_blank" rel="noopener noreferrer">Открыть как клиент</a>
+    </p>
+    <?php foreach (array_reverse($proof['versions']) as $ver): $d = isset($ver['decision']) ? $ver['decision'] : null; ?>
+    <h3>Версия <?php echo (int) $ver['v']; ?> — <?php echo h(date('d.m.Y H:i', strtotime($ver['created']))); ?>, <?php echo count($ver['pages']); ?> картинок</h3>
+    <?php if (!$d): ?>
+    <p class="dim">Клиент ещё не ответил.</p>
+    <?php elseif ($d['type'] === 'approve'): ?>
+    <p><b style="color:#2f8a5b;">Согласован</b> <?php echo h(date('d.m.Y H:i', strtotime($d['at']))); ?></p>
+    <?php else: ?>
+    <p><b style="color:#c8372d;">Правки</b> <?php echo h(date('d.m.Y H:i', strtotime($d['at']))); ?></p>
+    <?php endif; ?>
+    <?php if ($d): ?>
+    <ul>
+        <?php foreach ((array) $d['comments'] as $page => $text): ?><li><b>Стр. <?php echo h($page); ?>:</b> <span style="white-space:pre-wrap;"><?php echo h($text); ?></span></li><?php endforeach; ?>
+        <?php if ($d['general'] !== ''): ?><li><b>Общее:</b> <span style="white-space:pre-wrap;"><?php echo h($d['general']); ?></span></li><?php endif; ?>
+    </ul>
+    <?php endif; ?>
+    <?php endforeach; ?>
+    <?php
+    foreach ($proof['versions'] as $ver) {
+        if (!empty($ver['decision']) && $ver['decision']['type'] === 'changes') {
+            $rounds++;
+        }
+    }
+    ?>
+    <p class="dim">Кругов правок: <?php echo $rounds; ?> (в цену входят 2). Новая версия — тем же <code>magazine-proof.js</code>, ссылка не меняется.</p>
+    <?php endif; ?>
+</div>
+
 <?php if ($row['status'] === 'sent'): $more_link = mzn_more_link($row); ?>
 <div class="panel" id="mz-more">
     <h2>Догрузка фото заказчиком</h2>

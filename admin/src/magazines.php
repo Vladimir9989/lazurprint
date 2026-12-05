@@ -124,6 +124,16 @@ function mzn_make_more_key($id) {
     return $ok;
 }
 
+// Макет по ссылке: proof.json (ключ, версии, ответы клиента) кладёт tools/magazine-proof.js. null — макета ещё нет
+function mzn_proof($id) {
+    $proof = mzn_read_json(mzn_base_dir() . '/' . $id . '/proof.json');
+    return $proof && !empty($proof['versions']) ? $proof : null;
+}
+
+function mzn_proof_link($id, $proof) {
+    return 'https://lazurprint.ru/imennoy-zhurnal-maket.html#' . $id . '.' . $proof['key'];
+}
+
 function mzn_photos($id) {
     $list = mzn_read_json(mzn_base_dir() . '/' . $id . '/photos.json');
     return $list ? $list : array();

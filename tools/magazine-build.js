@@ -6,6 +6,7 @@
  *   node tools/magazine-build.js [данные.json] --preview out.html        — все полосы с направляющими, смотреть в браузере
  *   node tools/magazine-build.js [данные.json] --landing                  — картинки примера для страницы услуги
  *                                                                          (mz-sample-*.webp; у героя с d.hero — mz-sample-<герой>-*.webp)
+ *   (макет на согласование с водяным знаком — tools/magazine-proof.js, функция buildProof)
  *   node tools/magazine-build.js [данные.json] --anketa                   — миниатюры полос по рубрикам для анкеты
  *                                                                          (src/images/img/magazine/anketa/<рубрика>.webp, номер на 32)
  *
@@ -310,4 +311,53 @@ async function main() {
   }
 }
 
-main().catch((e) => { console.error(e.stack || e); process.exit(1); });
+/**
+ * Макет на согласование (tools/magazine-proof.js): каждая полоса или разворот — JPEG без вылетов, уменьшенный,
+ * с водяным знаком по диагонали. Возвращает [{ file, pages: [n] | [n, n+1] }].
+ */
+async function buildProof(d, outDir, mark) {
+  const sharp = require('./img-tools/node_modules/sharp');
+  const { chromium } = require('playwright');
+  fs.mkdirSync(outDir, { recursive: true });
+  const B = 11;
+  const pages = renderPages(d);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mz-proof-'));
+  const file = path.join(tmp, 'proof.html');
+  fs.writeFileSync(file, pageDoc(pages.map((p, i) => `<div id="p${i}" style="width:${p.spread ? 1610 : 816}px;margin-bottom:40px">${p.html}</div>`).join('')));
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const wm = (w, h) => {
+    const rows = [];
+    for (let y = -h; y < h * 2; y += 210) {
+      for (let x = -w; x < w * 2; x += 1050) rows.push(`<text x="${x + ((y / 210) % 2 ? 525 : 0)}" y="${y}">${esc(mark)}</text>`);
+    }
+    return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><g transform="rotate(-30 ${w / 2} ${h / 2})" `
+      + `font-family="Arial, sans-serif" font-size="32" font-weight="bold" fill="#fff" fill-opacity="0.22" stroke="#000" stroke-opacity="0.16" stroke-width="1.2">${rows.join('')}</g></svg>`);
+  };
+  const out = [];
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1700, height: 1200 } });
+    await page.goto(pathToFileURL(file).href, { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+    for (let i = 0; i < pages.length; i++) {
+      const p = pages[i];
+      const el = await page.$('#p' + i);
+      const buf = await el.screenshot({ type: 'png' });
+      const w = p.spread ? 1588 : 794;
+      const outW = p.spread ? 1500 : 750; // экранный размер: читается, для печати не годится
+      const base = await sharp(buf).extract({ left: B, top: B, width: w, height: 1123 }).resize({ width: outW }).toBuffer();
+      const meta = await sharp(base).metadata();
+      const name = String(p.n).padStart(2, '0') + '.jpg';
+      await sharp(base).composite([{ input: wm(meta.width, meta.height) }]).jpeg({ quality: 72 }).toFile(path.join(outDir, name));
+      out.push({ file: name, pages: p.spread ? [p.n, p.n + 1] : [p.n] });
+    }
+  } finally {
+    await browser.close();
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+  return out;
+}
+
+module.exports = { renderPages, buildProof, clientPhotos, emptyWarn };
+
+if (require.main === module) main().catch((e) => { console.error(e.stack || e); process.exit(1); });

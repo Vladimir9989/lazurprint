@@ -227,6 +227,156 @@ function mz_more_link($id, $key)
 
 $action = mz_field('action');
 
+// ---------------------------------------------------------------- макет по ссылке (proof_info / proof_img / proof_answer)
+// Страница imennoy-zhurnal-maket.html#<id>.<ключ> (magazine-maket.js). Картинки полос с водяным знаком и proof.json
+// (ключ, версии, решения клиента) кладёт tools/magazine-proof.js в папку заявки: proof/v<N>/NN.jpg.
+// Клиент смотрит любую версию, отвечает только на последнюю и один раз: «согласовать» или «правки» (к полосам и общие).
+if ($action === 'proof_info' || $action === 'proof_img' || $action === 'proof_answer') {
+    $id = mz_field('id');
+    $key = mz_field('key');
+    $bad = 'Ссылка неверная. Скопируйте её целиком или напишите нам.';
+    if (!mz_valid_id($id) || !preg_match('/^[a-f0-9]{32}$/', $key)) {
+        mz_fail($bad);
+    }
+    $dir = $baseDir . '/' . $id;
+    $proofFile = $dir . '/proof.json';
+    $proof = is_file($proofFile) ? json_decode(file_get_contents($proofFile), true) : null;
+    $meta = is_file($dir . '/meta.json') ? json_decode(file_get_contents($dir . '/meta.json'), true) : null;
+    if (!is_array($proof) || !is_array($meta) || empty($proof['key']) || !hash_equals($proof['key'], $key) || empty($proof['versions'])) {
+        mz_fail($bad);
+    }
+    $adminState = is_file($dir . '/admin.json') ? json_decode(file_get_contents($dir . '/admin.json'), true) : null;
+    if (is_array($adminState) && isset($adminState['status']) && $adminState['status'] === 'rejected') {
+        mz_fail('Заказ закрыт. Если это ошибка, напишите нам.');
+    }
+    $versions = $proof['versions'];
+    $last = count($versions);
+
+    if ($action === 'proof_img') {
+        $v = (int)mz_field('v');
+        $file = mz_field('file');
+        if ($v < 1 || $v > $last || !preg_match('/^[0-9]{2}\.jpg$/', $file) || !is_file($dir . '/proof/v' . $v . '/' . $file)) {
+            http_response_code(404);
+            mz_fail('Нет страницы');
+        }
+        header('Content-Type: image/jpeg');
+        header('Cache-Control: no-store');
+        header('X-Content-Type-Options: nosniff');
+        header('Content-Length: ' . filesize($dir . '/proof/v' . $v . '/' . $file));
+        readfile($dir . '/proof/v' . $v . '/' . $file);
+        exit;
+    }
+
+    if ($action === 'proof_info') {
+        $list = array();
+        foreach ($versions as $ver) {
+            if (isset($ver['decision']['ip'])) {
+                unset($ver['decision']['ip']);
+            }
+            $list[] = array(
+                'v' => (int)$ver['v'],
+                'created' => $ver['created'],
+                'pages' => $ver['pages'],
+                'decision' => isset($ver['decision']) ? $ver['decision'] : null,
+            );
+        }
+        mz_out(array(
+            'ok' => true,
+            'heroName' => $meta['heroName'],
+            'name' => $meta['contacts']['name'],
+            'pagesTotal' => (int)$meta['order']['pages'],
+            'versions' => $list,
+            'roundsIncluded' => 2,
+        ));
+    }
+
+    // proof_answer
+    $v = (int)mz_field('v');
+    $type = mz_field('type');
+    if ($v !== $last || ($type !== 'approve' && $type !== 'changes')) {
+        mz_fail('Это не последняя версия макета. Обновите страницу.');
+    }
+    $general = mz_cut(mz_field('general'), 3000);
+    $comments = array();
+    $rawComments = json_decode(mz_field('comments'), true);
+    if (is_array($rawComments)) {
+        foreach (array_slice($rawComments, 0, 40, true) as $page => $text) {
+            if (preg_match('/^[0-9]{1,2}$/', (string)$page) && is_string($text) && trim($text) !== '') {
+                $comments[(string)$page] = mz_cut($text, 1500);
+            }
+        }
+    }
+    if ($type === 'changes' && $general === '' && !$comments) {
+        mz_fail('Напишите, что поправить: у нужной страницы или в общем поле внизу.');
+    }
+    $decision = array('type' => $type, 'at' => date('c'), 'general' => $general, 'comments' => (object)$comments, 'ip' => $_SERVER['REMOTE_ADDR']);
+
+    // Запись под блокировкой: повторный ответ на ту же версию не принимается
+    $fh = @fopen($proofFile, 'c+');
+    $saved = false;
+    if ($fh && flock($fh, LOCK_EX)) {
+        $cur = json_decode(stream_get_contents($fh), true);
+        if (is_array($cur) && count($cur['versions']) === $last && empty($cur['versions'][$last - 1]['decision'])) {
+            $cur['versions'][$last - 1]['decision'] = $decision;
+            ftruncate($fh, 0);
+            rewind($fh);
+            fwrite($fh, mz_json($cur));
+            $saved = true;
+        }
+        flock($fh, LOCK_UN);
+    }
+    if ($fh) {
+        fclose($fh);
+    }
+    if (!$saved) {
+        mz_fail('Ответ по этой версии уже отправлен. Обновите страницу.');
+    }
+
+    // Согласовано — статус в админке «Утверждён», если заказ ещё не дальше (заметку не трогаем)
+    if ($type === 'approve') {
+        $adminFile = $dir . '/admin.json';
+        $afh = @fopen($adminFile, 'c+');
+        if ($afh && flock($afh, LOCK_EX)) {
+            $a = json_decode(stream_get_contents($afh), true);
+            $a = is_array($a) ? $a : array('status' => 'new', 'note' => '');
+            if (in_array(isset($a['status']) ? $a['status'] : 'new', array('new', 'work', 'texts', 'layout', 'client'), true)) {
+                $a['status'] = 'approved';
+                $a['updated'] = date('c');
+                $a['by'] = 'клиент (макет по ссылке)';
+                ftruncate($afh, 0);
+                rewind($afh);
+                fwrite($afh, mz_json($a));
+            }
+            flock($afh, LOCK_UN);
+        }
+        if ($afh) {
+            fclose($afh);
+        }
+    }
+
+    $h = function ($s) {
+        return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
+    };
+    $body = 'Заказчик ' . $h($meta['contacts']['name']) . ', журнал «' . $h($meta['heroName']) . '», макет версии ' . $v . ': '
+        . ($type === 'approve' ? '<b>СОГЛАСОВАН</b>. Статус в админке — «Утверждён» (если был не дальше).' : '<b>есть правки</b>.');
+    foreach ($comments as $page => $text) {
+        $body .= '<br><br><b>Стр. ' . $h($page) . ':</b> ' . nl2br($h($text));
+    }
+    if ($general !== '') {
+        $body .= '<br><br><b>Общее:</b> ' . nl2br($h($general));
+    }
+    $body .= '<br><br>Заявка в админке: https://lazurprint.ru/admin/public/magazine.php?id=' . $h($id);
+    $mail = mz_mailer($config);
+    $mail->addAddress(MZ_OWNER_EMAIL);
+    $mail->Subject = 'Именной журнал: макет v' . $v . ($type === 'approve' ? ' согласован' : ' — правки') . ' — ' . $meta['heroName'];
+    $mail->Body = $body;
+    $mail->AltBody = '';
+    if (!$mail->send()) {
+        error_log('magazine.php: письмо о макете не отправлено: ' . $mail->ErrorInfo); // ответ сохранён — он виден в админке
+    }
+    mz_out(array('ok' => true));
+}
+
 // ---------------------------------------------------------------- догрузка фото по ссылке (more_info / more_photo / more_done)
 // Ключ more_key выдаётся в finish (и в админке для старых заявок). Ссылка работает, пока заявка отправлена
 // и не закрыта (статус в админке не «Напечатан», «Выдан», «Отказ»). Всего фото в заявке — до photosMax + 20.

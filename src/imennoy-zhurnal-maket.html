@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Макет заявки на согласование (ссылка с ключом после #): всегда noindex и вне sitemap.
+         Счётчиков нет намеренно — вебвизор не должен записывать ссылку с ключом. ТЗ — docs/magazine-spec.md, раздел 5, п. 5 -->
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>Макет журнала | Типография «Лазурь»</title>
+    <meta name="description" content="Макет именного журнала на согласование.">
+    <link rel="canonical" href="https://lazurprint.ru/imennoy-zhurnal-maket.html">
+    <link rel="stylesheet" href="main.css">
+    <link rel="icon" href="images/img/favicon.ico">
+    <script defer src="magazine-maket.js"></script>
+    <script defer src="app.js"></script>
+</head>
+
+<body>
+    @@include('html/header.html', {})
+    <main class="mza-page">
+        <div class="mza-wrap">
+            <div class="mza-app" id="mzm-app">
+                <noscript>
+                    <p class="mza-error">Для просмотра макета нужен включённый JavaScript. Включите его в настройках браузера или позвоните нам.</p>
+                </noscript>
+                <p class="mza-lead">Открываем макет…</p>
+            </div>
+        </div>
+    </main>
+    @@include('html/footer.html', {})
+</body>
+
+</html>
