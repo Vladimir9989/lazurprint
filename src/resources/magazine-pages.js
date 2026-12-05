@@ -6,7 +6,9 @@
  *   MagazinePages.cover(d, { style, draft, guides })   → '<div class="mzj-sheet …">…</div>'
  *   MagazinePages.reklama(d) / contents(d, { map }) / editor(d) / dossier(d) / blizkie(d) / togda(d) / cifry(d)
  *     / hobby(d) / family(d) / wishes(d) / diploma(d) / back(d) / work / style / kitchen / quiz / horoscope
+ *     / stories / friends / album / crossword (номер на 32)
  *   o.page — номер полосы (иначе по карте на 16); o.spread — хобби и пожелания разворотом (номер на 24);
+ *   o.part — пожелания на 3 полосы (номер на 32): 1 — разворот, 2 — полоса-продолжение;
  *   o.ad — какая по счёту реклама (d.reklama, d.reklama2, d.reklama3)
  *   MagazinePages.fitTitle(title) → { lines, px, pxRetro }
  *
@@ -285,7 +287,7 @@
         { pages: [16], rubric: 'back' }
     ];
     // Рубрика карты → ключ данных героя
-    var DATA_KEY = { ad: 'reklama', talk: 'blizkie', then_now: 'togda', numbers: 'cifry' };
+    var DATA_KEY = { ad: 'reklama', talk: 'blizkie', then_now: 'togda', numbers: 'cifry', photos2: 'album' };
     var TOC_TITLE = {
         editor: 'Письмо редактора', dossier: 'Досье', talk: 'Говорят близкие', then_now: 'Тогда и сейчас',
         numbers: 'В цифрах', hobby: 'Хобби', family: 'Семья', wishes: 'Пожелания', diploma: 'Диплом',
@@ -338,9 +340,9 @@
             var title = (c.titles && c.titles[m.rubric]) || (m.rubric === 'talk' && dd.rubric) || TOC_TITLE[m.rubric] || m.rubric;
             items.push({ p: m.pages[0], t: title, s: dd.toc || dd.headline || '' });
         });
-        var dense = items.length > 11;
+        var dense = items.length > 11, xdense = items.length > 16;  // номер на 32 — ~19 пунктов
         var feat = c.feature || {};
-        return '<div class="mzj-sheet mzj-contents' + (dense ? ' mzj-contents--dense' : '') + (o.guides ? ' mzj-guides' : '') + '"><div class="mzj-in">'
+        return '<div class="mzj-sheet mzj-contents' + (dense ? ' mzj-contents--dense' : '') + (xdense ? ' mzj-contents--xdense' : '') + (o.guides ? ' mzj-guides' : '') + '"><div class="mzj-in">'
             + '<div class="mzj-rubric"><span class="mzj-k mzj-red">В номере</span><span class="mzj-line"></span><span class="mzj-k">' + esc(d.issue) + '</span></div>'
             + '<h1 class="mzj-h1">Содержание</h1>'
             + '<div class="mzj-cols"><ol class="mzj-toc">' + items.map(function (it) {
@@ -481,7 +483,7 @@
     var NOTE_ROT = [-1.2, 1, .6, -.8, 1.3, -.5, .9, -1.1];
     function notesHtml(items, from, big) {
         var px = pxBy(totalLen(items, 'text'), big ? [[400, 26], [550, 23], [750, 20], [950, 18], [99999, 15]] : [[500, 22], [750, 19], [1000, 17], [1300, 15], [99999, 13]]);
-        return '<div class="mzj-notes" style="font-size:' + px + 'px">' + items.map(function (it, k) {
+        return '<div class="mzj-notes' + (items.length > 7 ? ' mzj-notes--many' : '') + '" style="font-size:' + px + 'px">' + items.map(function (it, k) {
             var i = k + (from || 0);
             return '<div class="mzj-note" style="background:' + NOTE_TINTS[i % 4] + ';transform:rotate(' + NOTE_ROT[i % 8] + 'deg)">'
                 + '<p>' + esc(it.text) + '</p><div class="mzj-note-w"><b>' + esc(it.who) + '</b>' + (it.rel ? ', ' + esc(it.rel) : '') + '</div></div>';
@@ -495,13 +497,28 @@
             + (w.lead ? '<p class="mzj-lead">' + esc(w.lead) + '</p>' : '');
         var video = w.video ? '<div class="mzj-video"><span class="mzj-qr">' + qrSvg('#16161A') + '</span><div><div class="mzj-k mzj-red">Смотрите видео</div>'
             + '<div class="mzj-video-t">' + esc(w.video) + '</div><div class="mzj-video-s">Наведите камеру телефона на код</div></div></div>' : '';
+        // Номер на 32: три полосы = разворот (o.part 1) + полоса-продолжение с видео (o.part 2)
+        if (o.part) {
+            var it3 = (w.items || []).slice(0, 20);
+            var a = Math.min(it3.length, Math.max(2, Math.round(it3.length * 0.34)));
+            var b = a + Math.ceil((it3.length - a) * 0.6);  // на продолжении ещё фото и видео — карточек меньше
+            if (o.part === 2) {
+                return '<div class="mzj-sheet mzj-wishes mzj-wishes--tail' + (o.guides ? ' mzj-guides' : '') + '"><div class="mzj-in">'
+                    + '<div class="mzj-rubric"><span class="mzj-k mzj-red">Пожелания</span><span class="mzj-line"></span><span class="mzj-k">Продолжение</span></div>'
+                    + notesHtml(it3.slice(b), b, true)
+                    + (w.photo ? '<figure class="mzj-wt-photo">' + img(w.photo, 'mzj-img') + '<figcaption class="mzj-cap">' + esc(w.photoCaption) + '</figcaption></figure>' : '')
+                    + video
+                    + '<div class="mzj-folio">' + folio(d, o.page) + '</div>'
+                    + '</div>' + guides(o.guides, false) + '</div>';
+            }
+        }
         if (o.spread) {
-            var all = (w.items || []).slice(0, 14);
-            var nL = Math.min(all.length, Math.max(2, Math.floor(all.length * 0.4)));  // слева заголовок — карточек меньше
+            var all = o.part ? it3.slice(0, b) : (w.items || []).slice(0, 14);
+            var nL = o.part ? a : Math.min(all.length, Math.max(2, Math.round(all.length * 0.43)));  // слева заголовок — карточек меньше
             return '<div class="mzj-spread mzj-wishes mzj-wishes--spread' + (o.guides ? ' mzj-guides' : '') + '">'
                 + '<div class="mzj-in">' + head + notesHtml(all.slice(0, nL), 0, true)
                 + '<div class="mzj-folio">' + esc(o.page + ' · ' + d.theme + ' · ' + d.issue) + '</div></div>'
-                + '<div class="mzj-in mzj-in--r">' + notesHtml(all.slice(nL), nL, true) + video
+                + '<div class="mzj-in mzj-in--r">' + notesHtml(all.slice(nL), nL, true) + (o.part ? '' : video)
                 + '<div class="mzj-folio" style="text-align:right">' + esc(d.theme + ' · ' + d.issue + ' · ' + (o.page + 1)) + '</div></div>'
                 + guides(o.guides, true) + '</div>';
         }
@@ -697,6 +714,210 @@
             + '</div>' + guides(o.guides, false) + '</div>';
     }
 
+    // ---------- Номер на 32: «Его истории» (разворот 20–21) ----------
+    // d.stories: { headline, lead, items: [{ kicker, title, text: [абзацы], photo, caption }] ×2, finale: { quote, who } }
+    function storyHtml(s, k) {
+        if (!s) return '';
+        var len = totalLen(s.text);
+        return '<article class="mzj-sr' + (k ? ' mzj-sr--2' : '') + '">'
+            + (s.photo ? '<figure class="mzj-sr-photo">' + img(s.photo, 'mzj-img') + '<figcaption class="mzj-cap">' + esc(s.caption) + '</figcaption></figure>' : '')
+            + '<div class="mzj-k mzj-red mzj-sr-k">' + esc(s.kicker || (k ? 'История вторая' : 'История первая')) + '</div>'
+            + '<h2 class="mzj-sr-t" style="font-size:' + pxBy(String(s.title || '').length, [[30, 38], [50, 32], [999, 27]]) + 'px">' + esc(s.title) + '</h2>'
+            + '<div class="mzj-text mzj-drop" style="font-size:' + pxBy(len, [[900, 16.5], [1200, 15.5], [1500, 14.5], [99999, 13.5]]) + 'px">' + paras(s.text, 'mzj-tp') + '</div>'
+            + '</article>';
+    }
+    function stories(d, o) {
+        o = o || {};
+        var s = d.stories || {};
+        var it = s.items || [];
+        var f = s.finale || {};
+        var pL = o.page || 20, pR = pL + 1;
+        return '<div class="mzj-spread mzj-stories' + (o.guides ? ' mzj-guides' : '') + '">'
+            + '<div class="mzj-pageL">'
+            + '<div class="mzj-rubric"><span class="mzj-k mzj-red">' + esc(s.rubric || 'Истории') + '</span><span class="mzj-line"></span><span class="mzj-k">' + esc(s.kicker || 'Рассказывают близкие') + '</span></div>'
+            + '<h1 class="mzj-h1" style="font-size:' + pxBy(String(s.headline || '').length, [[22, 66], [36, 54], [999, 44]]) + 'px">' + esc(s.headline) + '</h1>'
+            + (s.lead ? '<p class="mzj-lead">' + esc(s.lead) + '</p>' : '')
+            + storyHtml(it[0], 0)
+            + '<div class="mzj-folio mzj-sr-folio">' + esc(pL + ' · ' + d.theme + ' · ' + d.issue) + '</div>'
+            + '</div>'
+            + '<div class="mzj-pageR">'
+            + storyHtml(it[1], 1)
+            + (f.quote ? '<div class="mzj-sr-fin"><div class="mzj-sr-fin-q">«</div><div><div class="mzj-sr-fin-t">' + esc(f.quote) + '</div>'
+                + '<div class="mzj-k mzj-sr-fin-w">' + esc(f.who) + '</div></div></div>' : '')
+            + '<div class="mzj-folio mzj-sr-folio" style="text-align:right">' + esc(d.theme + ' · ' + d.issue + ' · ' + pR) + '</div>'
+            + '</div>' + guides(o.guides, true) + '</div>';
+    }
+
+    // ---------- Номер на 32: «Друзья» (полоса 22) ----------
+    // d.friends: { headline, lead, photo, caption, items: [{ who, rel, text }] до 6 }
+    function friends(d, o) {
+        o = o || {};
+        var f = d.friends || {};
+        var items = (f.items || []).slice(0, 6);
+        var px = pxBy(totalLen(items, 'text'), [[450, 19], [600, 17.5], [800, 16.5], [99999, 15]]);
+        return '<div class="mzj-sheet mzj-friends' + (o.guides ? ' mzj-guides' : '') + '">'
+            + '<figure class="mzj-fr-photo">' + img(f.photo, 'mzj-img') + '<div class="mzj-hb-shade"></div>'
+            + '<div class="mzj-hb-tag mzj-k">' + esc(f.kicker || 'Друзья') + '</div>'
+            + '<figcaption class="mzj-hb-cap">' + esc(f.caption) + '</figcaption></figure>'
+            + '<div class="mzj-in">'
+            + '<h1 class="mzj-h1" style="font-size:' + pxBy(String(f.headline || '').length, [[24, 52], [40, 44], [999, 38]]) + 'px">' + esc(f.headline) + '</h1>'
+            + (f.lead ? '<p class="mzj-lead">' + esc(f.lead) + '</p>' : '')
+            + '<div class="mzj-fr-list" style="font-size:' + px + 'px">' + items.map(function (x) {
+                return '<div class="mzj-fr-it"><div class="mzj-fr-q">«</div><p>' + esc(x.text) + '</p>'
+                    + '<div class="mzj-fr-w"><b class="mzj-k">' + esc(x.who) + '</b>' + (x.rel ? ' · ' + esc(x.rel) : '') + '</div></div>';
+            }).join('') + '</div>'
+            + '<div class="mzj-folio">' + folio(d, o.page || 22) + '</div>'
+            + '</div>' + guides(o.guides, false) + '</div>';
+    }
+
+    // ---------- Номер на 32: «Фотоальбом» (разворот 24–25) ----------
+    // d.album: { headline, lead, photos: [{ src, cap }] до 7: слева 3, справа 4 }
+    function album(d, o) {
+        o = o || {};
+        var a = d.album || {};
+        var ph = (a.photos || []).slice(0, 7);
+        var pL = o.page || 24, pR = pL + 1;
+        function fig(p, cls) {
+            return p ? '<figure class="mzj-al-f ' + cls + '"><div class="mzj-al-ph">' + img(p.src, 'mzj-img') + '</div>'
+                + '<figcaption class="mzj-cap">' + esc(p.cap) + '</figcaption></figure>' : '';
+        }
+        return '<div class="mzj-spread mzj-album' + (o.guides ? ' mzj-guides' : '') + '">'
+            + '<div class="mzj-pageL">'
+            + '<div class="mzj-rubric"><span class="mzj-k mzj-red">Фотоальбом</span><span class="mzj-line"></span><span class="mzj-k">' + esc(a.kicker || 'Из семейного архива') + '</span></div>'
+            + '<h1 class="mzj-h1" style="font-size:' + pxBy(String(a.headline || '').length, [[22, 62], [36, 52], [999, 44]]) + 'px">' + esc(a.headline) + '</h1>'
+            + (a.lead ? '<p class="mzj-lead">' + esc(a.lead) + '</p>' : '')
+            + '<div class="mzj-al-gridL">' + fig(ph[0], 'mzj-al-big') + fig(ph[1], '') + fig(ph[2], '') + '</div>'
+            + '<div class="mzj-folio mzj-al-folio">' + esc(pL + ' · ' + d.theme + ' · ' + d.issue) + '</div>'
+            + '</div>'
+            + '<div class="mzj-pageR">'
+            + '<div class="mzj-al-gridR">' + fig(ph[3], '') + fig(ph[4], '') + fig(ph[5], '') + fig(ph[6], '') + '</div>'
+            + '<div class="mzj-folio mzj-al-folio" style="text-align:right">' + esc(d.theme + ' · ' + d.issue + ' · ' + pR) + '</div>'
+            + '</div>' + guides(o.guides, true) + '</div>';
+    }
+
+    // ---------- Номер на 32: «Кроссворд» (полоса 26) ----------
+    // d.crossword: { headline, lead, words: [{ a: 'ЩУКА', q: 'вопрос' }] }. Сетку собирает layoutCrossword:
+    // длинные слова первыми, каждое следующее — поперёк уже стоящего по общей букве, без касаний боками.
+    // Не влезло в рамку MAXW×MAXH — слово пропускается (в выдаче skipped).
+    var CW_MAXW = 17, CW_MAXH = 13;
+    function cwNorm(s) { return String(s || '').toUpperCase().replace(/Ё/g, 'Е').replace(/[^А-ЯA-Z]/g, ''); }
+    // Несколько попыток (разное первое слово и его направление), берём ту, где встало больше слов и сетка плотнее.
+    function layoutCrossword(words) {
+        var base = (words || []).map(function (w, i) { return { a: cwNorm(w.a), q: w.q, i: i }; })
+            .filter(function (w) { return w.a.length >= 2; })
+            .sort(function (x, y) { return y.a.length - x.a.length || x.i - y.i; });
+        var best = null;
+        for (var t = 0; t < Math.min(base.length, 6) * 2; t++) {
+            var k = t >> 1;
+            var order = [base[k]].concat(base.slice(0, k), base.slice(k + 1));
+            var r = cwTry(order, t & 1);
+            var score = r.words.length * 10000 - r.w * r.h;
+            if (!best || score > best.score) { best = r; best.score = score; }
+        }
+        return best || { w: 1, h: 1, cells: [], words: [], skipped: [], num: {} };
+    }
+    function cwTry(list, firstDir) {
+        var cells = {}, placed = [], skipped = [];
+        var box = { x0: 0, y0: 0, x1: -1, y1: -1 };
+        function at(x, y) { return cells[x + ',' + y]; }
+        function fits(w, x, y, dir) {
+            var dx = dir ? 0 : 1, dy = dir ? 1 : 0, cross = 0;
+            if (at(x - dx, y - dy) || at(x + dx * w.length, y + dy * w.length)) return -1;
+            for (var k = 0; k < w.length; k++) {
+                var cx = x + dx * k, cy = y + dy * k, c = at(cx, cy);
+                if (c) {
+                    if (c.ch !== w[k] || c.dirs[dir]) return -1;
+                    cross++;
+                } else if (at(cx + dy, cy + dx) || at(cx - dy, cy - dx)) return -1;
+            }
+            var nx0 = Math.min(box.x0, x), ny0 = Math.min(box.y0, y);
+            var nx1 = Math.max(box.x1, x + dx * (w.length - 1)), ny1 = Math.max(box.y1, y + dy * (w.length - 1));
+            if (nx1 - nx0 + 1 > CW_MAXW || ny1 - ny0 + 1 > CW_MAXH) return -1;
+            return cross;
+        }
+        function put(w, x, y, dir) {
+            var dx = dir ? 0 : 1, dy = dir ? 1 : 0;
+            for (var k = 0; k < w.a.length; k++) {
+                var key = (x + dx * k) + ',' + (y + dy * k);
+                cells[key] = cells[key] || { ch: w.a[k], dirs: {} };
+                cells[key].dirs[dir] = true;
+            }
+            box.x0 = Math.min(box.x0, x); box.y0 = Math.min(box.y0, y);
+            box.x1 = Math.max(box.x1, x + dx * (w.a.length - 1)); box.y1 = Math.max(box.y1, y + dy * (w.a.length - 1));
+            placed.push({ a: w.a, q: w.q, x: x, y: y, dir: dir });
+        }
+        function tryPlace(w) {
+            var best = null;
+            placed.forEach(function (p) {
+                var pdx = p.dir ? 0 : 1, pdy = p.dir ? 1 : 0, dir = p.dir ? 0 : 1;
+                for (var i = 0; i < p.a.length; i++) {
+                    for (var j = 0; j < w.a.length; j++) {
+                        if (p.a[i] !== w.a[j]) continue;
+                        var x = p.x + pdx * i - (dir ? 0 : j), y = p.y + pdy * i - (dir ? j : 0);
+                        var c = fits(w.a, x, y, dir);
+                        if (c < 1) continue;
+                        // меньше площадь рамки и больше пересечений — лучше; вертикаль и горизонталь чередуем
+                        var area = (Math.max(box.x1, x + (dir ? 0 : w.a.length - 1)) - Math.min(box.x0, x) + 1)
+                            * (Math.max(box.y1, y + (dir ? w.a.length - 1 : 0)) - Math.min(box.y0, y) + 1);
+                        var score = c * 1000 - area;
+                        if (!best || score > best.score) best = { x: x, y: y, dir: dir, score: score };
+                    }
+                }
+            });
+            if (best) put(w, best.x, best.y, best.dir);
+            return !!best;
+        }
+        var rest = [];
+        list.forEach(function (w, n) {
+            if (!n) { if (w.a.length <= (firstDir ? CW_MAXH : CW_MAXW)) put(w, 0, 0, firstDir); else skipped.push(w); return; }
+            if (!tryPlace(w)) rest.push(w);
+        });
+        // второй проход: слова, которым не нашлось пересечения сразу
+        rest.forEach(function (w) { if (!tryPlace(w)) skipped.push(w); });
+        // нумерация: по строкам, затем по столбцам; общее начало — один номер
+        var starts = {};
+        placed.forEach(function (p) { p.x -= box.x0; p.y -= box.y0; starts[p.y * 100 + p.x] = true; });
+        var num = {}, n = 0;
+        Object.keys(starts).map(Number).sort(function (a, b) { return a - b; }).forEach(function (k) { num[k] = ++n; });
+        placed.forEach(function (p) { p.n = num[p.y * 100 + p.x]; });
+        var grid = [];
+        Object.keys(cells).forEach(function (key) {
+            var xy = key.split(',').map(Number);
+            grid.push({ x: xy[0] - box.x0, y: xy[1] - box.y0, ch: cells[key].ch });
+        });
+        return { w: box.x1 - box.x0 + 1, h: box.y1 - box.y0 + 1, cells: grid, words: placed, skipped: skipped, num: num };
+    }
+    function crossword(d, o) {
+        o = o || {};
+        var c = d.crossword || {};
+        var L = layoutCrossword(c.words);
+        var S = Math.min(42, Math.floor(718 / L.w), Math.floor(440 / L.h));
+        var gw = S * L.w, gh = S * L.h;
+        var cellsHtml = L.cells.map(function (q) {
+            var n = L.num[q.y * 100 + q.x];
+            return '<div class="mzj-cw-c" style="left:' + q.x * S + 'px;top:' + q.y * S + 'px;width:' + (S + 1) + 'px;height:' + (S + 1) + 'px">'
+                + (n ? '<span style="font-size:' + Math.max(8, Math.round(S * 0.27)) + 'px">' + n + '</span>' : '') + '</div>';
+        }).join('');
+        function clues(dir) {
+            return L.words.filter(function (w) { return w.dir === dir; }).sort(function (a, b) { return a.n - b.n; })
+                .map(function (w) { return '<li><b>' + w.n + '.</b> ' + esc(w.q) + ' <i>(' + w.a.length + ')</i></li>'; }).join('');
+        }
+        var answers = L.words.slice().sort(function (a, b) { return a.n - b.n || a.dir - b.dir; })
+            .map(function (w) { return w.n + (w.dir ? '↓' : '→') + ' ' + w.a.charAt(0) + w.a.slice(1).toLowerCase(); }).join(', ');
+        var px = pxBy(totalLen(L.words, 'q'), [[500, 15.5], [700, 14.5], [900, 13.5], [99999, 12.5]]);
+        return '<div class="mzj-sheet mzj-cw' + (o.guides ? ' mzj-guides' : '') + '"><div class="mzj-in">'
+            + '<div class="mzj-rubric"><span class="mzj-k mzj-red">Кроссворд</span><span class="mzj-line"></span><span class="mzj-k">' + esc(c.kicker || 'Для всей семьи') + '</span></div>'
+            + '<h1 class="mzj-h1" style="font-size:' + pxBy(String(c.headline || '').length, [[24, 50], [40, 42], [999, 36]]) + 'px">' + esc(c.headline) + '</h1>'
+            + (c.lead ? '<p class="mzj-lead">' + esc(c.lead) + '</p>' : '')
+            + '<div class="mzj-cw-grid" style="width:' + (gw + 1) + 'px;height:' + (gh + 1) + 'px">' + cellsHtml + '</div>'
+            + '<div class="mzj-cw-clues" style="font-size:' + px + 'px">'
+            + '<div><div class="mzj-k mzj-red">По горизонтали</div><ul>' + clues(0) + '</ul></div>'
+            + '<div><div class="mzj-k mzj-red">По вертикали</div><ul>' + clues(1) + '</ul></div></div>'
+            + '<div class="mzj-cw-ans"><span class="mzj-k">Ответы</span> ' + esc(answers) + '</div>'
+            + '<div class="mzj-folio">' + folio(d, o.page || 26) + '</div>'
+            + '</div>' + guides(o.guides, false) + '</div>';
+    }
+
     // Класс героя на корень полосы: .mzj-h-mama и т. п. (у папы класса нет — его значения по умолчанию).
     function withHero(fn) {
         return function (d, o) {
@@ -709,12 +930,14 @@
         cover: cover, reklama: reklama, contents: contents, editor: editor, dossier: dossier,
         blizkie: blizkie, togda: togda, cifry: cifry, hobby: hobby, family: family,
         wishes: wishes, diploma: diploma, back: back,
-        work: work, style: style, kitchen: kitchen, quiz: quiz, horoscope: horoscope
+        work: work, style: style, kitchen: kitchen, quiz: quiz, horoscope: horoscope,
+        stories: stories, friends: friends, album: album, crossword: crossword
     };
     Object.keys(api).forEach(function (k) { api[k] = withHero(api[k]); });
     api.esc = esc;
     api.fitTitle = fitTitle;
     api.MAP16 = MAP16;
+    api.layoutCrossword = layoutCrossword;
     api.HEROES = HEROES;
     return api;
 }));

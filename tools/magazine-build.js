@@ -5,9 +5,9 @@
  *   node tools/magazine-build.js [данные.json] --pdf out.pdf [--cmyk]   — печатный PDF (полосы по одной, с вылетами)
  *   node tools/magazine-build.js [данные.json] --preview out.html        — все полосы с направляющими, смотреть в браузере
  *   node tools/magazine-build.js [данные.json] --landing                  — картинки примера для страницы услуги
- *                                                                          (src/images/img/magazine/mz-sample-*.webp)
+ *                                                                          (mz-sample-*.webp; у героя с d.hero — mz-sample-<герой>-*.webp)
  *   node tools/magazine-build.js [данные.json] --anketa                   — миниатюры полос по рубрикам для анкеты
- *                                                                          (src/images/img/magazine/anketa/<рубрика>.webp, номер на 24)
+ *                                                                          (src/images/img/magazine/anketa/<рубрика>.webp, номер на 32)
  *
  * Данные по умолчанию — tools/magazine/sample-hero.json (папа); ещё sample-mama / sample-babushka / sample-dedushka.json. Пути к фото — от src/.
  * Порядок полос — карта номера pageMaps[d.pages || 16] из src/resources/magazine-data.json.
@@ -41,8 +41,9 @@ const RENDER = {
   talk: MP.blizkie, then_now: MP.togda, numbers: MP.cifry, hobby: MP.hobby, family: MP.family,
   wishes: MP.wishes, diploma: MP.diploma, back: MP.back,
   work: MP.work, style: MP.style, kitchen: MP.kitchen, quiz: MP.quiz, horoscope: MP.horoscope,
+  stories: MP.stories, friends: MP.friends, photos2: MP.album, crossword: MP.crossword,
 };
-const SPREAD_ONLY = new Set(['talk', 'then_now', 'family']); // эти рубрики всегда разворотом
+const SPREAD_ONLY = new Set(['talk', 'then_now', 'family', 'stories', 'photos2']); // эти рубрики всегда разворотом
 
 function pageMap(d) {
   const data = JSON.parse(fs.readFileSync(path.join(SRC, 'resources', 'magazine-data.json'), 'utf8'));
@@ -60,6 +61,13 @@ function renderPages(d, opts = {}) {
     const fn = RENDER[m.rubric];
     const where = `полоса ${m.pages.join('–')} «${m.rubric}»`;
     if (!fn) { console.warn(`[предупр.] ${where} — шаблона пока нет, пропущена`); continue; }
+    if (m.pages.length === 3 && m.rubric === 'wishes') {
+      // пожелания на 3 полосы: разворот + полоса-продолжение
+      const o = { map, guides: !!opts.guides };
+      out.push({ n: m.pages[0], spread: true, html: fn(d, Object.assign({ page: m.pages[0], spread: true, part: 1 }, o)) });
+      out.push({ n: m.pages[2], spread: false, html: fn(d, Object.assign({ page: m.pages[2], part: 2 }, o)) });
+      continue;
+    }
     if (m.pages.length > 2) { console.warn(`[предупр.] ${where} — вариант на ${m.pages.length} полосы пока не сделан, пропущена`); continue; }
     const spread = m.pages.length === 2;
     if (spread !== SPREAD_ONLY.has(m.rubric) && !['hobby', 'wishes'].includes(m.rubric)) {
@@ -68,6 +76,10 @@ function renderPages(d, opts = {}) {
     if (m.rubric === 'ad') {
       ad += 1;
       if (ad > 1 && !d['reklama' + ad]) { console.warn(`[предупр.] ${where} — нет данных reklama${ad}, пропущена`); continue; }
+    }
+    if (m.rubric === 'crossword' && !opts.quiet) {
+      const cw = MP.layoutCrossword((d.crossword || {}).words);
+      if (cw.skipped.length) console.warn(`[предупр.] ${where} — не встали в сетку: ${cw.skipped.map((w) => w.a).join(', ')}`);
     }
     out.push({ n: m.pages[0], spread, html: fn(d, { page: m.pages[0], map, spread, ad, guides: !!opts.guides }) });
   }
@@ -121,7 +133,7 @@ async function checkOverflow(d) {
   const body = pages.map((p) => `<div class="mz-chk" data-n="${p.n}">${p.html}</div>`).join('');
   await withPage(pageDoc(body), async (page) => {
     const bad = await page.evaluate(() => {
-      const sel = '.mzj-in, .mzj-card, .mzj-pageR, .mzj-pageL, .mzj-hb-left, .mzj-notes, .mzj-text, .mzj-letter, .mzj-fields, .mzj-dp-in, .mzj-toc, .mzj-steps';
+      const sel = '.mzj-in, .mzj-card, .mzj-pageR, .mzj-pageL, .mzj-hb-left, .mzj-notes, .mzj-text, .mzj-letter, .mzj-fields, .mzj-dp-in, .mzj-toc, .mzj-steps, .mzj-fr-list, .mzj-cw-clues, .mzj-sr .mzj-text';
       const out = [];
       document.querySelectorAll('.mz-chk').forEach((box) => {
         box.querySelectorAll(sel).forEach((e) => {
@@ -229,12 +241,15 @@ async function buildAnketa(d) {
   fs.mkdirSync(outDir, { recursive: true });
   const B = 11;
   const seen = new Set();
-  const pages = renderPages(Object.assign({}, d, { pages: 24 }));
-  const map = pageMap({ pages: 24 });
+  const pages = renderPages(Object.assign({}, d, { pages: 32 }), { quiet: true });
+  const map = pageMap({ pages: 32 });
   const byPage = new Map(map.map((m) => [m.pages[0], m.rubric]));
+  // только рубрики с вопросами анкеты (служебные — друзья, фотоальбом, кроссворд — собирает редакция)
+  const data = JSON.parse(fs.readFileSync(path.join(SRC, 'resources', 'magazine-data.json'), 'utf8'));
+  const asked = new Set(data.rubrics.map((r) => r.id));
   for (const p of pages) {
     const rubric = byPage.get(p.n);
-    if (!rubric || seen.has(rubric)) continue;
+    if (!rubric || seen.has(rubric) || !asked.has(rubric)) continue;
     seen.add(rubric);
     const w = p.spread ? 1610 : 816;
     await withPage(pageDoc(`<div id="shot" style="width:${w}px">${p.html}</div>`), async (page) => {

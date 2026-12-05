@@ -155,7 +155,7 @@
 /* Деловой */
 .mzj-cover--business { background: var(--mzj-b-bg); }
 .mzj-cover--business .mzj-panel { position: absolute; left: 330px; right: 0; top: 0; bottom: 0; background: var(--mzj-b-panel); }
-.mzj-cover--business .mzj-photo { position: absolute; right: 0; bottom: 140px; width: 560px; height: 760px; object-fit: cover; object-position: 50% 0; }
+.mzj-cover--business .mzj-photo { position: absolute; right: 0; bottom: 140px; width: 560px; height: 760px; object-fit: cover; object-position: 50% 100%; }
 .mzj-cover--business .mzj-strip { position: absolute; left: 49px; right: 49px; top: 49px; display: flex; justify-content: space-between; color: var(--mzj-b-ink); font-size: 14px; border-bottom: 2px solid var(--mzj-b-ink); padding-bottom: 10px; }
 .mzj-cover--business .mzj-ctitle { position: absolute; left: 49px; right: 49px; top: 92px; color: var(--mzj-b-ink); line-height: .86; letter-spacing: var(--mzj-tls); }
 .mzj-cover--business .mzj-nums { position: absolute; left: 49px; top: 430px; width: 250px; }
@@ -176,8 +176,8 @@
 .mzj-cover--retro .mzj-strip { position: absolute; left: 70px; right: 70px; top: 70px; display: flex; justify-content: space-between; font-size: 13px; border-bottom: 1px solid var(--mzj-r-ink); padding-bottom: 8px; }
 .mzj-cover--retro .mzj-ctitle { position: absolute; left: 70px; right: 70px; top: 112px; text-align: center; color: var(--mzj-r-title); line-height: .9; letter-spacing: .03em; text-shadow: 4px 4px 0 var(--mzj-r-shadow); }
 .mzj-cover--retro .mzj-arch { position: absolute; left: 50%; top: 440px; width: 400px; height: 500px; margin-left: -200px; border-radius: 200px 200px 6px 6px; overflow: hidden; border: 6px solid var(--mzj-r-ink); background: #cdb894; }
-.mzj-cover--retro .mzj-arch img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; filter: var(--mzj-r-filter); transform: scale(var(--mzj-r-scale)); transform-origin: 50% 22%; }
-.mzj-cover--retro .mzj-ann { position: absolute; top: 470px; width: 150px; display: flex; flex-direction: column; gap: 20px; text-align: center; }
+.mzj-cover--retro .mzj-arch img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; filter: var(--mzj-r-filter); transform: scale(var(--mzj-r-scale)); transform-origin: 50% 0; }
+.mzj-cover--retro .mzj-ann { position: absolute; top: 470px; width: 128px; display: flex; flex-direction: column; gap: 20px; text-align: center; }
 .mzj-cover--retro .mzj-ann--l { left: 70px; }
 .mzj-cover--retro .mzj-ann--r { right: 70px; }
 .mzj-cover--retro .mzj-star { color: var(--mzj-r-badge); font-size: 14px; }
@@ -297,6 +297,12 @@
 .mzj-contents--dense .mzj-toc-n { font-size: 28px; width: 42px; }
 .mzj-contents--dense .mzj-toc-t { font-size: 17px; }
 .mzj-contents--dense .mzj-toc-s { font-size: 11.5px; }
+.mzj-contents--xdense .mzj-h1 { font-size: 72px; }
+.mzj-contents--xdense .mzj-cols { margin-top: 20px; }
+.mzj-contents--xdense .mzj-toc li { padding: 3px 0 4px; gap: 14px; }
+.mzj-contents--xdense .mzj-toc-n { font-size: 24px; width: 36px; }
+.mzj-contents--xdense .mzj-toc-t { font-size: 16px; }
+.mzj-contents--xdense .mzj-toc-s { font-size: 11px; margin-top: 1px; }
 .mzj-contents .mzj-side { display: flex; flex-direction: column; gap: 22px; }
 .mzj-contents .mzj-feat { margin: 0; position: relative; }
 .mzj-contents .mzj-feat img { display: block; width: 100%; height: 330px; object-fit: cover; object-position: 50% 20%; }
@@ -657,3 +663,91 @@
 .mzj-h-dedushka.mzj-togda .mzj-sep { height: 4px; background: var(--mzj-ink); }
 .mzj-h-dedushka .mzj-same { border-top: 6px double var(--mzj-ink); }
 .mzj-h-dedushka .mzj-ed-photo, .mzj-h-dedushka .mzj-ds-photo { transform: none; }
+
+/* ============================================================
+   Номер на 32 полосы: «Его истории» (разворот), «Друзья», «Фотоальбом» (разворот), «Кроссворд»,
+   пожелания на 3 полосы (разворот + продолжение)
+   ============================================================ */
+/* «Его истории» */
+.mzj-stories { background: var(--mzj-paper); }
+.mzj-stories .mzj-pageL, .mzj-stories .mzj-pageR { position: absolute; top: 49px; width: 718px; height: 1047px; display: flex; flex-direction: column; }
+.mzj-stories .mzj-pageL { left: 49px; }
+.mzj-stories .mzj-pageR { left: 843px; }
+.mzj-stories .mzj-lead { max-width: 640px; }
+.mzj-sr { display: flex; flex-direction: column; flex: 1; min-height: 0; margin-top: 26px; border-top: 3px solid var(--mzj-ink); padding-top: 18px; }
+.mzj-sr--2 { margin-top: 0; border-top: 0; padding-top: 0; }
+.mzj-sr-k { font-size: 12px; }
+.mzj-sr-t { font-family: var(--mzj-fh); font-weight: 700; line-height: 1.1; margin: 8px 0 0; text-wrap: balance; }
+.mzj-sr .mzj-text { column-count: 2; column-gap: 30px; line-height: 1.5; margin-top: 16px; flex: none; }
+.mzj-sr .mzj-tp { margin: 0 0 .6em; }
+.mzj-sr-photo { order: 5; flex: 1; min-height: 160px; margin: 14px 0 0; display: flex; flex-direction: column; }
+.mzj-sr-photo .mzj-img { flex: 1; min-height: 0; height: auto; object-position: 50% 30%; }
+.mzj-sr-photo figcaption { margin-top: 6px; }
+.mzj-sr--2 .mzj-sr-photo { order: 0; flex: 1; min-height: 300px; margin: 0 0 22px; }
+.mzj-sr-fin { margin-top: 22px; display: flex; gap: 16px; align-items: flex-start; background: var(--mzj-dark); color: var(--mzj-on-dark); padding: 24px 28px; }
+.mzj-sr-fin-q { font-family: var(--mzj-fh); font-weight: 900; font-size: 84px; line-height: .75; color: var(--mzj-dark-acc); }
+.mzj-sr-fin-t { font-family: var(--mzj-fq); font-style: italic; font-size: 24px; line-height: 1.25; }
+.mzj-sr-fin-w { font-size: 11px; margin-top: 10px; color: var(--mzj-dark-acc); }
+.mzj-sr-folio { padding-top: 12px; }
+
+/* «Друзья» */
+.mzj-friends { background: var(--mzj-card); }
+.mzj-friends .mzj-fr-photo { position: absolute; left: 0; top: 0; width: 816px; height: 430px; margin: 0; }
+.mzj-friends .mzj-fr-photo .mzj-img { object-position: 50% 35%; }
+.mzj-friends .mzj-hb-shade { position: absolute; left: 0; right: 0; top: 0; height: 160px; background: linear-gradient(180deg, rgba(22,22,26,.6), rgba(22,22,26,0)); }
+.mzj-friends .mzj-hb-tag { position: absolute; left: 49px; top: 49px; color: #fff; font-size: 14px; }
+.mzj-friends .mzj-hb-cap { position: absolute; left: 49px; bottom: 14px; max-width: 520px; font-style: italic; font-size: 11px; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+.mzj-friends .mzj-in { position: absolute; left: 49px; top: 456px; width: 718px; height: 640px; display: flex; flex-direction: column; }
+.mzj-friends .mzj-h1 { margin-top: 0; }
+.mzj-friends .mzj-lead { font-size: 15.5px; }
+.mzj-fr-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 30px; row-gap: 18px; align-content: start; margin-top: 20px; flex: 1; min-height: 0; line-height: 1.42; }
+.mzj-fr-it { position: relative; border-top: 2px solid var(--mzj-acc); padding: 12px 0 0 34px; }
+.mzj-fr-q { position: absolute; left: 0; top: 8px; font-family: var(--mzj-fh); font-weight: 900; font-size: 46px; line-height: .8; color: var(--mzj-acc); }
+.mzj-fr-it p { margin: 0; font-family: var(--mzj-fq); font-style: italic; }
+.mzj-fr-w { font-size: 11.5px; margin-top: 8px; color: var(--mzj-muted-d); }
+.mzj-fr-w b { font-size: 11px; letter-spacing: .1em; color: var(--mzj-ink); }
+.mzj-friends .mzj-folio { padding-top: 10px; }
+
+/* «Фотоальбом» */
+.mzj-album { background: var(--mzj-paper2); }
+.mzj-album .mzj-pageL, .mzj-album .mzj-pageR { position: absolute; top: 49px; width: 718px; height: 1047px; display: flex; flex-direction: column; }
+.mzj-album .mzj-pageL { left: 49px; }
+.mzj-album .mzj-pageR { left: 843px; }
+.mzj-album .mzj-lead { max-width: 620px; }
+.mzj-al-gridL, .mzj-al-gridR { flex: 1; min-height: 0; display: grid; gap: 26px 24px; padding: 6px 4px; }
+.mzj-al-gridL { grid-template-columns: 1fr 1fr; grid-template-rows: 1.25fr 1fr; margin-top: 24px; }
+.mzj-al-gridR { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.mzj-al-big { grid-column: 1 / 3; }
+.mzj-al-f { margin: 0; background: #fffdf8; padding: 11px 11px 8px; box-shadow: 0 8px 20px rgba(59,42,30,.22); display: flex; flex-direction: column; min-height: 0; }
+.mzj-al-f:nth-child(odd) { transform: rotate(-.7deg); }
+.mzj-al-f:nth-child(even) { transform: rotate(.8deg); }
+.mzj-al-ph { flex: 1; min-height: 0; }
+.mzj-al-ph .mzj-img { object-position: 50% 30%; }
+.mzj-al-f figcaption { margin-top: 7px; min-height: 2.7em; }
+.mzj-al-folio { padding-top: 12px; }
+
+/* «Кроссворд» */
+.mzj-cw { background: var(--mzj-card); }
+.mzj-cw .mzj-in { position: absolute; left: 49px; top: 49px; width: 718px; height: 1047px; display: flex; flex-direction: column; }
+.mzj-cw .mzj-lead { font-size: 15.5px; }
+.mzj-cw-grid { position: relative; flex: none; margin: 22px auto 0; }
+.mzj-cw-c { position: absolute; border: 1.5px solid var(--mzj-ink); background: #fff; }
+.mzj-cw-c span { position: absolute; left: 3px; top: 1px; line-height: 1; font-family: var(--mzj-fk); font-weight: var(--mzj-fkw); color: var(--mzj-ink2); }
+.mzj-cw-clues { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 30px; margin-top: 22px; flex: 1; min-height: 0; line-height: 1.38; border-top: 3px solid var(--mzj-ink); padding-top: 14px; }
+.mzj-cw-clues .mzj-k { font-size: 12px; margin-bottom: 8px; }
+.mzj-cw-clues ul { list-style: none; margin: 0; padding: 0; }
+.mzj-cw-clues li { margin: 0 0 .45em; }
+.mzj-cw-clues li i { color: var(--mzj-muted-l); font-size: .85em; }
+.mzj-cw-ans { transform: rotate(180deg); font-size: 10.5px; line-height: 1.35; color: var(--mzj-muted); padding: 8px 0; border-top: 1px solid var(--mzj-line); }
+.mzj-cw-ans .mzj-k { font-size: 10px; margin-right: 6px; }
+.mzj-cw .mzj-folio { padding-top: 6px; }
+
+/* Пожелания на 3 полосы: продолжение */
+.mzj-wishes--tail .mzj-notes { margin-top: 24px; flex: none; }
+.mzj-wishes--spread .mzj-notes--many .mzj-note { padding: 16px 16px 12px; margin-bottom: 16px; }
+.mzj-wishes--spread .mzj-notes--many { line-height: 1.35; }
+.mzj-wishes--tail .mzj-wt-photo { flex: 1; min-height: 0; margin: 0 0 22px; display: flex; flex-direction: column; }
+.mzj-wishes--tail .mzj-wt-photo .mzj-img { flex: 1; min-height: 0; height: auto; object-position: 50% 30%; }
+.mzj-wishes--tail .mzj-wt-photo figcaption { margin-top: 6px; }
+.mzj-wishes--tail .mzj-video { margin-top: auto; }
+.mzj-wishes--tail .mzj-note { padding: 28px 26px 22px; margin-bottom: 30px; }
