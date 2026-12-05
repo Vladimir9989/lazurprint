@@ -31,10 +31,12 @@ const MZAI_TEXT_CHARS = 500;     // свободный вопрос клиент
 $MZAI_MODES = array('followup', 'stuck', 'create', 'editor_letter', 'gaps', 'family_chat', 'free');
 $MZAI_FIELDS = array('cover_subtitle', 'cover_teasers', 'badge', 'nomination', 'numbers_categories', 'ad', 'horoscope', 'quiz');
 
-// Ответ модели в токенах по режимам (ТЗ: до ~600; письмо и тест длиннее)
+// Предел ответа модели в токенах по режимам. Haiku 5.5 часть токенов тратит на рассуждение перед ответом
+// (проверено 12-06: на 3 штампа ушло 426 токенов), при пределах 200–900 JSON обрывался — поэтому с запасом.
+// Платим за фактически потраченное, а не за предел.
 $MZAI_TOKENS = array(
-    'followup' => 200, 'stuck' => 450, 'create' => 700, 'editor_letter' => 900,
-    'gaps' => 550, 'family_chat' => 400, 'free' => 500,
+    'followup' => 1000, 'stuck' => 1200, 'create' => 1600, 'editor_letter' => 2200,
+    'gaps' => 1500, 'family_chat' => 1200, 'free' => 1300,
 );
 
 // Живая инструкция. Копия и история правок — docs/magazine/ai-helper-prompt.md.
@@ -433,7 +435,7 @@ if ($system === '') {
 
 $body = json_encode(array(
     'model'       => $model,
-    'max_tokens'  => $MZAI_TOKENS[$mode] + ($field === 'quiz' || $field === 'horoscope' ? 300 : 0),
+    'max_tokens'  => $MZAI_TOKENS[$mode] + ($field === 'quiz' || $field === 'horoscope' ? 800 : 0),
     'temperature' => $mode === 'create' || $mode === 'family_chat' ? 0.9 : 0.6,
     'messages'    => array(
         // cache_control — как в ai-chat.php: инструкция кэшируется у провайдера, повторные запросы дешевле
@@ -488,6 +490,10 @@ for ($try = 0; $try < 2 && $data === null; $try++) {
     $data = mzai_validate($mode, $field, mzai_parse((string)$j['choices'][0]['message']['content']));
     if ($data === null) {
         $why = 'bad json';
+        if (isset($j['choices'][0]['finish_reason']) && $j['choices'][0]['finish_reason'] === 'length') {
+            $why = 'bad json (length)';
+            break; // упёрлись в max_tokens — повтор обрежется так же, только удвоит расход
+        }
     }
 }
 $ms = (int)round((microtime(true) - $t0) * 1000);
@@ -498,7 +504,7 @@ if ($data === null) {
     $log['err'] = $why;
     mzai_log($log);
     error_log('magazine-ai.php: ' . $why);
-    mzai_fail($why === 'bad json' ? 'bad_answer' : 'unavailable');
+    mzai_fail(strpos($why, 'bad json') === 0 ? 'bad_answer' : 'unavailable');
 }
 mzai_log($log);
 mzai_out(array('ok' => true, 'data' => $data));
