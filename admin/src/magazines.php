@@ -156,7 +156,8 @@ function mzn_send_zip($id) {
             $zip->addFile($file, 'photos/' . $role . '/' . basename($p['file']));
         }
     }
-    foreach (array('anketa.json', 'sections.json', 'photos.json', 'answers.doc') as $extra) {
+    // draft.json — черновик ИИ: лежит в корне архива, пути к фото в нём (photos/<роль>/…) совпадают с архивом
+    foreach (array('anketa.json', 'sections.json', 'photos.json', 'answers.doc', 'draft.json') as $extra) {
         if (is_file($dir . '/' . $extra)) {
             $zip->addFile($dir . '/' . $extra, $extra);
         }

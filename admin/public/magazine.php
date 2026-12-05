@@ -96,7 +96,98 @@ flash_messages();
         <a class="btn btn--sm" href="<?php echo h($file_url); ?>&amp;f=answers">Ответы (Word)</a>
         <a class="btn btn--sm btn--secondary" href="<?php echo h($file_url); ?>&amp;f=zip">Всё для вёрстки (ZIP: фото по ролям + JSON)</a>
     </p>
-    <p class="dim">«Собрать черновик (ИИ)» появится на этапе 5, когда подключим помощника. Пока черновик делает Кодер из ZIP.</p>
+</div>
+
+<?php
+$draft = mzd_get($id);
+$draft_parts = mzd_parts((int) $o['pages']);
+$draft_done = $draft ? count($draft['_draft']['done']) : 0;
+$draft_next = 0;
+if ($draft) {
+    while (isset($draft['_draft']['done'][(string) $draft_next])) {
+        $draft_next++;
+    }
+}
+$labels = array('cover' => 'Обложка', 'reklama' => 'Реклама', 'reklama2' => 'Реклама 2', 'reklama3' => 'Реклама 3', 'contents' => 'Содержание',
+    'editor' => 'Письмо редактора', 'dossier' => 'Досье', 'blizkie' => 'Говорят близкие', 'togda' => 'Тогда и сейчас', 'cifry' => 'В цифрах',
+    'hobby' => 'Хобби', 'family' => 'Семья', 'wishes' => 'Пожелания', 'diploma' => 'Диплом', 'back' => 'Последняя страница',
+    'work' => 'Профессионал года', 'style' => 'Стиль', 'kitchen' => 'Кухня', 'quiz' => 'Тест', 'horoscope' => 'Гороскоп',
+    'stories' => 'Истории', 'friends' => 'Друзья', 'album' => 'Фотоальбом', 'crossword' => 'Кроссворд');
+?>
+<div class="panel" id="mz-draft">
+    <h2>Черновик текстов (ИИ)</h2>
+    <p class="dim">Модель пишет тексты всех рубрик номера на <?php echo (int) $o['pages']; ?> полос по ответам и фото — сразу в формате вёрстки.
+        Собирается по частям (<?php echo count($draft_parts); ?>), каждая — до 1–2 минут. Факты только из анкеты; сомнительное — в списке «Проверить у клиента».</p>
+    <?php if ($draft): ?>
+    <p><b><?php echo $draft_done >= count($draft_parts) ? 'Готов' : 'Собран частично: ' . $draft_done . ' из ' . count($draft_parts); ?></b>
+        — <?php echo h(date('d.m.Y H:i', strtotime(isset($draft['_draft']['updated']) ? $draft['_draft']['updated'] : $draft['_draft']['created']))); ?>,
+        <?php echo h($draft['_draft']['by']); ?>. Расход по routerai: <?php echo h((string) $draft['_draft']['cost']); ?>.</p>
+    <p><a class="btn btn--sm" href="<?php echo h($file_url); ?>&amp;f=draft">Скачать черновик (draft.json)</a>
+        <span class="dim">Он же лежит в ZIP «Всё для вёрстки». Сборка: <code>node tools/magazine-build.js папка-zip/draft.json --pdf zhurnal.pdf</code></span></p>
+    <?php if (!empty($draft['_check'])): ?>
+    <h3>Проверить у клиента</h3>
+    <ul><?php foreach ($draft['_check'] as $c): ?><li><?php echo h($c); ?></li><?php endforeach; ?></ul>
+    <?php endif; ?>
+    <h3>Тексты по рубрикам</h3>
+    <?php foreach (mzd_keys((int) $o['pages']) as $k): if (!isset($draft[$k])) { continue; } ?>
+    <details style="margin-bottom:6px;"><summary><?php echo h(isset($labels[$k]) ? $labels[$k] : $k); ?><?php echo !empty($draft[$k]['empty']) ? ' — <b>нет материала</b>' : ''; ?></summary>
+        <pre style="white-space:pre-wrap; font-size:13px; background:#f6f8fc; padding:10px; border-radius:8px;"><?php echo h(json_encode($draft[$k], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)); ?></pre>
+    </details>
+    <?php endforeach; ?>
+    <?php endif; ?>
+    <?php if (!$is_viewer && $row['status'] !== 'uploading'): ?>
+    <p style="margin-top:12px;">
+        <button type="button" class="btn btn--sm" data-mzd-start="0"><?php echo $draft ? 'Собрать заново' : 'Собрать черновик (ИИ)'; ?></button>
+        <?php if ($draft && $draft_next < count($draft_parts)): ?>
+        <button type="button" class="btn btn--sm btn--secondary" data-mzd-start="<?php echo (int) $draft_next; ?>">Дособрать с части <?php echo (int) $draft_next + 1; ?></button>
+        <?php endif; ?>
+    </p>
+    <p id="mz-draft-status" aria-live="polite"></p>
+    <script>
+    (function () {
+        var box = document.getElementById('mz-draft');
+        var status = document.getElementById('mz-draft-status');
+        var parts = <?php echo json_encode(array_map(function ($p) use ($labels) {
+            return implode(', ', array_map(function ($k) use ($labels) { return isset($labels[$k]) ? $labels[$k] : $k; }, $p));
+        }, $draft_parts), JSON_UNESCAPED_UNICODE); ?>;
+        var token = <?php echo json_encode(csrf_token()); ?>;
+        var id = <?php echo json_encode($id); ?>;
+        var busy = false;
+        function run(n) {
+            if (n >= parts.length) { status.textContent = 'Готово. Обновляю страницу…'; location.reload(); return; }
+            status.textContent = 'Часть ' + (n + 1) + ' из ' + parts.length + ': ' + parts[n] + '… (до 2 минут)';
+            var fd = new FormData();
+            fd.append('csrf_token', token);
+            fd.append('id', id);
+            fd.append('part', String(n));
+            fetch('magazine-draft.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+                .then(function (r) { return r.text(); })
+                .then(function (t) {
+                    var j = null;
+                    try { j = JSON.parse(t); } catch (e) { j = { ok: false, error: 'Сервер ответил не JSON (возможно, таймаут): ' + t.slice(0, 200) }; }
+                    if (!j.ok) {
+                        busy = false;
+                        status.innerHTML = '';
+                        status.appendChild(document.createTextNode('Ошибка на части ' + (n + 1) + ': ' + j.error + ' Уже собранное сохранено — обновите страницу и нажмите «Дособрать».'));
+                        return;
+                    }
+                    run(n + 1);
+                })
+                .catch(function () { busy = false; status.textContent = 'Нет связи с сервером на части ' + (n + 1) + '. Обновите страницу и нажмите «Дособрать».'; });
+        }
+        Array.prototype.forEach.call(box.querySelectorAll('[data-mzd-start]'), function (b) {
+            b.addEventListener('click', function () {
+                if (busy) return;
+                var n = parseInt(b.getAttribute('data-mzd-start'), 10);
+                if (n === 0 && <?php echo $draft ? 'true' : 'false'; ?> && !confirm('Собрать черновик заново? Текущий черновик будет заменён.')) return;
+                busy = true;
+                Array.prototype.forEach.call(box.querySelectorAll('[data-mzd-start]'), function (x) { x.disabled = true; });
+                run(n);
+            });
+        });
+    })();
+    </script>
+    <?php endif; ?>
 </div>
 
 <div class="panel">

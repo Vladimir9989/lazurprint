@@ -19,7 +19,11 @@ if ($what === 'zip') {
     redirect('magazine.php?id=' . urlencode($id));
 }
 
-if ($what === 'answers') {
+if ($what === 'draft') {
+    $file = $dir . '/draft.json';
+    $type = 'application/json; charset=utf-8';
+    $name = 'draft-' . $id . '.json';
+} elseif ($what === 'answers') {
     $file = $dir . '/answers.doc';
     $type = 'application/msword';
     $name = 'zhurnal-' . $id . '.doc';

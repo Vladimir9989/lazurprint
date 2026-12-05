@@ -158,7 +158,7 @@
 | **Сообщение в семейный чат** | экран пожеланий | текст просьбы о пожеланиях |
 | **Свободный вопрос** | поле внизу панели | «Как лучше сфотографировать папу для обложки?», «Сколько стоит?» (про цены — только общие слова и ссылка) |
 
-**После заявки (в админке, у Владимира):** «Собрать черновик» — тексты всех рубрик в JSON по карте полос. Модель посильнее: Sonnet 5.5, один запрос на журнал.
+**После заявки (в админке, у Владимира):** «Собрать черновик (ИИ)» — тексты всех рубрик сразу в формате данных шаблона (как `sample-hero.json`). **Сделано локально 12-06:** `admin/src/magazine-draft.php` (инструкция `MZD_PROMPT`, образец формы — `admin/src/magazine-draft-sample.json` = sample-hero.json без `_about`, при правке шаблона полос обновить копию), кнопка в карточке заявки (`admin/public/magazine-draft.php`, по частям 2–4 рубрики, номер на 32 — ~9 запросов Sonnet 5.5, ключ `magazine_api_key`, модель `magazine_draft_model`), CLI `admin/tools/magazine-draft.php <id> [--from N] | --list`. Результат — `draft.json` в папке заявки и в ZIP; сборка: `node tools/magazine-build.js <распакованный ZIP>/draft.json --pdf out.pdf` (фото `photos/<роль>/…` от папки JSON; пустые рубрики `{"empty":true}` и список `_check` сборщик печатает).
 
 ### 8.2 Правила для ИИ (подробно — `magazine/ai-helper-prompt.md`)
 
@@ -205,7 +205,7 @@
 | Обложка и полосы (шаблон) | `src/resources/magazine-pages.js` + `magazine-pages.css` (`.mzj-`) |
 | ИИ-помощник | `src/resources/magazine-ai.php` (сервер, инструкция `MZAI_PROMPT`) + `magazine-ai.js` (интерфейс, `window.MagazineAI`, подключается до `magazine-anketa.js`) + `src/styles/articles/_magazine-ai.scss` |
 | Приём заявки | `src/resources/magazine.php` (основа — `life-book.php`; папка `magazine_dir`, без ключа — `magazine` рядом с `life_book_dir`, на хостинге `/home/c112136/lazurprint.ru/magazine`) — **готов 12-05**. Согласие — `src/soglasie-zhurnal.html` (noindex, вне sitemap; редакция 2026-12-05 = `version` в `magazine.php`) |
-| Админка «Именные журналы» | `admin/public/magazines.php`, `magazine.php`, `magazine-file.php`, `admin/src/magazines.php` (функции `mzn_`; PHP 7.3) — **готово 12-05**, доступ пока только admin (менеджерам — на этапе 8). Дальше: «Собрать черновик (ИИ)», «Макет по ссылке» |
+| Админка «Именные журналы» | `admin/public/magazines.php`, `magazine.php`, `magazine-file.php`, `admin/src/magazines.php` (функции `mzn_`; PHP 7.3) — **готово 12-05**, доступ пока только admin (менеджерам — на этапе 8). «Собрать черновик (ИИ)» — `magazine-draft.php` (раздел 8.1), сделан локально 12-06. Дальше: «Макет по ссылке» |
 | Хранение в браузере | `localStorage` `lazurMagazine`, IndexedDB `lazurMagazine` |
 
 **Локально:** PHP 8.2 стоит с 12-05 (winget `PHP.PHP.NTS.8.2`, `php` в PATH, php.ini с mbstring/openssl/zip/gd/curl/pdo_mysql). Для проверки PHP — временный `php -S` на свободном порту с заглушкой PHPMailer (письмо в файл) и поддельным `mail-config.php` во временной папке; MySQL нет, админку проверять с заглушкой `bootstrap.php`.

@@ -9,7 +9,8 @@
  *   node tools/magazine-build.js [данные.json] --anketa                   — миниатюры полос по рубрикам для анкеты
  *                                                                          (src/images/img/magazine/anketa/<рубрика>.webp, номер на 32)
  *
- * Данные по умолчанию — tools/magazine/sample-hero.json (папа); ещё sample-mama / sample-babushka / sample-dedushka.json. Пути к фото — от src/.
+ * Данные по умолчанию — tools/magazine/sample-hero.json (папа); ещё sample-mama / sample-babushka / sample-dedushka.json. Пути к фото — от src/;
+ * у черновика из админки (draft.json в распакованном ZIP заявки) пути photos/<роль>/<файл> — от папки с JSON.
  * Порядок полос — карта номера pageMaps[d.pages || 16] из src/resources/magazine-data.json.
  * --pages 16|24|32 — объём номера (иначе d.pages или 16). Готовы номера на 16 и 24 полосы; рубрики 32
  * (stories, friends, photos2, crossword, пожелания на 3 полосы) — пока нет, сборка предупредит и пропустит.
@@ -20,7 +21,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { pathToFileURL } = require('url');
+const { pathToFileURL, fileURLToPath } = require('url');
 const MP = require('../src/resources/magazine-pages.js');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -169,7 +170,7 @@ async function photosToJpeg(d, tmp) {
     // исходник ChatGPT в полном размере: папа — out/imennoy-zhurnal/mz-*.png, герои — out/imennoy-zhurnal-geroi/<герой>-*.png
     const png = path.basename(rel).replace(/\.\w+$/, '.png');
     const orig = [path.join(origDir, png), path.join(origDir + '-geroi', png.replace(/^mz-/, ''))].find((f) => fs.existsSync(f));
-    const src = orig || path.join(SRC, rel);
+    const src = orig || (rel.startsWith('file:') ? fileURLToPath(rel) : path.join(SRC, rel));
     if (!fs.existsSync(src)) { console.warn(`[предупр.] нет фото: ${rel}`); continue; }
     const dst = path.join(tmp, `photo-${++i}.jpg`);
     await sharp(src).flatten({ background: '#ffffff' }).jpeg({ quality: 92, chromaSubsampling: '4:4:4' }).toFile(dst);
@@ -264,13 +265,40 @@ async function buildAnketa(d) {
   }
 }
 
+/**
+ * Черновик из админки (draft.json, «Собрать черновик (ИИ)»): фото клиента — пути photos/<роль>/<файл>
+ * от папки с JSON (распакованный ZIP «Всё для вёрстки»). Переводим их в file:// — шаблон и печать найдут.
+ */
+function clientPhotos(d, dir) {
+  const swap = (v) => {
+    if (typeof v === 'string' && /^photos\//.test(v)) {
+      const f = path.join(dir, v);
+      if (fs.existsSync(f)) return pathToFileURL(f).href;
+      console.warn(`[предупр.] нет фото клиента: ${v}`);
+      return v;
+    }
+    if (Array.isArray(v)) return v.map(swap);
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, swap(x)]));
+    return v;
+  };
+  return swap(d);
+}
+
+/** Рубрики, для которых ИИ не нашёл материала ({"empty": true}) — их надо дописать руками или заменить. */
+function emptyWarn(d) {
+  const empty = Object.keys(d).filter((k) => d[k] && typeof d[k] === 'object' && d[k].empty === true);
+  if (empty.length) console.warn(`[предупр.] нет материала (empty): ${empty.join(', ')} — дописать или заменить рубрику`);
+  if (Array.isArray(d._check) && d._check.length) console.log(`Проверить у клиента (${d._check.length}):\n  ` + d._check.join('\n  '));
+}
+
 async function main() {
   const argv = process.argv.slice(2);
   const val = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
   const flags = new Set(['--pdf', '--preview', '--pages']);
   const dataFile = argv.find((a, i) => a.endsWith('.json') && !flags.has(argv[i - 1])) || path.join(__dirname, 'magazine', 'sample-hero.json');
-  const d = JSON.parse(fs.readFileSync(dataFile, 'utf8'));
+  const d = clientPhotos(JSON.parse(fs.readFileSync(dataFile, 'utf8')), path.dirname(path.resolve(dataFile)));
   if (val('--pages')) d.pages = Number(val('--pages'));
+  emptyWarn(d);
   let did = false;
   if (val('--pdf')) { await buildPdf(d, path.resolve(val('--pdf')), argv.includes('--cmyk')); did = true; }
   if (val('--preview')) { buildPreview(d, path.resolve(val('--preview'))); did = true; }
