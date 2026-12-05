@@ -353,7 +353,7 @@ if ($action === 'start') {
             'contactWayLabel' => $contactWays[$contactWay],
         ),
         // Факт согласия: когда дано и на какую редакцию soglasie-zhurnal.html (дата редакции в документе)
-        'consent' => array('at' => date('c'), 'version' => '2026-12-05', 'doc' => 'soglasie-zhurnal.html'),
+        'consent' => array('at' => date('c'), 'version' => '2026-12-05.2', 'doc' => 'soglasie-zhurnal.html'),
         'showAsExample' => !empty($c['showAsExample']),
         'order' => array(
             'pages' => (int)$volume['pages'],

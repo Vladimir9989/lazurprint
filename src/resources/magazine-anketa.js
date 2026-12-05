@@ -3,7 +3,8 @@
 // фото — в IndexedDB (база lazurMagazine, уменьшенные JPEG). На сервер всё уходит только по кнопке «Отправить»
 // (magazine.php: start → фото по одному → finish).
 // Экраны: старт → карта журнала → рубрика (2–7 вопросов на экране) → фото по ролям → обложка (живое превью
-// шаблоном MagazinePages.cover — тот же, что в печати) → объём и получение → отправка. Помощник «Редактор» — этап 5.
+// шаблоном MagazinePages.cover — тот же, что в печати) → объём и получение → отправка. Помощник «Редактор» —
+// magazine-ai.js (window.MagazineAI, подключается раньше), сюда он встраивается через AI.tools() и др.
 (function () {
     var app = document.getElementById('mza-app');
     if (!app) return;
@@ -17,6 +18,7 @@
     var saveTimer = null;
     var PHOTOS = []; // кэш фото из IndexedDB: { id, role, order, blob, w, h, srcMax, small, caption }
     var objectUrls = [];
+    var AI = null; // «Редактор журнала» (magazine-ai.js); нет файла — анкета работает без него
 
     // ---------- хранилище ----------
     function defaultState() {
@@ -26,7 +28,7 @@
             coverStyle: 'gloss', coverPhotoId: '', photoLater: {}, updatedAt: 0,
             order: { pages: 0, copies: 1, urgent: null, delivery: '', cdekCity: '', cdekPoint: '', upsells: [], comment: '' },
             contacts: { name: '', phone: '', email: '', contactWay: 'any', showAsExample: false, consent: false },
-            sentAt: 0
+            sentAt: 0, aiSid: '', aiOk: false
         };
     }
 
@@ -592,7 +594,8 @@
             deadlines() ? el('p', { class: 'mza-deadline' + (deadlines().late ? ' is-late' : ''), text: deadlineText() }) : null,
             missing.length ? el('div', { class: 'mza-missing' }, [
                 el('p', { class: 'mza-missing__title', text: 'Чего не хватает редактору' }),
-                el('ul', {}, missing)
+                el('ul', {}, missing),
+                AI ? AI.gapsTools() : null
             ]) : el('p', { class: 'mza-ok', text: 'Во всех рубриках есть ответы и фото. Можно дописать подробности или скачать копию.' }),
             mapExtras(),
             el('h2', { class: 'mza-h2', text: 'Рубрики' }),
@@ -668,6 +671,7 @@
                 ]) : null
             ]),
             qBox,
+            AI ? AI.rubricTools(r.slot) : null,
             r.photoRoles.length ? el('div', { class: 'mza-rubric__photos' }, [
                 el('h2', { class: 'mza-h2', text: 'Фото для этой рубрики' })
             ].concat(r.photoRoles.map(function (id) { return rolePanel(byId(photoRoles(), id)); }))) : null,
@@ -729,7 +733,8 @@
             ]),
             q.hint ? el('p', { class: 'mza-hint', text: sub(q.hint) }) : null,
             control,
-            ex ? el('p', { class: 'mza-example' }, [el('span', { class: 'mza-example__label', text: 'Например: ' }), ex]) : null
+            ex ? el('p', { class: 'mza-example' }, [el('span', { class: 'mza-example__label', text: 'Например: ' }), ex]) : null,
+            AI && control.tagName !== 'DIV' ? AI.tools(qid, control) : null
         ]);
         return card;
     }
@@ -801,6 +806,10 @@
             })
         ]));
         box.appendChild(chatBox);
+        if (AI) {
+            var dl = deadlines();
+            box.appendChild(AI.chatTools(chatOut, chatBox, dl && !dl.late && !dl.past ? fmtDate(dl.fill) : ''));
+        }
         return box;
     }
 
@@ -1236,13 +1245,20 @@
         }
         drawStyles();
 
+        var aiTools = [];
         function bound(qid, tag, attrs) {
             var a = { class: 'mza-input' + (tag === 'textarea' ? ' mza-textarea' : '') };
             for (var k in attrs) a[k] = attrs[k];
             var n = el(tag, a);
             n.value = state.answers[qid] || '';
             n.addEventListener('input', function () { state.answers[qid] = n.value; saveSoon(); preview.redraw(); });
+            aiTools.push(AI ? AI.tools(qid, n) : null);
             return n;
+        }
+        function withAi(f) {
+            var t = aiTools.shift();
+            if (t) f.appendChild(t);
+            return f;
         }
         var q37 = DATA.questions.m37;
         var q38 = DATA.questions.m38;
@@ -1258,11 +1274,11 @@
                     el('h2', { class: 'mza-h2', text: 'Стиль' }),
                     styles,
                     el('h2', { class: 'mza-h2', text: 'Надписи' }),
-                    field('Подзаголовок под названием', bound('m37', 'input', { type: 'text', maxlength: '60', placeholder: 'Например: ' + (example(q37).split(',')[0] || '«Наш папа»') })),
-                    field('Штамп: звание или главное достижение', bound('m46', 'input', { type: 'text', maxlength: '20', placeholder: 'Например: ' + (example(DATA.questions.m46).split(',')[0] || '«Шофёр 1-го класса»') }),
-                        'До 20 знаков. Пусто — обложка без штампа.'),
-                    field('Анонсы — каждый с новой строки', bound('m38', 'textarea', { rows: '4', maxlength: '600', placeholder: 'Как поймать щуку на 6 кг — и не упасть в воду\n32 года в одном цехе — секреты мастера' }),
-                        'Можно «Заголовок — пояснение». Пусто — редактор напишет анонсы сам по вашим ответам.'),
+                    withAi(field('Подзаголовок под названием', bound('m37', 'input', { type: 'text', maxlength: '60', placeholder: 'Например: ' + (example(q37).split(',')[0] || '«Наш папа»') }))),
+                    withAi(field('Штамп: звание или главное достижение', bound('m46', 'input', { type: 'text', maxlength: '20', placeholder: 'Например: ' + (example(DATA.questions.m46).split(',')[0] || '«Шофёр 1-го класса»') }),
+                        'До 20 знаков. Пусто — обложка без штампа.')),
+                    withAi(field('Анонсы — каждый с новой строки', bound('m38', 'textarea', { rows: '4', maxlength: '600', placeholder: 'Как поймать щуку на 6 кг — и не упасть в воду\n32 года в одном цехе — секреты мастера' }),
+                        'Можно «Заголовок — пояснение». Пусто — редактор напишет анонсы сам по вашим ответам.')),
                     state.coverStyle === 'business' ? el('p', { class: 'mza-note', text: 'Цифры на деловой обложке берутся из рубрики «В цифрах».' }) : null,
                     el('h2', { class: 'mza-h2', text: 'Фото' }),
                     rolePanel(byId(DATA.photoRoles, 'cover'), function () { preview.redraw(); })
@@ -1701,7 +1717,7 @@
                     el('span', null, [
                         'Я даю ',
                         el('a', { href: 'soglasie-zhurnal.html', target: '_blank', rel: 'noopener', text: 'согласие на обработку персональных данных' }),
-                        ' — моих контактов, ответов и фотографий, включая сведения о герое журнала и других людях, — для подготовки и печати журнала. Подтверждаю, что вправе передать эти сведения и фото. Материалы видят только сотрудники типографии; через 90 дней после выдачи заказа они удаляются. *'
+                        ' — моих контактов, ответов и фотографий, включая сведения о герое журнала и других людях, — для подготовки и печати журнала, в том числе с помощью ИИ-сервиса (п. 3.1 согласия). Подтверждаю, что вправе передать эти сведения и фото. Через 90 дней после выдачи заказа материалы удаляются. *'
                     ])
                 ]),
                 el('label', { class: 'mza-check' }, [
@@ -1805,6 +1821,59 @@
         photosClear().then(screenStart);
     }
 
+    // ---------- «Редактор журнала» (ИИ): что ему видно ----------
+    // Карточка героя, текущая рубрика и вопрос, все заполненные ответы (сначала — текущей рубрики), роли и подписи фото.
+    // Контакты, заказ и сами фото не уходят. Сервер обрезает ответы до 600 знаков, всего до 6 000.
+    function aiContext(focusQid) {
+        var list = rubrics();
+        var cur = null;
+        list.forEach(function (r) { if (!cur && focusQid && r.qids.indexOf(focusQid) >= 0) cur = r; });
+        var ordered = cur ? [cur].concat(list.filter(function (r) { return r !== cur; })) : list;
+        var answers = [];
+        var seen = {};
+        ordered.forEach(function (r) {
+            r.qids.forEach(function (qid) {
+                var q = DATA.questions[qid];
+                if (seen[qid] || !q || q.type === 'wishes' || q.type === 'link' || !isAnswered(qid)) return;
+                seen[qid] = 1;
+                answers.push({ r: rubricTitle(r), q: sub(q.text), a: state.answers[qid] });
+            });
+        });
+        // поля обложки (m37, m38, m46) не входят в рубрики анкеты, но тоже материал
+        ['m37', 'm38', 'm46'].forEach(function (qid) {
+            if (!seen[qid] && isAnswered(qid)) answers.push({ r: 'Обложка', q: sub(DATA.questions[qid].text), a: state.answers[qid] });
+        });
+        var photos = photoRoles().map(function (role) {
+            var ps = rolePhotos(role.id);
+            if (!ps.length) return '';
+            var caps = ps.map(function (p) { return p.caption; }).filter(Boolean).slice(0, 5);
+            return role.title + ': ' + ps.length + (caps.length ? ' («' + caps.join('», «') + '»)' : '');
+        }).filter(Boolean).join('; ');
+        return {
+            hero: { theme: sub(coverTitleFor(theme())), name: state.heroName.trim(), gender: heroGender(), age: heroAge() || 0, giver: state.giverRole, city: state.city },
+            rubric: cur ? rubricTitle(cur) : '',
+            answers: answers,
+            photos: photos,
+            wishes: state.wishes.filter(function (w) { return (w.text || '').trim(); }).length
+        };
+    }
+
+    function initAI() {
+        if (typeof window.MagazineAI !== 'function' || !window.fetch) return;
+        try {
+            AI = window.MagazineAI({
+                el: el,
+                btn: btn,
+                state: function () { return state; },
+                save: saveNow,
+                context: aiContext,
+                question: function (qid) { return DATA.questions[qid]; },
+                qText: function (qid) { return DATA.questions[qid] ? sub(DATA.questions[qid].text) : ''; }
+            });
+            AI.panel();
+        } catch (e) { AI = null; }
+    }
+
     // ---------- запуск ----------
     window.addEventListener('pagehide', function () { if (state) saveNow(); });
 
@@ -1818,6 +1887,7 @@
             storageOk = checkStorage();
             state = loadState();
             applyHeroParam();
+            initAI();
             return refreshPhotos().catch(function () { return []; });
         })
         .then(function () {
