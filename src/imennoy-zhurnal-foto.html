@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Личная страница заявки (ссылка с ключом после #): всегда noindex и вне sitemap.
+         Счётчиков нет намеренно — вебвизор не должен записывать ссылку с ключом. ТЗ — docs/magazine-spec.md, раздел 6 -->
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>Догрузить фото для журнала | Типография «Лазурь»</title>
+    <meta name="description" content="Догрузка фотографий к отправленной анкете именного журнала.">
+    <link rel="canonical" href="https://lazurprint.ru/imennoy-zhurnal-foto.html">
+    <link rel="stylesheet" href="main.css">
+    <link rel="icon" href="images/img/favicon.ico">
+    <script defer src="magazine-foto.js"></script>
+    <script defer src="app.js"></script>
+</head>
+
+<body>
+    @@include('html/header.html', {})
+    <main class="mza-page">
+        <div class="mza-wrap">
+            <div class="mza-app" id="mzf-app">
+                <noscript>
+                    <p class="mza-error">Для загрузки фото нужен включённый JavaScript. Включите его в настройках браузера или позвоните нам.</p>
+                </noscript>
+                <p class="mza-lead">Открываем заявку…</p>
+            </div>
+        </div>
+    </main>
+    @@include('html/footer.html', {})
+</body>
+
+</html>

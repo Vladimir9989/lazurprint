@@ -2,7 +2,9 @@
 
 // Приём заявок «Именной журнал» (imennoy-zhurnal-anketa.html → magazine-anketa.js). ТЗ — docs/magazine-spec.md, этап 6.
 // По шагам, как life-book.php: action=start (анкета, заказ, контакты, пропуск формы) → action=photo (по одному фото
-// с ролью) → action=finish (answers.doc + письмо). Ответ — всегда JSON: {"ok":true,...} или {"ok":false,"error":"…"}.
+// с ролью) → action=finish (answers.doc + письмо; ключ more_key и письмо заказчику со ссылкой для догрузки фото).
+// Догрузка фото после отправки — more_info / more_photo / more_done со страницы imennoy-zhurnal-foto.html (magazine-foto.js).
+// Ответ — всегда JSON: {"ok":true,...} или {"ok":false,"error":"…"}.
 // Заявки лежат вне веб-корня: magazine_dir из mail-config.php, а если ключа нет — папка magazine рядом с life_book_dir
 // (на хостинге /home/c112136/lazurprint.ru/magazine). Структура папки заявки:
 //   meta.json (контакты, заказ, цена, статус загрузки, хэш токена), anketa.json (ответы по id — для черновика),
@@ -139,7 +141,193 @@ function mz_rate($record)
     return count($times);
 }
 
+// Сохраняет загруженное фото ($_FILES['photo']) в заявку. $maxTotal — предел фото в заявке, $extra — поля записи
+// (например, отметка догрузки). Возвращает текст ошибки или '' при успехе.
+function mz_save_photo($dir, $data, $maxTotal, $extra)
+{
+    if (empty($_FILES['photo']) || $_FILES['photo']['error'] !== UPLOAD_ERR_OK) {
+        return 'Фото не получено. Повторите.';
+    }
+    $tmp = $_FILES['photo']['tmp_name'];
+    if (!is_uploaded_file($tmp) || filesize($tmp) > 15 * 1024 * 1024) {
+        return 'Файл слишком большой.';
+    }
+    $info = @getimagesize($tmp);
+    if (!$info || ($info[2] !== IMAGETYPE_JPEG && $info[2] !== IMAGETYPE_PNG)) {
+        return 'Подходят только фотографии JPEG и PNG.';
+    }
+    $ext = $info[2] === IMAGETYPE_PNG ? 'png' : 'jpg';
+    $role = mz_field('role');
+    if (!in_array($role, mz_ids($data['photoRoles']), true)) {
+        $role = 'family';
+    }
+    $rec = array_merge(array(
+        'file' => '',
+        'role' => $role,
+        'caption' => mz_cut(mz_field('caption'), 200),
+        'cover' => mz_field('cover') === '1',
+        'w' => (int)$info[0],
+        'h' => (int)$info[1],
+    ), $extra);
+
+    $result = null;
+    $meta = mz_update_meta($dir, function ($m) use ($maxTotal, $tmp, $ext, $rec, $dir, &$result) {
+        if ($m['photos_received'] >= $maxTotal) {
+            $result = 'limit';
+            return $m;
+        }
+        $n = $m['photos_received'] + 1;
+        $rec['file'] = sprintf('%02d.%s', $n, $ext);
+        if (!move_uploaded_file($tmp, $dir . '/photos/' . $rec['file'])) {
+            $result = 'move';
+            return $m;
+        }
+        $list = json_decode(file_get_contents($dir . '/photos.json'), true);
+        $list = is_array($list) ? $list : array();
+        $list[] = $rec;
+        file_put_contents($dir . '/photos.json', mz_json($list));
+        $m['photos_received'] = $n;
+        $result = 'ok';
+        return $m;
+    });
+    if ($meta === null || $result !== 'ok') {
+        return $result === 'limit' ? 'Слишком много фотографий.' : 'Не удалось сохранить фото. Повторите.';
+    }
+    return '';
+}
+
+// Письмо через PHPMailer 6 (как в life-book.php): настроенный отправитель, адресата добавляет вызывающий
+function mz_mailer($config)
+{
+    require_once(__DIR__ . '/phpmailer/Exception.php');
+    require_once(__DIR__ . '/phpmailer/PHPMailer.php');
+    require_once(__DIR__ . '/phpmailer/SMTP.php');
+    $mail = new \PHPMailer\PHPMailer\PHPMailer();
+    $mail->CharSet = 'utf-8';
+    $mail->isSMTP();
+    $mail->Host = 'mail.netangels.ru';
+    $mail->SMTPAuth = true;
+    $mail->Username = $config['smtp_user'];
+    $mail->Password = $config['smtp_password'];
+    $mail->SMTPSecure = 'ssl';
+    $mail->Port = 2525;
+    $mail->setFrom('noreply@info.lazurprint.ru', 'Типография «Лазурь»');
+    $mail->isHTML(true);
+    return $mail;
+}
+
+// Журналы ведёт Владимир (решение 2026-12-05, ТЗ раздел 12)
+define('MZ_OWNER_EMAIL', 'agapovladimir89@gmail.com');
+
+// Ссылка для догрузки фото: ключ после #, чтобы он не попадал в логи сервера и Referer
+function mz_more_link($id, $key)
+{
+    return 'https://lazurprint.ru/imennoy-zhurnal-foto.html#' . $id . '.' . $key;
+}
+
 $action = mz_field('action');
+
+// ---------------------------------------------------------------- догрузка фото по ссылке (more_info / more_photo / more_done)
+// Ключ more_key выдаётся в finish (и в админке для старых заявок). Ссылка работает, пока заявка отправлена
+// и не закрыта (статус в админке не «Напечатан», «Выдан», «Отказ»). Всего фото в заявке — до photosMax + 20.
+if ($action === 'more_info' || $action === 'more_photo' || $action === 'more_done') {
+    $id = mz_field('id');
+    $key = mz_field('key');
+    if (!mz_valid_id($id) || !preg_match('/^[a-f0-9]{32}$/', $key)) {
+        mz_fail('Ссылка неверная. Скопируйте её из письма целиком или позвоните нам.');
+    }
+    $dir = $baseDir . '/' . $id;
+    $meta = is_file($dir . '/meta.json') ? json_decode(file_get_contents($dir . '/meta.json'), true) : null;
+    if (!is_array($meta) || empty($meta['more_key']) || !hash_equals($meta['more_key'], $key)) {
+        mz_fail('Ссылка неверная. Скопируйте её из письма целиком или позвоните нам.');
+    }
+    $adminState = is_file($dir . '/admin.json') ? json_decode(file_get_contents($dir . '/admin.json'), true) : null;
+    $closed = is_array($adminState) && isset($adminState['status']) && in_array($adminState['status'], array('printed', 'done', 'rejected'), true);
+    if ($meta['status'] !== 'sent' || $closed) {
+        mz_fail('Заявка уже закрыта — догрузить фото нельзя. Если нужно, позвоните нам.');
+    }
+    $maxTotal = (int)$limits['photosMax'] + 20;
+    $photos = json_decode(file_get_contents($dir . '/photos.json'), true);
+    $photos = is_array($photos) ? $photos : array();
+
+    if ($action === 'more_info') {
+        $counts = array();
+        foreach ($data['photoRoles'] as $r) {
+            $counts[$r['id']] = 0;
+        }
+        foreach ($photos as $p) {
+            if (isset($counts[$p['role']])) {
+                $counts[$p['role']]++;
+            }
+        }
+        $anketa = json_decode(file_get_contents($dir . '/anketa.json'), true);
+        mz_out(array(
+            'ok' => true,
+            'heroName' => $meta['heroName'],
+            'counts' => $counts,
+            'later' => is_array($anketa) && isset($anketa['photoLater']) ? $anketa['photoLater'] : array(),
+            'left' => max(0, $maxTotal - (int)$meta['photos_received']),
+        ));
+    }
+
+    if ($action === 'more_photo') {
+        $err = mz_save_photo($dir, $data, $maxTotal, array('added' => date('c')));
+        if ($err !== '') {
+            mz_fail($err);
+        }
+        mz_out(array('ok' => true));
+    }
+
+    // more_done: письмо Владимиру о догрузке (сколько фото с отметкой added пришло после прошлого письма)
+    $since = isset($meta['more_notified']) ? $meta['more_notified'] : '';
+    $fresh = array();
+    foreach ($photos as $p) {
+        if (!empty($p['added']) && $p['added'] > $since) {
+            $fresh[] = $p;
+        }
+    }
+    if (!$fresh) {
+        mz_out(array('ok' => true));
+    }
+    $byRole = array();
+    foreach ($data['photoRoles'] as $r) {
+        $n = 0;
+        foreach ($fresh as $p) {
+            if ($p['role'] === $r['id']) {
+                $n++;
+            }
+        }
+        if ($n) {
+            $byRole[] = $r['title'] . ': ' . $n;
+        }
+    }
+    $h = function ($s) {
+        return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
+    };
+    $adminLink = 'https://lazurprint.ru/admin/public/magazine.php?id=' . urlencode($id);
+    $mail = mz_mailer($config);
+    $mail->addAddress(MZ_OWNER_EMAIL);
+    $mail->Subject = 'Именной журнал: догружены фото — ' . $meta['heroName'] . ' (' . count($fresh) . ')';
+    $mail->Body = 'Заказчик ' . $h($meta['contacts']['name']) . ' догрузил(а) фото для журнала «' . $h($meta['heroName']) . '»: '
+        . count($fresh) . ' шт.<br>' . $h(implode('; ', $byRole))
+        . '<br>Всего фото в заявке: ' . count($photos)
+        . '<br><br>Заявка в админке: <a href="' . $h($adminLink) . '">' . $h($adminLink) . '</a>'
+        . '<br>Если черновик текстов уже собран, подписи новых фото в нём не учтены.';
+    $mail->AltBody = '';
+    if (!$mail->send()) {
+        error_log('magazine.php: письмо о догрузке не отправлено: ' . $mail->ErrorInfo);
+        mz_out(array('ok' => true)); // фото уже сохранены; письмо уйдёт со следующей догрузкой
+    }
+    $last = '';
+    foreach ($fresh as $p) {
+        $last = $p['added'] > $last ? $p['added'] : $last;
+    }
+    mz_update_meta($dir, function ($m) use ($last) {
+        $m['more_notified'] = $last;
+        return $m;
+    });
+    mz_out(array('ok' => true));
+}
 
 // ---------------------------------------------------------------- start
 if ($action === 'start') {
@@ -402,48 +590,9 @@ if (!is_array($meta) || $meta['status'] !== 'uploading' || !hash_equals($meta['t
 
 // ---------------------------------------------------------------- photo
 if ($action === 'photo') {
-    if (empty($_FILES['photo']) || $_FILES['photo']['error'] !== UPLOAD_ERR_OK) {
-        mz_fail('Фото не получено. Повторите.');
-    }
-    $tmp = $_FILES['photo']['tmp_name'];
-    if (!is_uploaded_file($tmp) || filesize($tmp) > 15 * 1024 * 1024) {
-        mz_fail('Файл слишком большой.');
-    }
-    $info = @getimagesize($tmp);
-    if (!$info || ($info[2] !== IMAGETYPE_JPEG && $info[2] !== IMAGETYPE_PNG)) {
-        mz_fail('Подходят только фотографии JPEG и PNG.');
-    }
-    $ext = $info[2] === IMAGETYPE_PNG ? 'png' : 'jpg';
-    $role = mz_field('role');
-    if (!in_array($role, mz_ids($data['photoRoles']), true)) {
-        $role = 'family';
-    }
-    $caption = mz_cut(mz_field('caption'), 200);
-    $isCover = mz_field('cover') === '1';
-    $size = array((int)$info[0], (int)$info[1]);
-
-    $result = null;
-    $meta2 = mz_update_meta($dir, function ($m) use ($limits, $tmp, $ext, $role, $caption, $isCover, $size, $dir, &$result) {
-        if ($m['photos_received'] >= (int)$limits['photosMax']) {
-            $result = 'limit';
-            return $m;
-        }
-        $n = $m['photos_received'] + 1;
-        $file = sprintf('%02d.%s', $n, $ext);
-        if (!move_uploaded_file($tmp, $dir . '/photos/' . $file)) {
-            $result = 'move';
-            return $m;
-        }
-        $list = json_decode(file_get_contents($dir . '/photos.json'), true);
-        $list = is_array($list) ? $list : array();
-        $list[] = array('file' => $file, 'role' => $role, 'caption' => $caption, 'cover' => $isCover, 'w' => $size[0], 'h' => $size[1]);
-        file_put_contents($dir . '/photos.json', mz_json($list));
-        $m['photos_received'] = $n;
-        $result = 'ok';
-        return $m;
-    });
-    if ($meta2 === null || $result !== 'ok') {
-        mz_fail($result === 'limit' ? 'Слишком много фотографий.' : 'Не удалось сохранить фото. Повторите.');
+    $err = mz_save_photo($dir, $data, (int)$limits['photosMax'], array());
+    if ($err !== '') {
+        mz_fail($err);
     }
     mz_out(array('ok' => true));
 }
@@ -534,23 +683,18 @@ foreach ($sections as $s) {
 $doc .= '</body></html>';
 file_put_contents($dir . '/answers.doc', "\xEF\xBB\xBF" . $doc);
 
-// PHPMailer 6 напрямую (как в life-book.php)
-require_once(__DIR__ . '/phpmailer/Exception.php');
-require_once(__DIR__ . '/phpmailer/PHPMailer.php');
-require_once(__DIR__ . '/phpmailer/SMTP.php');
-$mail = new \PHPMailer\PHPMailer\PHPMailer();
-$mail->CharSet = 'utf-8';
-$mail->isSMTP();
-$mail->Host = 'mail.netangels.ru';
-$mail->SMTPAuth = true;
-$mail->Username = $config['smtp_user'];
-$mail->Password = $config['smtp_password'];
-$mail->SMTPSecure = 'ssl';
-$mail->Port = 2525;
-$mail->setFrom('noreply@info.lazurprint.ru');
-// Журналы ведёт Владимир (решение 2026-12-05, ТЗ раздел 12)
-$mail->addAddress('agapovladimir89@gmail.com');
-$mail->isHTML(true);
+// Ключ ссылки для догрузки фото: один на заявку, при повторном finish не меняется
+$moreKey = !empty($meta['more_key']) ? $meta['more_key'] : bin2hex(random_bytes(16));
+$moreLink = mz_more_link($id, $moreKey);
+if (empty($meta['more_key'])) {
+    mz_update_meta($dir, function ($m) use ($moreKey) {
+        $m['more_key'] = $moreKey;
+        return $m;
+    });
+}
+
+$mail = mz_mailer($config);
+$mail->addAddress(MZ_OWNER_EMAIL);
 
 $mail->Subject = 'Именной журнал: новая заявка — ' . $meta['heroName'];
 $adminLink = 'https://lazurprint.ru/admin/public/magazine.php?id=' . urlencode($id);
@@ -562,7 +706,8 @@ $mail->Body = 'Герой журнала: ' . $h($meta['heroName'])
     . '<br>' . $summary
     . 'Ответов: ' . (int)$meta['answers_count'] . ', пожеланий: ' . (int)$meta['wishes_count'] . ', фото: ' . (int)$meta['photos_received']
     . '<br><br>Заявка в админке: <a href="' . $h($adminLink) . '">' . $h($adminLink) . '</a>'
-    . '<br>Ответы приложены файлом (Word).';
+    . '<br>Ответы приложены файлом (Word).'
+    . '<br><br>Ссылка для догрузки фото (её получил заказчик): <a href="' . $h($moreLink) . '">' . $h($moreLink) . '</a>';
 $mail->AltBody = '';
 if ($meta['contacts']['email'] !== '') {
     $mail->addReplyTo($meta['contacts']['email'], $meta['contacts']['name']);
@@ -582,4 +727,25 @@ mz_update_meta($dir, function ($m) {
     return $m;
 });
 mz_rate(true);
-mz_out(array('ok' => true));
+
+// Письмо заказчику (если дал почту): заявка принята + ссылка для догрузки фото. Имя героя не в теме — сюрприз.
+// Не ушло — не страшно: ссылка есть на экране «Готово» и в админке.
+if ($meta['contacts']['email'] !== '') {
+    $client = mz_mailer($config);
+    $client->addAddress($meta['contacts']['email'], $meta['contacts']['name']);
+    $client->Subject = 'Типография «Лазурь»: анкета для журнала получена';
+    $client->Body = 'Здравствуйте, ' . $h($meta['contacts']['name']) . '!'
+        . '<br><br>Анкета для именного журнала «' . $h($meta['heroName']) . '» у редактора. Мы свяжемся с вами так, как вы попросили, '
+        . 'подтвердим объём, срок и цену, а макет пришлём на согласование.'
+        . '<br><br><b>Если нашли ещё фотографии</b> — догрузите их по ссылке, анкету заполнять заново не нужно:'
+        . '<br><a href="' . $h($moreLink) . '">' . $h($moreLink) . '</a>'
+        . '<br>Ссылка личная: по ней можно только добавить фото к вашей заявке.'
+        . '<br><br>На это письмо отвечать не нужно — оно отправлено автоматически. Вопросы — по телефону 8 800 707-95-40.'
+        . '<br><br>Типография «Лазурь»<br>lazurprint.ru';
+    $client->AltBody = "Здравствуйте!\n\nАнкета для именного журнала у редактора. Догрузить фотографии можно по ссылке:\n" . $moreLink
+        . "\n\nВопросы — по телефону 8 800 707-95-40.\nТипография «Лазурь», lazurprint.ru";
+    if (!$client->send()) {
+        error_log('magazine.php: письмо заказчику не отправлено: ' . $client->ErrorInfo);
+    }
+}
+mz_out(array('ok' => true, 'more' => $moreLink));

@@ -93,6 +93,37 @@ function mzn_set_admin($id, $status, $note, $user_name) {
     return $json !== false && file_put_contents($base . '/' . $id . '/admin.json', $json) !== false;
 }
 
+// Ссылка для догрузки фото заказчиком (страница сайта imennoy-zhurnal-foto.html, ключ после #). '' — ключа ещё нет
+function mzn_more_link($row) {
+    return !empty($row['more_key']) ? 'https://lazurprint.ru/imennoy-zhurnal-foto.html#' . $row['id'] . '.' . $row['more_key'] : '';
+}
+
+// Выдать ключ догрузки заявке, у которой его нет (отправлены до 2026-12-06). Пишет meta.json под блокировкой, как сайт.
+function mzn_make_more_key($id) {
+    $path = mzn_base_dir() . '/' . $id . '/meta.json';
+    if (!mzn_valid_id($id) || !is_file($path)) {
+        return false;
+    }
+    $fh = fopen($path, 'c+');
+    if (!$fh || !flock($fh, LOCK_EX)) {
+        return false;
+    }
+    $meta = json_decode(stream_get_contents($fh), true);
+    $ok = false;
+    if (is_array($meta)) {
+        if (empty($meta['more_key'])) {
+            $meta['more_key'] = bin2hex(random_bytes(16));
+            ftruncate($fh, 0);
+            rewind($fh);
+            fwrite($fh, json_encode($meta, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+        }
+        $ok = true;
+    }
+    flock($fh, LOCK_UN);
+    fclose($fh);
+    return $ok;
+}
+
 function mzn_photos($id) {
     $list = mzn_read_json(mzn_base_dir() . '/' . $id . '/photos.json');
     return $list ? $list : array();

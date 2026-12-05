@@ -17,6 +17,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit('Недостаточно прав');
     }
     csrf_check();
+    if (isset($_POST['make_more_key'])) {
+        if ($row['status'] === 'sent' && mzn_make_more_key($id)) {
+            flash('success', 'Ссылка для догрузки фото создана.');
+        } else {
+            flash('error', 'Не удалось создать ссылку.');
+        }
+        redirect('magazine.php?id=' . urlencode($id) . '#mz-more');
+    }
     $name = trim($user['first_name'] . ' ' . $user['last_name']);
     if (mzn_set_admin($id, isset($_POST['status']) ? (string) $_POST['status'] : '', trim((string) (isset($_POST['note']) ? $_POST['note'] : '')), $name)) {
         flash('success', 'Сохранено.');
@@ -97,6 +105,24 @@ flash_messages();
         <a class="btn btn--sm btn--secondary" href="<?php echo h($file_url); ?>&amp;f=zip">Всё для вёрстки (ZIP: фото по ролям + JSON)</a>
     </p>
 </div>
+
+<?php if ($row['status'] === 'sent'): $more_link = mzn_more_link($row); ?>
+<div class="panel" id="mz-more">
+    <h2>Догрузка фото заказчиком</h2>
+    <?php if ($more_link !== ''): ?>
+    <p class="dim">Личная ссылка заявки: по ней можно только добавить фото. Заказчик получил её на экране «Готово»<?php echo $row['contacts']['email'] !== '' ? ' и письмом' : ''; ?>.
+        Можно переслать в мессенджер. Работает, пока статус не «Напечатан», «Выдан» или «Отказ». О догрузке придёт письмо.</p>
+    <p style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input type="text" readonly value="<?php echo h($more_link); ?>" style="flex:1 1 420px;" onfocus="this.select()" id="mz-more-link">
+        <button type="button" class="btn btn--sm btn--secondary" onclick="var i=document.getElementById('mz-more-link');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(function(){},function(){document.execCommand('copy');});this.textContent='Скопировано';">Скопировать</button>
+    </p>
+    <?php elseif (!$is_viewer): ?>
+    <p class="dim">Заявка отправлена до появления догрузки — ссылки у неё нет.</p>
+    <form method="post"><?php echo csrf_field(); ?><input type="hidden" name="id" value="<?php echo h($id); ?>">
+        <button type="submit" name="make_more_key" value="1" class="btn btn--sm">Создать ссылку для догрузки фото</button></form>
+    <?php endif; ?>
+</div>
+<?php endif; ?>
 
 <?php
 $draft = mzd_get($id);
@@ -213,6 +239,7 @@ $labels = array('cover' => 'Обложка', 'reklama' => 'Реклама', 'rek
                 <img src="<?php echo h($file_url); ?>&amp;f=photo&amp;n=<?php echo h($p['file']); ?>" alt="" loading="lazy" style="width:100%; height:150px; object-fit:cover; border-radius:8px;">
             </a>
             <div style="font-size:13px;">
+                <?php echo !empty($p['added']) ? '<b style="color:#3E77FB;">догружено ' . h(date('d.m', strtotime($p['added']))) . '.</b> ' : ''; ?>
                 <?php echo !empty($p['cover']) ? '★ На обложку. ' : ''; ?><?php echo h($p['caption']); ?>
                 <?php if (isset($p['w'], $p['h'])): ?><span class="dim"><?php echo (int) $p['w']; ?>×<?php echo (int) $p['h']; ?></span><?php endif; ?>
                 <?php if ($small): ?><b style="color:#c8372d;">мало для печати</b><?php endif; ?>

@@ -28,7 +28,7 @@
             coverStyle: 'gloss', coverPhotoId: '', photoLater: {}, updatedAt: 0,
             order: { pages: 0, copies: 1, urgent: null, delivery: '', cdekCity: '', cdekPoint: '', upsells: [], comment: '' },
             contacts: { name: '', phone: '', email: '', contactWay: 'any', showAsExample: false, consent: false },
-            sentAt: 0, aiSid: '', aiOk: false
+            sentAt: 0, moreLink: '', aiSid: '', aiOk: false
         };
     }
 
@@ -612,9 +612,10 @@
             el('div', { class: 'mza-send' }, [
                 el('p', { class: 'mza-send__title', text: 'Когда ответы готовы' }),
                 el('p', { class: 'mza-note', text: state.sentAt
-                    ? 'Анкета отправлена ' + new Date(state.sentAt).toLocaleDateString('ru-RU') + '. Если что-то дописали — позвоните или напишите нам, не отправляйте её второй раз.'
+                    ? 'Анкета отправлена ' + new Date(state.sentAt).toLocaleDateString('ru-RU') + '. Если что-то дописали — позвоните или напишите нам, не отправляйте её второй раз.' + (state.moreLink ? ' Новые фото можно догрузить по ссылке.' : '')
                     : 'Выберите объём и способ получения и отправьте анкету с фото. Отправить можно и без части ответов и фото — редактор свяжется и уточнит.' }),
                 el('div', { class: 'mza-actions' }, [
+                    state.sentAt && state.moreLink ? el('a', { class: 'mza-btn mza-btn--primary', href: state.moreLink, target: '_blank', rel: 'noopener', text: 'Догрузить фото' }) : null,
                     btn(state.sentAt ? 'Отправить ещё раз' : 'Объём, получение и отправка →', state.sentAt ? 'mza-btn--ghost' : 'mza-btn--primary', function () { saveNow(); screenOrder(); }),
                     btn('Скачать копию ответов (Word)', 'mza-btn--ghost', downloadDoc)
                 ]),
@@ -1679,7 +1680,7 @@
             begin.then(function (r) { return r.ok ? runPhotos() : r; })
                 .then(function (r) { return r.ok ? finish() : r; })
                 .then(function (r) {
-                    if (r.ok) { state.sentAt = Date.now(); sendCtx = null; saveNow(); screenDone(); }
+                    if (r.ok) { state.sentAt = Date.now(); state.moreLink = r.more || ''; sendCtx = null; saveNow(); screenDone(); }
                     else fail(r.error || 'Не удалось отправить. Повторите попытку.', !!sendCtx);
                 });
         }
@@ -1737,6 +1738,17 @@
             el('p', { class: 'mza-kick', text: 'Готово' }),
             el('h1', { class: 'mza-h1', text: 'Спасибо! Анкета у редактора' }),
             el('p', { class: 'mza-lead', text: 'Мы получили ответы и фото. Свяжемся с вами так, как вы попросили, — подтвердим объём, срок и цену. Макет пришлём на согласование примерно через 3 рабочих дня.' }),
+            state.moreLink ? el('div', { class: 'mza-note' }, [
+                el('p', null, [el('b', { text: 'Нашли ещё фото?' }), ' Догрузите их по этой ссылке — анкету заполнять заново не нужно.' +
+                    (state.contacts.email.trim() ? ' Ссылку мы отправили и на почту.' : ' Сохраните её, например перешлите себе в мессенджер.')]),
+                el('p', null, [el('a', { href: state.moreLink, target: '_blank', rel: 'noopener', text: state.moreLink, style: 'word-break:break-all' })]),
+                btn('Скопировать ссылку', 'mza-btn--ghost mza-btn--small', function (e) {
+                    var b = e.currentTarget;
+                    var ok = function () { b.textContent = 'Скопировано'; };
+                    if (navigator.clipboard) navigator.clipboard.writeText(state.moreLink).then(ok, function () { window.prompt('Скопируйте ссылку:', state.moreLink); });
+                    else window.prompt('Скопируйте ссылку:', state.moreLink);
+                })
+            ]) : null,
             el('p', { class: 'mza-note', text: 'Ответы и фото пока остались на этом устройстве. Скачайте копию на память — после этого их можно удалить отсюда, особенно если компьютером пользуется герой журнала.' }),
             el('div', { class: 'mza-actions' }, [
                 btn('Скачать копию ответов (Word)', 'mza-btn--primary', downloadDoc),
