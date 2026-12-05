@@ -203,8 +203,45 @@ function mzai_parse($text)
     if ($a === false || $b === false || $b < $a) {
         return null;
     }
-    $j = json_decode(substr($text, $a, $b - $a + 1), true);
+    $raw = substr($text, $a, $b - $a + 1);
+    $j = json_decode($raw, true);
+    if (!is_array($j)) {
+        $j = json_decode(mzai_fix_newlines($raw), true); // письмо абзацами: модель ставит живые переносы внутри строки
+    }
     return is_array($j) ? $j : null;
+}
+
+// Живые переносы строк и табуляции ВНУТРИ JSON-строк заменяет на \n и \t (вне строк не трогает)
+function mzai_fix_newlines($s)
+{
+    $out = '';
+    $in = false;
+    $esc = false;
+    $len = strlen($s);
+    for ($i = 0; $i < $len; $i++) {
+        $ch = $s[$i];
+        if ($in) {
+            if ($esc) {
+                $esc = false;
+            } elseif ($ch === '\\') {
+                $esc = true;
+            } elseif ($ch === '"') {
+                $in = false;
+            } elseif ($ch === "\n") {
+                $out .= '\n';
+                continue;
+            } elseif ($ch === "\r") {
+                continue;
+            } elseif ($ch === "\t") {
+                $out .= '\t';
+                continue;
+            }
+        } elseif ($ch === '"') {
+            $in = true;
+        }
+        $out .= $ch;
+    }
+    return $out;
 }
 
 function mzai_s($v, $len)
