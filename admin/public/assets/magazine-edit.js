@@ -4,6 +4,8 @@
  * (тот же шаблон, что печать) в iframe только со стилями журнала: стили админки на вёрстку не влияют.
  * Переполнение — MagazinePages.findOverflow (та же проверка, что в tools/magazine-build.js).
  * Данные клиента вставляются только через textContent/value — без innerHTML.
+ * Замечания ИИ-проверки (п. 6, review.json): блок у рубрики, подсветка поля, «Применить исправление» —
+ * заменяет quote на fix в поле по пути (как mzr_replace_once в admin/src/magazine-review.php), сохраняет Владимир.
  */
 (function () {
     'use strict';
@@ -84,6 +86,33 @@
             if (!resolved[i] && checkKey(c) === key.replace(/\d+$/, '')) out.push(c);
         });
         return out;
+    }
+
+    // ---------- замечания ИИ-проверки ----------
+    var review = cfg.review && Array.isArray(cfg.review.issues) ? cfg.review : null;
+    function issueKey(it) { return cfg.coverKeys.indexOf(it.rubric) >= 0 ? 'cover' : it.rubric; }
+    function issuePath(it) {
+        var p = [it.rubric];
+        if (it.path !== '') String(it.path).split('.').forEach(function (s) { p.push(/^\d+$/.test(s) ? +s : s); });
+        return p;
+    }
+    function replaceOnce(s, from, to) {
+        var i = s.indexOf(from);
+        if (i < 0 || !from) return s;
+        var out = s.slice(0, i) + to + s.slice(i + from.length);
+        return to === '' ? out.replace(/ +([,.!?:;])/g, '$1').replace(/ {2,}/g, ' ').trim() : out;
+    }
+    // состояние замечания по текущему черновику: open — фрагмент на месте (или модель процитировала неточно —
+    // тогда без кнопки исправления), gone — текст уже изменён
+    function issueState(it) {
+        if (!it.found) return 'open';
+        var v = getAt(draft, issuePath(it));
+        return typeof v === 'string' && it.quote && v.indexOf(it.quote) >= 0 ? 'open' : 'gone';
+    }
+    function issuesFor(key) {
+        if (!review) return [];
+        return review.issues.map(function (it, i) { return { it: it, i: i }; })
+            .filter(function (x) { return !x.it.dismissed && issueKey(x.it) === key && issueState(x.it) === 'open'; });
     }
 
     // ---------- значения по пути ----------
@@ -189,6 +218,8 @@
             if (overflowByIdx[e.idx]) marks.appendChild(el('span', 'mze-m mze-m--ovf', 'не влезает'));
             var q = v !== undefined ? checksFor(e.key).length : 0;
             if (q) marks.appendChild(el('span', 'mze-m mze-m--q', '? ' + q));
+            var ai = v !== undefined ? issuesFor(e.key).length : 0;
+            if (ai) marks.appendChild(el('span', 'mze-m mze-m--ai', 'ИИ ' + ai));
             if (!marks.childNodes.length && overflowByIdx[e.idx] === 0) marks.appendChild(el('span', 'mze-m mze-m--ok', '✓'));
             b.appendChild(marks);
             b.addEventListener('click', function () { go(i); });
@@ -217,6 +248,7 @@
             qs.forEach(function (q) { qb.appendChild(el('div', null, q)); });
             formEl.appendChild(qb);
         }
+        renderIssues(key);
         if (v === undefined) {
             formEl.appendChild(el('p', 'dim', 'Этой рубрики нет в черновике. Соберите черновик заново (рубрики считаются по объёму заявки).'));
             return;
@@ -247,7 +279,61 @@
         var root = el('div', 'mze-fields');
         Object.keys(v).forEach(function (k) { renderValue(root, v[k], [key, k]); });
         formEl.appendChild(root);
+        markIssueFields(key);
         if (viewing) Array.prototype.forEach.call(formEl.querySelectorAll('input, textarea, select, button'), function (x) { x.disabled = true; });
+    }
+
+    function renderIssues(key) {
+        var list = issuesFor(key);
+        if (!list.length) return;
+        var box = el('div', 'mze-ai');
+        box.appendChild(el('b', null, 'ИИ-проверка нашла (' + list.length + '):'));
+        list.forEach(function (x) {
+            var it = x.it, row = el('div', 'mze-ai__row');
+            row.appendChild(el('span', 'mze-ai__type', cfg.reviewTypes[it.type] || it.type));
+            row.appendChild(el('span', null, ' «' + it.quote + '» — ' + it.problem));
+            if (it.fix !== null) row.appendChild(el('div', 'dim', it.fix === '' ? 'Исправление: убрать фрагмент' : 'Исправление: «' + it.fix + '»'));
+            var tools = el('div', 'mze-ai__tools');
+            var path = issuePath(it), cur = getAt(draft, path);
+            if (it.fix !== null && typeof cur === 'string') {
+                var next = replaceOnce(cur, it.quote, it.fix);
+                if (next !== cur && next.length <= 3000) {
+                    tools.appendChild(btn('Применить исправление', 'btn--sm', function () {
+                        setAt(path, replaceOnce(getAt(draft, path), it.quote, it.fix));
+                        renderForm();
+                        changed();
+                        renderList();
+                    }, 'Заменить фрагмент в поле; сохранить — кнопкой «Сохранить»'));
+                }
+            }
+            tools.appendChild(btn('Не ошибка', 'btn--secondary', function () { dismiss(x.i); }, 'Скрыть замечание'));
+            row.appendChild(tools);
+            box.appendChild(row);
+        });
+        formEl.appendChild(box);
+    }
+    function markIssueFields(key) {
+        var paths = issuesFor(key).map(function (x) { return JSON.stringify(issuePath(x.it)); });
+        Array.prototype.forEach.call(formEl.querySelectorAll('[data-path]'), function (inp) {
+            var f = inp.closest('.mze-field');
+            if (f) f.classList.toggle('is-ai', paths.indexOf(inp.getAttribute('data-path')) >= 0);
+        });
+    }
+    function dismiss(i) {
+        var fd = new FormData();
+        fd.append('csrf_token', cfg.csrf);
+        fd.append('id', cfg.id);
+        fd.append('action', 'dismiss');
+        fd.append('i', String(i));
+        fd.append('on', '1');
+        fetch('magazine-review.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+                if (!j.ok) { alert(j.error); return; }
+                review.issues[i].dismissed = true;
+                renderForm();
+                renderList();
+            }, function () { alert('Нет связи с сервером.'); });
     }
 
     function hidden(path) {

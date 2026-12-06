@@ -108,7 +108,26 @@ async function runCheck(idv, opts = {}) {
   for (const [k, list] of byRubric) list.slice(0, 2).forEach((t) => questions.push(k ? `${k}: ${t}` : t));
   const dropped = checks.length - questions.length;
 
-  if (has('--ai')) console.log('[предупр.] ИИ-проверка (--ai) — пункт 6 ТЗ, пока не сделана; пропускаю.');
+  if (has('--ai')) {
+    // ИИ-проверка (automation-spec п. 6) идёт на хостинге по серверному draft.json; результат виден и в карточке, и в редакторе
+    console.log('ИИ-проверка черновика на хостинге (до ~2 мин)…');
+    const r = spawnSync(process.execPath, ['admin-remote-exec.js', 'admin/tools/magazine-review.php', idv, '--json'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 });
+    const line = String(r.stdout || '').trim().split('\n').filter((l) => l.startsWith('{')).pop();
+    let res = null;
+    try { res = line ? JSON.parse(line) : null; } catch (e) { res = null; }
+    if (!res || !res.ok) {
+      todo.push('ИИ-проверка не прошла: ' + (res ? res.error : String(r.stderr || r.stdout || '').trim().slice(0, 300)));
+    } else {
+      const rv = res.review;
+      const open = rv.issues.filter((it) => !it.dismissed);
+      const localRev = raw._draft && raw._draft.rev ? raw._draft.rev : 0;
+      if (localRev !== rv.rev) console.log(`[предупр.] проверен серверный черновик (правка № ${rv.rev}), локальный — № ${localRev}: сначала push-draft или fetch --refresh.`);
+      console.log(`ИИ-проверка: замечаний ${open.length}, расход ${rv.cost}, ${Math.round(rv.ms / 1000)} с.`);
+      if (open.length) {
+        todo.push('ИИ-проверка (исправить в редакторе — кнопка «Применить исправление», или в draft.json):\n    ' + open.map((it) => `[${it.type}] стр. ${it.pages}, ${it.where}: «${it.quote}» — ${it.problem}` + (it.fix !== null ? ` → «${it.fix}»` : '')).join('\n    '));
+      }
+    }
+  }
 
   console.log(`\nЧерновик: ${Object.keys(raw).filter((k) => !k.startsWith('_')).length} рубрик, полос ${pages}, вопросов в _check ${checks.length}.`);
   if (todo.length) {

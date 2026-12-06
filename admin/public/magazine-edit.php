@@ -119,6 +119,9 @@ $cfg = array(
     'csrf' => csrf_token(),
     'siteCss' => '/magazine-pages.css?v=' . $asset_v('magazine-pages.css'),
     'edited' => isset($draft['_draft']['edited']) ? $draft['_draft']['edited'] : null,
+    'review' => mzr_get($id),          // замечания ИИ-проверки (п. 6): подсветка и «Применить исправление»
+    'reviewTypes' => MZR_TYPES,
+    'coverKeys' => mzf_cover_keys(),
 );
 
 render_header('Тексты: ' . $row['heroName'], $user, 'magazines');

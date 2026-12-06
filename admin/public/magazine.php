@@ -162,6 +162,10 @@ flash_messages();
     <?php else: ?>
     <p><b style="color:#c8372d;">Правки</b> <?php echo h(date('d.m.Y H:i', strtotime($d['at']))); ?></p>
     <?php endif; ?>
+    <?php if ($d && $d['type'] === 'changes' && !$is_viewer): $fx = mzf_get_saved($id, (int) $ver['v']); ?>
+    <p><a class="btn btn--sm" href="magazine-fix.php?id=<?php echo h(urlencode($id)); ?>&amp;v=<?php echo (int) $ver['v']; ?>">Внести правки (ИИ)</a>
+        <span class="dim"><?php echo !$fx ? 'ИИ разберёт правки в точечные изменения текста — вы отметите, что применить.' : (!empty($fx['applied']) ? 'Применено ' . count($fx['applied']['picked']) . ' изм. ' . h(date('d.m H:i', strtotime($fx['applied']['at']))) . '.' : 'Разобрано ИИ, ещё не применено.'); ?></span></p>
+    <?php endif; ?>
     <?php if ($d): ?>
     <ul>
         <?php foreach ((array) $d['comments'] as $page => $text): ?><li><b>Стр. <?php echo h($page); ?>:</b> <span style="white-space:pre-wrap;"><?php echo h($text); ?></span></li><?php endforeach; ?>
@@ -227,6 +231,65 @@ $labels = mze_rubric_labels();
     <?php if (!empty($draft['_check'])): ?>
     <h3>Проверить у клиента</h3>
     <ul><?php foreach ($draft['_check'] as $c): ?><li><?php echo h($c); ?></li><?php endforeach; ?></ul>
+    <?php endif; ?>
+    <?php $review = mzr_get($id); $rv_entries = mzf_entries((int) $o['pages']); ?>
+    <h3>ИИ-проверка</h3>
+    <?php if (!$review): ?>
+    <p class="dim">Вторая модель сверит тексты с анкетой: факты не из анкеты, имена и даты, обидные шутки, опечатки (~1–2 мин). Замечания — здесь и в редакторе, с кнопкой «Применить исправление».</p>
+    <?php else:
+        // сверка с текущим черновиком: замечание, чьего фрагмента в тексте уже нет, считается исправленным
+        $open = array();
+        $fixed = 0;
+        foreach ($review['issues'] as $it) {
+            $was_found = !empty($it['found']);
+            $it = mzr_locate($draft, $it, $rv_entries);
+            if (!empty($it['dismissed'])) {
+                continue;
+            }
+            if ($it['found'] || !$was_found) { // фрагмент на месте или модель процитировала неточно — замечание открыто
+                $open[] = $it;
+            } else {
+                $fixed++;
+            }
+        }
+        $hidden = count($review['issues']) - count($open) - $fixed;
+    ?>
+    <p><b>Замечаний: <?php echo count($open); ?></b><?php echo $fixed || $hidden ? ' <span class="dim">(' . implode(', ', array_filter(array($fixed ? 'исправлено ' . $fixed : '', $hidden ? '«не ошибка» ' . $hidden : ''))) . ')</span>' : ''; ?>
+        — <?php echo h(date('d.m.Y H:i', strtotime($review['at']))); ?>, <?php echo h($review['by']); ?>, расход <?php echo h((string) $review['cost']); ?>.
+        <?php if ((int) $review['rev'] !== mzd_rev($draft)): ?><span class="dim">Черновик с тех пор правили — часть замечаний может быть уже исправлена.</span><?php endif; ?></p>
+    <?php if ($open): ?>
+    <ul><?php foreach ($open as $it): $at = -1; foreach ($rv_entries as $e) { if ($e['key'] === $it['rubric']) { $at = $e['idx']; break; } } ?>
+        <li><b><?php echo h(array_key_exists($it['type'], MZR_TYPES) ? MZR_TYPES[$it['type']] : $it['type']); ?></b>
+            <?php echo $it['pages'] !== '' ? 'стр. ' . h($it['pages']) . ', ' : ''; ?><span class="dim"><?php echo h($it['where']); ?></span>:
+            «<?php echo h($it['quote']); ?>» — <?php echo h($it['problem']); ?><?php echo $it['fix'] !== null ? ' <span class="dim">Исправить: «' . h($it['fix']) . '»</span>' : ''; ?>
+            <?php if (!$is_viewer): ?><a href="magazine-edit.php?id=<?php echo h(urlencode($id)); ?>#r<?php echo max(0, $at); ?>">в редакторе →</a><?php endif; ?></li>
+    <?php endforeach; ?></ul>
+    <?php endif; ?>
+    <?php endif; ?>
+    <?php if (!$is_viewer): ?>
+    <p><button type="button" class="btn btn--sm btn--secondary" id="mz-review-run"><?php echo $review ? 'Проверить заново (ИИ)' : 'Проверить черновик (ИИ)'; ?></button>
+        <span id="mz-review-status" aria-live="polite" class="dim"></span></p>
+    <script>
+    (function () {
+        var b = document.getElementById('mz-review-run'), st = document.getElementById('mz-review-status');
+        b.addEventListener('click', function () {
+            b.disabled = true;
+            st.textContent = 'Модель читает анкету и черновик… (до 2 минут)';
+            var fd = new FormData();
+            fd.append('csrf_token', <?php echo json_encode(csrf_token()); ?>);
+            fd.append('id', <?php echo json_encode($id); ?>);
+            fd.append('action', 'run');
+            fetch('magazine-review.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+                .then(function (r) { return r.text(); })
+                .then(function (t) {
+                    var j; try { j = JSON.parse(t); } catch (e) { j = { ok: false, error: 'Сервер ответил не JSON (возможно, таймаут): ' + t.slice(0, 200) }; }
+                    if (!j.ok) { b.disabled = false; st.textContent = 'Ошибка: ' + j.error; return; }
+                    location.hash = 'mz-draft';
+                    location.reload();
+                }, function () { b.disabled = false; st.textContent = 'Нет связи с сервером.'; });
+        });
+    })();
+    </script>
     <?php endif; ?>
     <h3>Тексты по рубрикам</h3>
     <?php foreach (mzd_keys((int) $o['pages']) as $k): if (!isset($draft[$k])) { continue; } ?>

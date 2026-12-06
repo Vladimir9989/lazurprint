@@ -457,3 +457,96 @@ function mzd_run_part($id, $n, $user_name) {
     $missing = array_values(array_diff($keys, $got));
     return array('ok' => true, 'part' => $n, 'parts' => count($parts), 'keys' => $got, 'missing' => $missing, 'cost' => $cost, 'ms' => $ms);
 }
+
+// ---------- Общий запрос к модели для пп. 4 и 6 automation-spec (правки клиента, ИИ-проверка) ----------
+
+// Один HTTP-запрос к routerai. Локальная проверка: если определена mz_test_ai_stub() (только в заглушке
+// bootstrap для php -S, на хостинге её нет) — ответ модели берётся из неё. Возвращает array(текст|null, usage, ошибка).
+function mzd_ai_http($cfg, $body, $title, $timeout) {
+    if (function_exists('mz_test_ai_stub')) {
+        return mz_test_ai_stub($body);
+    }
+    $url = !empty($cfg['magazine_api_url']) ? $cfg['magazine_api_url'] : 'https://routerai.ru/api/v1/chat/completions';
+    $ch = curl_init($url);
+    curl_setopt_array($ch, array(
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => json_encode($body, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE),
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT => $timeout,
+        CURLOPT_HTTPHEADER => array(
+            'Authorization: Bearer ' . $cfg['magazine_api_key'],
+            'Content-Type: application/json',
+            'HTTP-Referer: https://lazurprint.ru',
+            'X-Title: ' . $title,
+        ),
+    ));
+    $resp = curl_exec($ch);
+    $http = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $cerr = curl_error($ch);
+    curl_close($ch);
+    $j = $resp === false ? null : json_decode($resp, true);
+    if ($http !== 200 || !isset($j['choices'][0]['message']['content'])) {
+        error_log('magazine-ai (' . $title . '): ' . ($resp === false ? $cerr : 'HTTP ' . $http . ' ' . substr((string) $resp, 0, 300)));
+        return array(null, array(), 'Модель не ответила (' . ($resp === false ? 'нет связи или таймаут' : 'HTTP ' . $http) . '). Попробуйте ещё раз.');
+    }
+    $u = isset($j['usage']) ? $j['usage'] : array();
+    $u['finish'] = isset($j['choices'][0]['finish_reason']) ? $j['choices'][0]['finish_reason'] : '';
+    return array((string) $j['choices'][0]['message']['content'], $u, '');
+}
+
+// Запрос с ответом строгим JSON-объектом. $validate($parsed) возвращает '' или текст ошибки схемы.
+// Ответ не разобрался или не прошёл схему — один повтор (с указанием ошибки). Инструкция ($system) кэшируется.
+// $opts: max_tokens, timeout, title, temperature. Возвращает array('ok', 'data' | 'error', 'cost', 'tin', 'tout', 'ms', 'model', 'tries').
+function mzd_ai_json($system, $user, $validate, $opts = array()) {
+    $cfg = mzd_ai_config();
+    if (!function_exists('mz_test_ai_stub') && (empty($cfg['magazine_api_key']) || !function_exists('curl_init'))) {
+        return array('ok' => false, 'error' => 'Нет ключа magazine_api_key в ai-config.php или curl на сервере.');
+    }
+    $model = !empty($cfg['magazine_draft_model']) ? $cfg['magazine_draft_model'] : 'anthropic/claude-sonnet-5.5';
+    $messages = array(
+        array('role' => 'system', 'content' => array(array('type' => 'text', 'text' => $system, 'cache_control' => array('type' => 'ephemeral')))),
+        array('role' => 'user', 'content' => $user),
+    );
+    $res = array('ok' => false, 'error' => '', 'cost' => 0.0, 'tin' => 0, 'tout' => 0, 'ms' => 0, 'model' => $model, 'tries' => 0);
+    $t0 = microtime(true);
+    for ($try = 0; $try < 2; $try++) {
+        $res['tries'] = $try + 1;
+        list($text, $u, $err) = mzd_ai_http($cfg, array(
+            'model' => $model,
+            'max_tokens' => isset($opts['max_tokens']) ? (int) $opts['max_tokens'] : 6000,
+            'temperature' => isset($opts['temperature']) ? $opts['temperature'] : 0.2,
+            'messages' => $messages,
+            'usage' => array('include' => true),
+        ), isset($opts['title']) ? $opts['title'] : 'Lazur magazine', isset($opts['timeout']) ? (int) $opts['timeout'] : 170);
+        $res['cost'] = round($res['cost'] + (isset($u['cost']) ? (float) $u['cost'] : 0), 4);
+        $res['tin'] += isset($u['prompt_tokens']) ? (int) $u['prompt_tokens'] : 0;
+        $res['tout'] += isset($u['completion_tokens']) ? (int) $u['completion_tokens'] : 0;
+        if ($text === null) {
+            $res['error'] = $err;
+            break; // сеть/таймаут не повторяем: второй запрос не уложится во время веб-запроса
+        }
+        $parsed = mzd_parse($text);
+        $why = $parsed === null
+            ? 'ответ не JSON-объект' . (isset($u['finish']) && $u['finish'] === 'length' ? ' (обрезан по длине)' : '')
+            : (string) call_user_func($validate, $parsed);
+        if ($why === '') {
+            $res['ok'] = true;
+            $res['data'] = $parsed;
+            break;
+        }
+        $res['error'] = 'Ответ модели не прошёл проверку: ' . $why . '.';
+        $messages[] = array('role' => 'assistant', 'content' => mb_substr($text, 0, 20000, 'UTF-8'));
+        $messages[] = array('role' => 'user', 'content' => 'Ответ не прошёл проверку: ' . $why . '. Пришли заново только один JSON-объект строго по схеме из инструкции, без текста вокруг и без ```.');
+    }
+    $res['ms'] = (int) round((microtime(true) - $t0) * 1000);
+    return $res;
+}
+
+// Расход ИИ по заявке: magazine/ai-usage.jsonl (id, режим, токены, цена, время; без текстов)
+function mzd_ai_log($id, $mode, $res) {
+    $line = json_encode(array('at' => date('c'), 'id' => $id, 'mode' => $mode, 'ok' => !empty($res['ok']), 'model' => isset($res['model']) ? $res['model'] : '',
+        'tin' => isset($res['tin']) ? $res['tin'] : 0, 'tout' => isset($res['tout']) ? $res['tout'] : 0, 'cost' => isset($res['cost']) ? $res['cost'] : 0,
+        'ms' => isset($res['ms']) ? $res['ms'] : 0, 'tries' => isset($res['tries']) ? $res['tries'] : 0), JSON_UNESCAPED_UNICODE);
+    @file_put_contents(mzn_base_dir() . '/ai-usage.jsonl', $line . "\n", FILE_APPEND | LOCK_EX);
+}
