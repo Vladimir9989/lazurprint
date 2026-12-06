@@ -110,7 +110,7 @@ flash_messages();
 <div class="panel" id="mz-proof">
     <h2>Макет по ссылке</h2>
     <?php if (!$proof): ?>
-    <p class="dim">Макета ещё нет. Выкладывает Кодер: <code>node tools/magazine-proof.js папка-zip/draft.json --order <?php echo h($id); ?></code> —
+    <p class="dim">Макета ещё нет. Выкладывает исполнитель одной командой: <code>node tools/magazine-proof.js --order <?php echo h($id); ?></code> —
         страницы картинками с водяным знаком; статус станет «Макет у клиента», ссылка появится здесь.</p>
     <?php else: $proof_link = mzn_proof_link($id, $proof); $rounds = 0; ?>
     <p style="display:flex; gap:8px; flex-wrap:wrap;">

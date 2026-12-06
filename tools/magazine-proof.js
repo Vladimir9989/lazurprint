@@ -2,10 +2,13 @@
 /**
  * «Макет по ссылке» для заявки «Именной журнал» (docs/magazine-spec.md, раздел 5, п. 5).
  *
- *   node tools/magazine-proof.js <папка-zip>/draft.json --order <id заявки> [--pages 16|24|32]
+ *   node tools/magazine-proof.js --order <id заявки> [--refresh] [--pages 16|24|32]   — ГЛАВНЫЙ ВАРИАНТ: черновик и фото сам забирает с хостинга
+ *   node tools/magazine-proof.js <draft.json> --order <id заявки> [--pages 16|24|32]   — свой draft.json (например, из ZIP)
  *   node tools/magazine-proof.js <draft.json> --order <id> --dir <локальная папка заявок>   — без хостинга (проверка)
  *
  * Что делает:
+ *  0. без пути к draft.json — скачивает заявку в docs/magazine/orders/<id>/ (tools/magazine-remote.js; локально правленый
+ *     draft.json не затирает, --refresh — заменить серверным);
  *  1. читает с хостинга meta.json заявки (имя заказчика, объём) и proof.json (прошлые версии макета);
  *  2. рисует полосы/развороты в JPEG без вылетов, уменьшенные, с водяным знаком «МАКЕТ · заказ … · имя»
  *     (tools/magazine-build.js, buildProof);
@@ -22,8 +25,8 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const build = require('./magazine-build.js');
+const remote = require('./magazine-remote.js');
 
-const REMOTE_BASE = '/home/c112136/lazurprint.ru/magazine';
 const SITE = 'https://lazurprint.ru';
 
 function arg(k) {
@@ -31,60 +34,24 @@ function arg(k) {
   return i >= 0 ? process.argv[i + 1] : null;
 }
 
-/** Файловые операции: локальная папка или SFTP — одинаковый интерфейс */
-function localStore(base) {
-  return {
-    base,
-    read: async (p) => (fs.existsSync(path.join(base, p)) ? fs.readFileSync(path.join(base, p), 'utf8') : null),
-    write: async (p, text) => fs.writeFileSync(path.join(base, p), text),
-    mkdir: async (p) => fs.mkdirSync(path.join(base, p), { recursive: true }),
-    put: async (local, p) => fs.copyFileSync(local, path.join(base, p)),
-    close: () => {},
-  };
-}
-
-function sftpStore() {
-  require('dotenv').config({ quiet: true, path: path.join(__dirname, '..', '.env') });
-  const { Client } = require('ssh2');
-  return new Promise((resolve, reject) => {
-    const c = new Client();
-    c.on('ready', () => c.sftp((err, sftp) => {
-      if (err) { reject(err); return; }
-      const full = (p) => REMOTE_BASE + '/' + p;
-      const pr = (fn) => new Promise((res, rej) => fn((e, v) => (e ? rej(e) : res(v))));
-      resolve({
-        base: REMOTE_BASE,
-        read: (p) => pr((cb) => sftp.readFile(full(p), 'utf8', cb)).catch((e) => (e.code === 2 ? null : Promise.reject(e))),
-        write: (p, text) => pr((cb) => sftp.writeFile(full(p), text, cb)),
-        mkdir: async (p) => {
-          let cur = REMOTE_BASE;
-          for (const part of p.split('/')) {
-            cur += '/' + part;
-            await pr((cb) => sftp.mkdir(cur, cb)).catch(() => null); // уже есть — не ошибка
-          }
-        },
-        put: (local, p) => pr((cb) => sftp.fastPut(local, full(p), cb)),
-        close: () => c.end(),
-      });
-    })).on('error', reject).connect({
-      host: process.env.DEPLOY_SFTP_HOST,
-      port: Number(process.env.DEPLOY_SFTP_PORT || 22),
-      username: process.env.DEPLOY_SFTP_USER,
-      password: process.env.DEPLOY_SFTP_PASSWORD,
-      readyTimeout: 15000,
-    });
-  });
-}
-
 async function main() {
-  const dataFile = process.argv.slice(2).find((a, i, all) => a.endsWith('.json') && !['--order', '--pages', '--dir'].includes(all[i - 1]));
+  const flagsWithValue = ['--order', '--pages', '--dir'];
+  const dataArg = process.argv.slice(2).find((a, i, all) => a.endsWith('.json') && !flagsWithValue.includes(all[i - 1]));
   const id = arg('--order');
-  if (!dataFile || !id || !/^\d{8}-\d{6}-[a-f0-9]{6}$/.test(id)) {
-    console.error('Использование: node tools/magazine-proof.js <draft.json> --order <id заявки> [--pages 16|24|32] [--dir <локальная папка заявок>]');
+  if (!id || !remote.ID_RE.test(id)) {
+    console.error('Использование: node tools/magazine-proof.js --order <id заявки> [--refresh] [--pages 16|24|32]\n'
+      + '               node tools/magazine-proof.js <draft.json> --order <id заявки> [--pages 16|24|32] [--dir <локальная папка заявок>]');
     process.exit(1);
   }
-  const store = arg('--dir') ? localStore(path.resolve(arg('--dir'))) : await sftpStore();
+  const store = await remote.openStore(arg('--dir'));
   try {
+    let dataFile = dataArg;
+    if (!dataFile) {
+      const dir = remote.orderDir(id);
+      remote.printFetch(await remote.fetchOrder(store, id, dir, { force: process.argv.includes('--refresh') }));
+      dataFile = path.join(dir, 'draft.json');
+      if (!fs.existsSync(dataFile)) throw new Error('нет черновика: соберите его в админке или `node tools/magazine-order.js draft ' + id + '`');
+    }
     const metaText = await store.read(id + '/meta.json');
     if (!metaText) throw new Error(`заявка ${id} не найдена в ${store.base}`);
     const meta = JSON.parse(metaText);

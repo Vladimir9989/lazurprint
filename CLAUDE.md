@@ -20,6 +20,7 @@
 | **Озон** — начинать с [`docs/ozon/ozon.md`](docs/ozon/ozon.md) | |
 | «Книга о вашей жизни» | [`docs/life-book-spec.md`](docs/life-book-spec.md) |
 | «Именной журнал» о человеке (новая услуга) | [`docs/magazine-spec.md`](docs/magazine-spec.md), вопросы — [`docs/magazine/questions.md`](docs/magazine/questions.md) |
+| **Пришла заявка на журнал** — порядок работы для любого ИИ и человека | [`docs/magazine/order-runbook.md`](docs/magazine/order-runbook.md); ТЗ упрощения (пп. 1–7) — [`docs/magazine/automation-spec.md`](docs/magazine/automation-spec.md) |
 | Тендеры (ищем заказы) / закупки (мы покупатель) | [`tender.md`](tender.md) / [`tender-buy.md`](tender-buy.md) |
 | «Предложи, над чем поработать» | [`WORKLOG.md`](WORKLOG.md) |
 | Журнал дня, отчёт Татьяне | [`DAILY-LOG.md`](DAILY-LOG.md), архив — `docs/logs/` |
@@ -41,6 +42,7 @@ node tools/js-form-test.js             # сценарии формы заявк�
 node tools/magazine-check.js           # данные анкеты именного журнала (после правки magazine-data.json)
 node tools/magazine-build.js --pdf out.pdf   # тестовый именной журнал в печатный PDF (--preview / --landing — см. шапку)
 node tools/magazine-proof.js <zip>/draft.json --order <id>   # «Макет по ссылке»: картинки с водяным знаком на хостинг + ссылка клиенту
+node tools/magazine-order.js list|status|fetch|check|proof|print|push-draft <id>   # заявка журнала одной командой (docs/magazine/order-runbook.md)
 npm run new-page -- article|news "Заголовок" --prefix xyz [--desc "..."]
 ```
 

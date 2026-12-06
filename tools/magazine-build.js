@@ -130,9 +130,10 @@ async function buildPdf(d, out, cmyk) {
  * Проверка вёрстки: текст, который вылез из своей рамки (вниз или колонками вбок).
  * Печатает номера полос; сборку не останавливает.
  */
-async function checkOverflow(d) {
+async function checkOverflow(d, quiet) {
   const pages = renderPages(d);
   const body = pages.map((p) => `<div class="mz-chk" data-n="${p.n}">${p.html}</div>`).join('');
+  let result = [];
   await withPage(pageDoc(body), async (page) => {
     const bad = await page.evaluate(() => {
       const sel = '.mzj-in, .mzj-card, .mzj-pageR, .mzj-pageL, .mzj-hb-left, .mzj-notes, .mzj-text, .mzj-letter, .mzj-fields, .mzj-dp-in, .mzj-toc, .mzj-steps, .mzj-fr-list, .mzj-cw-clues, .mzj-sr .mzj-text';
@@ -147,9 +148,12 @@ async function checkOverflow(d) {
       });
       return out;
     });
+    result = bad;
+    if (quiet) return;
     if (bad.length) console.warn('[предупр.] текст не помещается:\n  ' + bad.join('\n  '));
     else console.log('Вёрстка: переполнений нет');
   });
+  return result;
 }
 
 /**
@@ -358,6 +362,6 @@ async function buildProof(d, outDir, mark) {
   return out;
 }
 
-module.exports = { renderPages, buildProof, clientPhotos, emptyWarn };
+module.exports = { renderPages, buildProof, buildPdf, buildPreview, checkOverflow, clientPhotos, emptyWarn };
 
 if (require.main === module) main().catch((e) => { console.error(e.stack || e); process.exit(1); });
