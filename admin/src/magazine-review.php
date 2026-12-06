@@ -49,18 +49,6 @@ const MZR_PROMPT = <<<'TXT'
 {"issues":[{"rubric":"dossier","path":"fields.2.v","quote":"…","type":"fact","problem":"…","fix":"…"}]}
 TXT;
 
-// Уточнения заказчика (п. 5 ТЗ: questions.json с ответами) — если файл есть
-function mzr_clarifications($id) {
-    $q = mzn_read_json(mzn_base_dir() . '/' . $id . '/questions.json');
-    $out = '';
-    foreach ($q ? $q : array() as $it) {
-        if (is_array($it) && isset($it['text'], $it['answer']) && trim((string) $it['answer']) !== '') {
-            $out .= '— ' . mzf_client_text($it['text']) . "\n  " . mzf_client_text($it['answer']) . "\n";
-        }
-    }
-    return $out;
-}
-
 function mzr_schema($p) {
     if (!isset($p['issues']) || !is_array($p['issues'])) {
         return 'нужен массив issues';
@@ -143,8 +131,7 @@ function mzr_run($id, $by) {
             $blocks .= mzf_rubric_block($draft, $k, $entries);
         }
     }
-    $cl = mzr_clarifications($id);
-    $user = mzd_context($id) . ($cl !== '' ? "<clarifications>\n" . $cl . "</clarifications>\n" : '')
+    $user = mzd_context($id)
         . "<draft>\n" . $blocks . "</draft>\n\nПроверь тексты <draft> по анкете. Ответ — один JSON {\"issues\":[…]}.";
 
     @set_time_limit(200);

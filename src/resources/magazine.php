@@ -4,6 +4,7 @@
 // По шагам, как life-book.php: action=start (анкета, заказ, контакты, пропуск формы) → action=photo (по одному фото
 // с ролью) → action=finish (answers.doc + письмо; ключ more_key и письмо заказчику со ссылкой для догрузки фото).
 // Догрузка фото после отправки — more_info / more_photo / more_done со страницы imennoy-zhurnal-foto.html (magazine-foto.js).
+// Там же вопросы редактора (questions.json, их пишет админка): more_info отдаёт открытые клиенту вопросы, more_answers принимает ответы.
 // Ответ — всегда JSON: {"ok":true,...} или {"ok":false,"error":"…"}.
 // Заявки лежат вне веб-корня: magazine_dir из mail-config.php, а если ключа нет — папка magazine рядом с life_book_dir
 // (на хостинге /home/c112136/lazurprint.ru/magazine). Структура папки заявки:
@@ -219,6 +220,19 @@ function mz_mailer($config)
 // Журналы ведёт Владимир (решение 2026-12-05, ТЗ раздел 12)
 define('MZ_OWNER_EMAIL', 'agapovladimir89@gmail.com');
 
+// Вопросы редактора, открытые клиенту (shown): [{id, text, answer}]. Файл questions.json пишет админка (admin/src/magazines.php)
+function mz_questions_for_client($dir)
+{
+    $list = is_file($dir . '/questions.json') ? json_decode(file_get_contents($dir . '/questions.json'), true) : null;
+    $out = array();
+    foreach (is_array($list) ? $list : array() as $q) {
+        if (is_array($q) && !empty($q['shown']) && isset($q['id'], $q['text'])) {
+            $out[] = array('id' => (string)$q['id'], 'text' => (string)$q['text'], 'answer' => isset($q['answer']) ? (string)$q['answer'] : '');
+        }
+    }
+    return $out;
+}
+
 // Ссылка для догрузки фото: ключ после #, чтобы он не попадал в логи сервера и Referer
 function mz_more_link($id, $key)
 {
@@ -380,7 +394,7 @@ if ($action === 'proof_info' || $action === 'proof_img' || $action === 'proof_an
 // ---------------------------------------------------------------- догрузка фото по ссылке (more_info / more_photo / more_done)
 // Ключ more_key выдаётся в finish (и в админке для старых заявок). Ссылка работает, пока заявка отправлена
 // и не закрыта (статус в админке не «Напечатан», «Выдан», «Отказ»). Всего фото в заявке — до photosMax + 20.
-if ($action === 'more_info' || $action === 'more_photo' || $action === 'more_done') {
+if ($action === 'more_info' || $action === 'more_photo' || $action === 'more_done' || $action === 'more_answers') {
     $id = mz_field('id');
     $key = mz_field('key');
     if (!mz_valid_id($id) || !preg_match('/^[a-f0-9]{32}$/', $key)) {
@@ -417,7 +431,65 @@ if ($action === 'more_info' || $action === 'more_photo' || $action === 'more_don
             'counts' => $counts,
             'later' => is_array($anketa) && isset($anketa['photoLater']) ? $anketa['photoLater'] : array(),
             'left' => max(0, $maxTotal - (int)$meta['photos_received']),
+            'questions' => mz_questions_for_client($dir),
         ));
+    }
+
+    // more_answers: ответы клиента на вопросы редактора (answers = JSON {id вопроса: текст}); только на открытые вопросы
+    if ($action === 'more_answers') {
+        $in = json_decode(mz_field('answers'), true);
+        if (!is_array($in) || count($in) > 60) {
+            mz_fail('Не удалось прочитать ответы. Обновите страницу и повторите.');
+        }
+        $changed = array();
+        $qf = $dir . '/questions.json';
+        $fh = is_file($qf) ? @fopen($qf, 'c+') : false;
+        if (!$fh || !flock($fh, LOCK_EX)) {
+            mz_fail('Вопросов пока нет. Обновите страницу.');
+        }
+        $list = json_decode(stream_get_contents($fh), true);
+        $list = is_array($list) ? $list : array();
+        foreach ($list as $k => $q) {
+            if (!is_array($q) || empty($q['shown']) || !isset($q['id'], $in[$q['id']]) || !is_string($in[$q['id']])) {
+                continue;
+            }
+            $a = mz_cut(str_replace("\r", '', trim($in[$q['id']])), 1500);
+            if ($a === '' || $a === (isset($q['answer']) ? $q['answer'] : '')) {
+                continue;
+            }
+            $list[$k]['answer'] = $a;
+            $list[$k]['answered_at'] = date('c');
+            $changed[] = $list[$k];
+        }
+        if ($changed) {
+            ftruncate($fh, 0);
+            rewind($fh);
+            fwrite($fh, mz_json($list));
+        }
+        flock($fh, LOCK_UN);
+        fclose($fh);
+        if (!$changed) {
+            mz_out(array('ok' => true, 'saved' => 0, 'questions' => mz_questions_for_client($dir)));
+        }
+        $h = function ($s) {
+            return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
+        };
+        $adminLink = 'https://lazurprint.ru/admin/public/magazine.php?id=' . urlencode($id) . '#mz-questions';
+        $body = '';
+        foreach ($changed as $q) {
+            $body .= '<p><b>' . $h($q['text']) . '</b><br>' . nl2br($h($q['answer'])) . '</p>';
+        }
+        $mail = mz_mailer($config);
+        $mail->addAddress(MZ_OWNER_EMAIL);
+        $mail->Subject = 'Именной журнал: ответы на вопросы — ' . $meta['heroName'] . ' (' . count($changed) . ')';
+        $mail->Body = 'Заказчик ' . $h($meta['contacts']['name']) . ' ответил(а) на вопросы редактора по журналу «' . $h($meta['heroName']) . '».' . $body
+            . '<p>Заявка в админке: <a href="' . $h($adminLink) . '">' . $h($adminLink) . '</a><br>'
+            . 'Если черновик текстов уже собран, ответы в нём не учтены: «Собрать заново» или «Внести правки (ИИ)».</p>';
+        $mail->AltBody = '';
+        if (!$mail->send()) {
+            error_log('magazine.php: письмо об ответах не отправлено: ' . $mail->ErrorInfo); // ответы уже сохранены, видны в карточке
+        }
+        mz_out(array('ok' => true, 'saved' => count($changed), 'questions' => mz_questions_for_client($dir)));
     }
 
     if ($action === 'more_photo') {

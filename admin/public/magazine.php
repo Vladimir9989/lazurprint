@@ -25,6 +25,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         redirect('magazine.php?id=' . urlencode($id) . '#mz-more');
     }
+    if (isset($_POST['save_questions'])) {
+        // вопросы редактора клиенту (п. 5): сохранить / сохранить и показать клиенту / добавить вопросы из «Проверить у клиента»
+        $mode = (string) $_POST['save_questions'];
+        $q_text = isset($_POST['q_text']) && is_array($_POST['q_text']) ? $_POST['q_text'] : array();
+        $q_del = isset($_POST['q_del']) && is_array($_POST['q_del']) ? $_POST['q_del'] : array();
+        $q_new = isset($_POST['q_new']) && is_array($_POST['q_new']) ? $_POST['q_new'] : array();
+        if ($mode === 'import') {
+            $have = array();
+            foreach (mzn_questions($id) as $it) {
+                $have[] = $it['text'];
+            }
+            $d = mzd_get($id);
+            foreach ($d && !empty($d['_check']) ? $d['_check'] : array() as $c) {
+                if (is_string($c) && !in_array(trim($c), $have, true) && !in_array(trim($c), $q_new, true)) {
+                    $q_new[] = $c;
+                }
+            }
+        }
+        if (mzn_questions_save($id, $q_text, $q_del, $q_new, $mode === 'show')) {
+            flash('success', $mode === 'show' ? 'Сохранено. Вопросы видны клиенту на его странице.' : 'Вопросы сохранены.');
+        } else {
+            flash('error', 'Не удалось сохранить вопросы.');
+        }
+        redirect('magazine.php?id=' . urlencode($id) . '#mz-questions');
+    }
     if (isset($_POST['delete_now'])) {
         // отзыв согласия: удалить все материалы заявки сразу (запись в magazine/cleanup.log)
         if (trim((string) (isset($_POST['confirm_id']) ? $_POST['confirm_id'] : '')) !== $id) {
@@ -350,6 +375,55 @@ $labels = mze_rubric_labels();
         });
     })();
     </script>
+    <?php endif; ?>
+</div>
+
+<?php
+$qs = mzn_questions($id);
+$qs_answered = 0;
+foreach ($qs as $it) { if (trim($it['answer']) !== '') { $qs_answered++; } }
+$qs_unshown = 0;
+foreach ($qs as $it) { if (!$it['shown']) { $qs_unshown++; } }
+$qs_link = mzn_more_link($row);
+?>
+<div class="panel" id="mz-questions">
+    <h2>Вопросы клиенту<?php echo $qs ? ' (' . count($qs) . ', ответов: ' . $qs_answered . ')' : ''; ?></h2>
+    <p class="dim">Вопросы редактора видны клиенту наверху его личной страницы (той же, где догрузка фото), ответы приходят вам письмом и сюда.
+        Ответы учитывают «Собрать черновик (ИИ)», «Внести правки (ИИ)» и «Проверить черновик (ИИ)» как дополнительные факты.
+        <?php echo $row['status'] !== 'sent' ? 'Страница клиента работает, когда заявка отправлена целиком.' : ''; ?></p>
+    <form method="post" action="magazine.php?id=<?php echo h(urlencode($id)); ?>#mz-questions"><?php echo csrf_field(); ?><input type="hidden" name="id" value="<?php echo h($id); ?>">
+    <?php foreach ($qs as $it): ?>
+        <div style="margin-bottom:12px; padding:10px; border:1px solid #dfe6f5; border-radius:8px;">
+            <?php if ($is_viewer): ?>
+            <p style="margin:0 0 6px;"><b><?php echo h($it['text']); ?></b></p>
+            <?php else: ?>
+            <textarea name="q_text[<?php echo h($it['id']); ?>]" rows="2" maxlength="600" style="width:100%;" aria-label="Текст вопроса"><?php echo h($it['text']); ?></textarea>
+            <?php endif; ?>
+            <p style="margin:6px 0 0;" class="dim"><?php echo $it['shown'] ? 'Клиент видит' : '<b>Клиенту пока не показан</b>'; ?>
+                <?php if (!$is_viewer): ?> · <label><input type="checkbox" name="q_del[<?php echo h($it['id']); ?>]" value="1"> удалить<?php echo trim($it['answer']) !== '' ? ' (вместе с ответом)' : ''; ?></label><?php endif; ?></p>
+            <?php if (trim($it['answer']) !== ''): ?>
+            <p style="margin:8px 0 0; white-space:pre-wrap; background:#f1f7ee; padding:8px 10px; border-radius:8px;"><b>Ответ<?php echo $it['answered_at'] !== '' ? ' ' . h(date('d.m.Y H:i', strtotime($it['answered_at']))) : ''; ?>:</b> <?php echo h($it['answer']); ?></p>
+            <?php endif; ?>
+        </div>
+    <?php endforeach; ?>
+    <?php if (!$qs): ?><p class="dim">Вопросов пока нет.</p><?php endif; ?>
+    <?php if (!$is_viewer): ?>
+    <p><label for="mz-q-new">+ свой вопрос</label><br>
+        <textarea name="q_new[]" id="mz-q-new" rows="2" maxlength="600" style="width:100%;" placeholder="Например: Как отчество Николая?"></textarea></p>
+    <p>
+        <button type="submit" name="save_questions" value="save" class="btn btn--sm btn--secondary">Сохранить</button>
+        <button type="submit" name="save_questions" value="show" class="btn btn--sm"><?php echo $qs_unshown ? 'Показать клиенту (' . $qs_unshown . ')' : 'Сохранить и показать клиенту'; ?></button>
+        <?php if (!empty($draft['_check'])): ?><button type="submit" name="save_questions" value="import" class="btn btn--sm btn--secondary">Добавить из «Проверить у клиента» (<?php echo count($draft['_check']); ?>)</button><?php endif; ?>
+    </p>
+    <?php endif; ?>
+    </form>
+    <?php if ($qs_link !== '' && $qs): ?>
+    <h3>Сообщение клиенту</h3>
+    <textarea readonly rows="4" style="width:100%;" onfocus="this.select()">Я подготовил несколько вопросов по журналу. Ответьте, пожалуйста, по этой ссылке: <?php echo h($qs_link); ?>
+
+На странице вопросы вверху; ответить можно коротко, своими словами.</textarea>
+    <?php elseif ($qs): ?>
+    <p class="dim">Личной ссылки у заявки ещё нет — создайте её в блоке «Догрузка фото заказчиком» выше.</p>
     <?php endif; ?>
 </div>
 

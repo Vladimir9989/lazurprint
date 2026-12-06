@@ -1,13 +1,14 @@
 // Догрузка фото к отправленной заявке «Именной журнал» (imennoy-zhurnal-foto.html#<id>.<ключ>).
 // Ссылку заказчик получает на экране «Готово» анкеты и письмом; в админке она есть в карточке заявки.
-// Сервер — magazine.php: more_info (герой, сколько фото по ролям) → more_photo (по одному) → more_done (письмо Владимиру).
+// Сервер — magazine.php: more_info (герой, сколько фото по ролям, вопросы редактора) → more_photo (по одному) → more_done (письмо Владимиру);
+// ответы на вопросы редактора — more_answers (письмо Владимиру).
 // Фото уменьшаются в браузере, как в анкете (magazine-anketa.js, processPhoto), и живут только в памяти страницы.
 (function () {
     var app = document.getElementById('mzf-app');
     if (!app) return;
 
     var DATA = null;
-    var INFO = null; // { heroName, counts: {роль: n}, later: [роли], left }
+    var INFO = null; // { heroName, counts: {роль: n}, later: [роли], left, questions: [{id, text, answer}] }
     var ITEMS = []; // выбранные, ещё не отправленные: { id, role, blob, url, small, srcMax, caption, sent }
     var m = /^#?(\d{8}-\d{6}-[a-f0-9]{6})\.([a-f0-9]{32})$/.exec(location.hash || '');
     var ID = m ? m[1] : '';
@@ -41,7 +42,7 @@
 
     function fatal(text) {
         render([
-            el('h1', { class: 'mza-h1', text: 'Догрузить фото для журнала' }),
+            el('h1', { class: 'mza-h1', text: 'Ваш журнал' }),
             el('p', { class: 'mza-error', text: text }),
             el('p', { class: 'mza-note' }, ['Позвоните нам: ', el('a', { href: 'tel:+78007079540', text: '8 800 707-95-40' }), ' — поможем.'])
         ]);
@@ -204,6 +205,69 @@
         sendBtn.textContent = n ? 'Отправить фото (' + n + ')' : 'Отправить фото';
     }
 
+    // ---------- вопросы редактора ----------
+    var answerFields = {}; // id вопроса → textarea
+    var qStatus = null;
+
+    function questionsBlock() {
+        answerFields = {};
+        var list = INFO.questions || [];
+        if (!list.length) return null;
+        var open = list.filter(function (q) { return !q.answer; }).length;
+        qStatus = el('p', { class: 'mza-note', 'aria-live': 'polite' });
+        var cards = list.map(function (q, i) {
+            var ta = el('textarea', { class: 'mza-textarea', rows: '3', maxlength: '1500', id: 'mzf-q-' + i, placeholder: 'Ваш ответ' });
+            ta.value = q.answer || '';
+            answerFields[q.id] = ta;
+            return el('section', { class: 'mza-role' + (q.answer ? ' is-done' : '') }, [
+                el('label', { class: 'mza-role__title', for: 'mzf-q-' + i, text: q.text }),
+                ta,
+                q.answer ? el('p', { class: 'mza-hint', text: 'Вы уже ответили — можно поправить и отправить снова.' }) : null
+            ]);
+        });
+        var send = btn('Отправить ответы', 'mza-btn--primary', function () { sendAnswers(send); });
+        return el('div', { class: 'mza-questions' }, [
+            el('h2', { class: 'mza-h2', text: 'Вопросы редактора (' + list.length + ')' }),
+            el('p', { class: 'mza-lead', text: open ? 'Редактор уточняет детали, чтобы в журнале всё было верно. Ответьте коротко, своими словами. Если не знаете — оставьте поле пустым.' : 'Спасибо, на все вопросы ответы есть. Если что-то хотите поправить — измените и отправьте снова.' }),
+            el('div', { class: 'mza-roles' }, cards),
+            qStatus,
+            el('div', { class: 'mza-actions' }, [send])
+        ]);
+    }
+
+    function sendAnswers(button) {
+        var out = {};
+        var n = 0;
+        Object.keys(answerFields).forEach(function (id) {
+            var v = answerFields[id].value.trim();
+            if (v) { out[id] = v; n++; }
+        });
+        if (!n) {
+            qStatus.textContent = 'Напишите ответ хотя бы на один вопрос.';
+            qStatus.className = 'mza-error';
+            return;
+        }
+        button.disabled = true;
+        qStatus.className = 'mza-note';
+        qStatus.textContent = 'Отправляем…';
+        postRetry(function () {
+            var fd = new FormData();
+            fd.append('action', 'more_answers');
+            fd.append('answers', JSON.stringify(out));
+            return fd;
+        }).then(function (r) {
+            button.disabled = false;
+            if (!r.ok) {
+                qStatus.className = 'mza-error';
+                qStatus.textContent = (r.error || 'Не удалось отправить.') + ' Ответы остались в полях — нажмите «Отправить ответы» ещё раз.';
+                return;
+            }
+            INFO.questions = r.questions || INFO.questions;
+            qStatus.className = 'mza-note';
+            qStatus.textContent = r.saved ? 'Спасибо! Ответы отправлены редактору (' + r.saved + ').' : 'Новых ответов нет — всё уже у редактора.';
+        });
+    }
+
     function screenMain() {
         panels = DATA.photoRoles.map(rolePanel);
         sendBtn = btn('Отправить фото', 'mza-btn--primary', send);
@@ -212,7 +276,9 @@
         var total = Object.keys(INFO.counts).reduce(function (s, k) { return s + INFO.counts[k]; }, 0);
         render([
             el('p', { class: 'mza-kick', text: 'Именной журнал' }),
-            el('h1', { class: 'mza-h1', text: 'Догрузить фото: ' + INFO.heroName }),
+            el('h1', { class: 'mza-h1', text: 'Ваш журнал: ' + INFO.heroName }),
+            questionsBlock(),
+            el('h2', { class: 'mza-h2', text: 'Догрузить фото' }),
             el('p', { class: 'mza-lead', text: 'Анкета уже у редактора' + (total ? ', фото в заявке: ' + total : '') + '. Добавьте новые снимки в подходящие рубрики, подпишите их и нажмите «Отправить фото». Заполнять анкету заново не нужно.' }),
             INFO.left ? null : el('p', { class: 'mza-warn', text: 'В заявке уже предельное число фото. Остальное пришлите в мессенджере или позвоните нам.' }),
             el('div', { class: 'mza-roles' }, panels),
@@ -303,6 +369,7 @@
         if (!res[1].ok) { fatal(res[1].error || 'Не удалось открыть заявку.'); return; }
         INFO = res[1];
         INFO.later = INFO.later || [];
+        INFO.questions = INFO.questions || [];
         screenMain();
     }).catch(function () {
         fatal('Не удалось загрузить страницу. Проверьте интернет и обновите её.');

@@ -212,3 +212,99 @@ function mzn_send_zip($id) {
     unlink($tmp);
     exit;
 }
+
+// ---- Вопросы редактора клиенту (п. 5 ТЗ): questions.json = [{id, text, answer, answered_at, shown, created}]
+// Сайт (magazine.php) и админка пишут один файл — оба под flock, чтобы ответ клиента не потерялся при правке вопросов.
+function mzn_questions($id) {
+    $q = mzn_valid_id($id) ? mzn_read_json(mzn_base_dir() . '/' . $id . '/questions.json') : null;
+    $out = array();
+    foreach ($q ? $q : array() as $it) {
+        if (is_array($it) && isset($it['id'], $it['text']) && is_string($it['id']) && is_string($it['text'])) {
+            $out[] = array(
+                'id' => $it['id'],
+                'text' => $it['text'],
+                'answer' => isset($it['answer']) && is_string($it['answer']) ? $it['answer'] : '',
+                'answered_at' => isset($it['answered_at']) && is_string($it['answered_at']) ? $it['answered_at'] : '',
+                'shown' => !empty($it['shown']),
+                'created' => isset($it['created']) && is_string($it['created']) ? $it['created'] : '',
+            );
+        }
+    }
+    return $out;
+}
+
+// Чтение–изменение–запись под блокировкой: $fn(array $list) → array|false (false — не писать)
+function mzn_questions_update($id, $fn) {
+    if (!mzn_valid_id($id) || !is_dir(mzn_base_dir() . '/' . $id)) {
+        return false;
+    }
+    $fh = fopen(mzn_base_dir() . '/' . $id . '/questions.json', 'c+');
+    if (!$fh || !flock($fh, LOCK_EX)) {
+        return false;
+    }
+    $cur = json_decode(stream_get_contents($fh), true);
+    $cur = is_array($cur) ? $cur : array();
+    $new = $fn($cur);
+    $ok = true;
+    if (is_array($new)) {
+        $json = json_encode(array_values($new), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE);
+        $ok = $json !== false;
+        if ($ok) {
+            ftruncate($fh, 0);
+            rewind($fh);
+            $ok = fwrite($fh, $json) !== false;
+        }
+    }
+    flock($fh, LOCK_UN);
+    fclose($fh);
+    return $ok;
+}
+
+// Сохранить список из формы карточки. $text: id → текст (существующие), $del: id → любое (удалить), $new: новые тексты.
+// Ответы клиента не трогаются (берутся из файла под блокировкой). $show — открыть клиенту все непустые вопросы.
+function mzn_questions_save($id, $text, $del, $new, $show) {
+    return mzn_questions_update($id, function ($cur) use ($text, $del, $new, $show) {
+        $out = array();
+        foreach ($cur as $it) {
+            if (!is_array($it) || !isset($it['id'])) {
+                continue;
+            }
+            $qid = $it['id'];
+            if (isset($del[$qid])) {
+                continue;
+            }
+            if (isset($text[$qid]) && is_string($text[$qid])) {
+                $t = trim(mb_substr($text[$qid], 0, 600, 'UTF-8'));
+                if ($t === '') {
+                    continue;
+                }
+                $it['text'] = $t;
+            }
+            $out[] = $it;
+        }
+        foreach ($new as $t) {
+            $t = trim(mb_substr((string) $t, 0, 600, 'UTF-8'));
+            if ($t !== '') {
+                $out[] = array('id' => 'q' . bin2hex(random_bytes(4)), 'text' => $t, 'answer' => '', 'answered_at' => '', 'shown' => false, 'created' => date('c'));
+            }
+        }
+        if ($show) {
+            foreach ($out as $k => $it) {
+                $out[$k]['shown'] = true;
+            }
+        }
+        return $out;
+    });
+}
+
+// Ответы клиента как дополнительные факты для моделей (блок <clarifications>); '' — ответов нет
+function mzn_clarifications($id) {
+    $out = '';
+    foreach (mzn_questions($id) as $it) {
+        if (trim($it['answer']) !== '') {
+            $out .= '— ' . str_replace(array('<', '>'), array('‹', '›'), trim($it['text'])) . "\n  "
+                . str_replace(array("\n", '<', '>'), array("\n  ", '‹', '›'), trim($it['answer'])) . "\n";
+        }
+    }
+    return $out;
+}
