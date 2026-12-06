@@ -259,6 +259,83 @@ function mzd_get($id) {
     return mzn_read_json(mzd_draft_path($id));
 }
 
+// Номер правки черновика (_draft.rev): растёт при каждой записи — из админки, ИИ или push-draft. По нему редактор
+// и magazine-order.js push-draft узнают, что черновик изменили в другом месте (automation-spec п. 3, «Синхронизация»).
+function mzd_rev($draft) {
+    return is_array($draft) && isset($draft['_draft']['rev']) ? (int) $draft['_draft']['rev'] : 0;
+}
+
+// Копия текущего draft.json в draft-history/draft-<YYYYMMDD-HHMMSS>.json, хранятся последние 20.
+// Возвращает имя копии, '' — копировать нечего, false — не удалось.
+function mzd_backup($id) {
+    $file = mzd_draft_path($id);
+    if (!is_file($file)) {
+        return '';
+    }
+    $hist = dirname($file) . '/draft-history';
+    if (!is_dir($hist) && !@mkdir($hist, 0755)) {
+        return false;
+    }
+    $name = 'draft-' . date('Ymd-His') . '.json';
+    for ($i = 2; is_file($hist . '/' . $name); $i++) {
+        $name = 'draft-' . date('Ymd-His') . '-' . $i . '.json';
+    }
+    if (!@copy($file, $hist . '/' . $name)) {
+        return false;
+    }
+    $all = glob($hist . '/draft-*.json');
+    // старые — по времени файла: в именах разные часовые пояса (push-draft пишет UTC)
+    usort($all, function ($a, $b) {
+        return filemtime($a) - filemtime($b) ?: strcmp($a, $b);
+    });
+    foreach (array_slice($all, 0, max(0, count($all) - 20)) as $old) {
+        @unlink($old);
+    }
+    return $name;
+}
+
+// Запись черновика: под блокировкой, с копией прежнего в draft-history/ и _draft.rev + 1.
+// $expect_rev — rev, с которым черновик загружали (null — не проверять). $edit — array('at', 'by') для _draft.edited.
+// $backup = false — без копии (части 2…N сборки ИИ: прежнее состояние — недособранный черновик).
+// Возвращает array('ok' => true, 'rev' => N) или array('ok' => false, 'error' => текст, 'conflict' => bool).
+function mzd_save($id, $draft, $expect_rev = null, $edit = null, $backup = true) {
+    $dir = mzn_base_dir() . '/' . $id;
+    if (!mzn_valid_id($id) || !is_dir($dir)) {
+        return array('ok' => false, 'error' => 'Заявка не найдена.', 'conflict' => false);
+    }
+    $lock = fopen($dir . '/.draft.lock', 'c');
+    if (!$lock || !flock($lock, LOCK_EX)) {
+        return array('ok' => false, 'error' => 'Черновик занят, попробуйте ещё раз.', 'conflict' => false);
+    }
+    $res = null;
+    $cur = mzd_get($id);
+    $rev = mzd_rev($cur);
+    if ($expect_rev !== null && (int) $expect_rev !== $rev) {
+        $res = array('ok' => false, 'conflict' => true, 'error' => 'Черновик изменили в другом месте (админка, ИИ или исполнитель) — обновите страницу. Ваши правки не сохранены.');
+    } elseif ($backup && $cur !== null && mzd_backup($id) === false) {
+        $res = array('ok' => false, 'error' => 'Не удалось сохранить копию прежнего черновика — запись отменена.', 'conflict' => false);
+    } else {
+        if (!isset($draft['_draft']) || !is_array($draft['_draft'])) {
+            $draft['_draft'] = array();
+        }
+        $draft['_draft']['rev'] = $rev + 1;
+        if ($edit) {
+            $draft['_draft']['edited'] = $edit;
+        }
+        $json = json_encode($draft, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE);
+        $tmp = mzd_draft_path($id) . '.tmp';
+        if ($json === false || file_put_contents($tmp, $json) === false || !rename($tmp, mzd_draft_path($id))) {
+            @unlink($tmp);
+            $res = array('ok' => false, 'error' => 'Не удалось записать черновик на сервере.', 'conflict' => false);
+        } else {
+            $res = array('ok' => true, 'rev' => $rev + 1);
+        }
+    }
+    flock($lock, LOCK_UN);
+    fclose($lock);
+    return $res;
+}
+
 // Часть $n черновика: запрос к модели и слияние в draft.json. Возвращает массив для JSON-ответа.
 function mzd_run_part($id, $n, $user_name) {
     $row = mzn_get($id);
@@ -338,13 +415,12 @@ function mzd_run_part($id, $n, $user_name) {
         return array('ok' => false, 'error' => 'Ответ модели не разобрался' . ($finish === 'length' ? ' (слишком длинный)' : '') . '. Попробуйте эту часть ещё раз.');
     }
 
-    // Слияние: часть 0 начинает черновик заново
+    // Слияние: часть 0 начинает черновик заново (прежний, с ручными правками, mzd_save кладёт в draft-history/)
     $draft = $n === 0 ? null : mzd_get($id);
     if (!$draft) {
         $draft = array('_draft' => array('created' => date('c'), 'by' => $user_name, 'model' => $model, 'parts' => count($parts), 'done' => array(), 'cost' => 0, 'tin' => 0, 'tout' => 0), '_check' => array());
         $draft = $draft + mzd_base($id);
-    }
-    $got = array();
+    }    $got = array();
     foreach ($keys as $k) {
         if (isset($parsed['sections'][$k]) && is_array($parsed['sections'][$k])) {
             $sec = $parsed['sections'][$k];
@@ -374,9 +450,9 @@ function mzd_run_part($id, $n, $user_name) {
     $draft['_draft']['tin'] += isset($u['prompt_tokens']) ? (int) $u['prompt_tokens'] : 0;
     $draft['_draft']['tout'] += isset($u['completion_tokens']) ? (int) $u['completion_tokens'] : 0;
     $draft['_draft']['updated'] = date('c');
-    $json = json_encode($draft, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE);
-    if ($json === false || file_put_contents(mzd_draft_path($id), $json) === false) {
-        return array('ok' => false, 'error' => 'Не удалось сохранить черновик на сервере.');
+    $saved = mzd_save($id, $draft, null, null, $n === 0);
+    if (!$saved['ok']) {
+        return array('ok' => false, 'error' => $saved['error']);
     }
     $missing = array_values(array_diff($keys, $got));
     return array('ok' => true, 'part' => $n, 'parts' => count($parts), 'keys' => $got, 'missing' => $missing, 'cost' => $cost, 'ms' => $ms);

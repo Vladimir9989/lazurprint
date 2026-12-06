@@ -177,7 +177,8 @@ async function cmdStatus() {
     if (draft) {
       const dr = draft._draft || {};
       const emp = Object.keys(draft).filter((k) => draft[k] && typeof draft[k] === 'object' && draft[k].empty === true);
-      console.log(`Черновик: от ${dateRu(dr.updated || dr.created)}, пустых рубрик ${emp.length}${emp.length ? ' (' + emp.join(', ') + ')' : ''}, вопросов в _check ${(draft._check || []).length}`);
+      console.log(`Черновик: от ${dateRu(dr.updated || dr.created)}, пустых рубрик ${emp.length}${emp.length ? ' (' + emp.join(', ') + ')' : ''}, вопросов в _check ${(draft._check || []).length}`
+        + `, правка № ${dr.rev || 0}${dr.edited ? ` (вручную ${dateRu(dr.edited.at)}, ${dr.edited.by})` : ''}`);
     } else console.log('Черновик: нет');
     if (proof && proof.versions.length) {
       proof.versions.forEach((v) => console.log(`Макет v${v.v} (${dateRu(v.created)}): ${!v.decision ? 'клиент не ответил' : v.decision.type === 'approve' ? 'СОГЛАСОВАН' : 'правки клиента'}`));
@@ -271,25 +272,31 @@ async function cmdPushDraft() {
   need(id, 'Укажите номер заявки.');
   const dir = remote.orderDir(id);
   const file = path.join(dir, 'draft.json');
-  const text = fs.readFileSync(file, 'utf8');
-  try { JSON.parse(text); } catch (e) { console.error('draft.json — невалидный JSON: ' + e.message); process.exit(1); }
+  let local;
+  try { local = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { console.error('draft.json — невалидный JSON: ' + e.message); process.exit(1); }
   const store = await remote.openStore();
   try {
     const server = await store.read(id + '/draft.json');
     const shaFile = path.join(dir, '.fetched-draft.sha');
     const fetched = fs.existsSync(shaFile) ? fs.readFileSync(shaFile, 'utf8').trim() : null;
-    if (server !== null && remote.sha(server) !== fetched && !has('--force')) {
-      console.error('СТОП: серверный draft.json изменили после вашей загрузки (например, в админке). Скачайте заново: fetch <id> --refresh (ваш локальный сохранится в draft-history/), внесите правки и повторите. Или --force.');
+    // _draft.rev растёт при каждой записи (админка, ИИ, push-draft): другой rev — черновик правили после вашей загрузки
+    const rev = (d) => Number(d && d._draft && d._draft.rev) || 0;
+    const serverRev = server !== null ? rev(JSON.parse(server)) : 0;
+    if (server !== null && (remote.sha(server) !== fetched || serverRev !== rev(local)) && !has('--force')) {
+      console.error(`СТОП: серверный draft.json изменили после вашей загрузки (правка № ${serverRev} на хостинге, у вас № ${rev(local)} — например, правили в админке). Скачайте заново: fetch <id> --refresh (ваш локальный сохранится в draft-history/), внесите правки и повторите. Или --force.`);
       process.exit(2);
     }
     if (server !== null) {
       remote.backupDraft(dir, server); // копия серверного локально
       await store.mkdir(id + '/draft-history');
-      await store.write(`${id}/draft-history/draft-${remote.stamp()}.json`, server); // и на хостинге — для «Версий» в админке
+      await store.write(`${id}/draft-history/draft-${remote.stamp()}.json`, server); // и на хостинге — для «Версий» в редакторе
     }
+    local._draft = Object.assign({}, local._draft, { rev: serverRev + 1, edited: { at: new Date().toISOString(), by: 'исполнитель (push-draft)' } });
+    const text = JSON.stringify(local, null, 2);
     await store.write(id + '/draft.json', text);
+    fs.writeFileSync(file, text);
     fs.writeFileSync(shaFile, remote.sha(text));
-    console.log('Черновик залит на хостинг. Копия прежнего серверного — в draft-history/ (локально и на хостинге).');
+    console.log(`Черновик залит на хостинг (правка № ${serverRev + 1}). Копия прежнего серверного — в draft-history/ (локально и на хостинге).`);
     next(`при необходимости proof ${id}`);
   } finally { store.close(); }
 }

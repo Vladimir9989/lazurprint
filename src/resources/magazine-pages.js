@@ -11,6 +11,8 @@
  *   o.part — пожелания на 3 полосы (номер на 32): 1 — разворот, 2 — полоса-продолжение;
  *   o.ad — какая по счёту реклама (d.reklama, d.reklama2, d.reklama3)
  *   MagazinePages.fitTitle(title) → { lines, px, pxRetro }
+ *   MagazinePages.renderMap(d, pageMaps[N], { guides, quiet, warn }) → [{ n, spread, html, rubric, key, idx }] — весь номер
+ *   MagazinePages.findOverflow(элемент) → [{ el, cls, w, h, cw, ch }] — текст вылез из рамки (печать и редактор в админке)
  *
  * Данные d: см. tools/magazine/sample-hero.json. Тексты экранируются, HTML из данных не вставляется.
  */
@@ -934,6 +936,77 @@
         stories: stories, friends: friends, album: album, crossword: crossword
     };
     Object.keys(api).forEach(function (k) { api[k] = withHero(api[k]); });
+
+    // Рубрика карты номера (pageMaps в magazine-data.json) → функция шаблона. Имя функции = ключ данных рубрики
+    // (у рекламы по счёту: reklama, reklama2, reklama3) — как mzd_key() в админке.
+    var RENDER = {
+        cover: 'cover', ad: 'reklama', contents: 'contents', editor: 'editor', dossier: 'dossier',
+        talk: 'blizkie', then_now: 'togda', numbers: 'cifry', hobby: 'hobby', family: 'family',
+        wishes: 'wishes', diploma: 'diploma', back: 'back',
+        work: 'work', style: 'style', kitchen: 'kitchen', quiz: 'quiz', horoscope: 'horoscope',
+        stories: 'stories', friends: 'friends', photos2: 'album', crossword: 'crossword'
+    };
+    var SPREAD_ONLY = { talk: 1, then_now: 1, family: 1, stories: 1, photos2: 1 }; // эти рубрики всегда разворотом
+
+    // Полосы номера по карте: [{ n, spread, html, rubric, key, idx }] (idx — номер записи карты).
+    // Один код для печати (tools/magazine-build.js) и редактора текстов в админке. o: { guides, quiet, warn(text) }.
+    function renderMap(d, map, o) {
+        o = o || {};
+        var warn = o.warn || function () {};
+        var out = [];
+        var ad = 0;
+        map.forEach(function (m, idx) {
+            var name = RENDER[m.rubric];
+            var fn = name ? api[name] : null;
+            var where = 'полоса ' + m.pages.join('–') + ' «' + m.rubric + '»';
+            if (!fn) { warn(where + ' — шаблона пока нет, пропущена'); return; }
+            if (m.pages.length === 3 && m.rubric === 'wishes') {
+                // пожелания на 3 полосы: разворот + полоса-продолжение
+                out.push({ n: m.pages[0], spread: true, rubric: m.rubric, key: name, idx: idx,
+                    html: fn(d, { map: map, guides: !!o.guides, page: m.pages[0], spread: true, part: 1 }) });
+                out.push({ n: m.pages[2], spread: false, rubric: m.rubric, key: name, idx: idx,
+                    html: fn(d, { map: map, guides: !!o.guides, page: m.pages[2], part: 2 }) });
+                return;
+            }
+            if (m.pages.length > 2) { warn(where + ' — вариант на ' + m.pages.length + ' полосы пока не сделан, пропущена'); return; }
+            var spread = m.pages.length === 2;
+            if (spread !== !!SPREAD_ONLY[m.rubric] && m.rubric !== 'hobby' && m.rubric !== 'wishes') {
+                warn(where + ' — шаблон рассчитан на ' + (SPREAD_ONLY[m.rubric] ? 'разворот' : 'одну полосу'));
+            }
+            var key = name;
+            if (m.rubric === 'ad') {
+                ad += 1;
+                key = ad > 1 ? 'reklama' + ad : 'reklama';
+                if (ad > 1 && !d[key]) { warn(where + ' — нет данных ' + key + ', пропущена'); return; }
+            }
+            if (m.rubric === 'crossword' && !o.quiet) {
+                var cw = layoutCrossword((d.crossword || {}).words);
+                if (cw.skipped.length) warn(where + ' — не встали в сетку: ' + cw.skipped.map(function (w) { return w.a; }).join(', '));
+            }
+            out.push({ n: m.pages[0], spread: spread, rubric: m.rubric, key: key, idx: idx,
+                html: fn(d, { page: m.pages[0], map: map, spread: spread, ad: ad, guides: !!o.guides }) });
+        });
+        return out;
+    }
+
+    // Переполнение вёрстки: текст, который вылез из своей рамки (вниз или колонками вбок). root — элемент DOM
+    // с отрисованными полосами. Один код для печати (Playwright в magazine-build.js) и браузера (редактор в админке).
+    var OVERFLOW_SEL = '.mzj-in, .mzj-card, .mzj-pageR, .mzj-pageL, .mzj-hb-left, .mzj-notes, .mzj-text, .mzj-letter, .mzj-fields, '
+        + '.mzj-dp-in, .mzj-toc, .mzj-steps, .mzj-fr-list, .mzj-cw-clues';
+    function findOverflow(root) {
+        var out = [];
+        Array.prototype.forEach.call(root.querySelectorAll(OVERFLOW_SEL), function (e) {
+            // небольшой запас: повёрнутые карточки и фото «Тогда и сейчас» выступают на несколько px намеренно
+            if (e.scrollHeight > e.clientHeight + 4 || e.scrollWidth > e.clientWidth + 12) {
+                out.push({ el: e, cls: String(e.className).split(' ').pop(), w: e.scrollWidth, h: e.scrollHeight, cw: e.clientWidth, ch: e.clientHeight });
+            }
+        });
+        return out;
+    }
+
+    api.renderMap = renderMap;
+    api.findOverflow = findOverflow;
+    api.RENDER = RENDER;
     api.esc = esc;
     api.fitTitle = fitTitle;
     api.MAP16 = MAP16;

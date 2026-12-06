@@ -37,16 +37,6 @@ function pageDoc(body, extraCss = '') {
 </head><body>${body}</body></html>`;
 }
 
-/** Рубрика карты → функция шаблона. Разворот — если в карте у рубрики 2 полосы. */
-const RENDER = {
-  cover: MP.cover, ad: MP.reklama, contents: MP.contents, editor: MP.editor, dossier: MP.dossier,
-  talk: MP.blizkie, then_now: MP.togda, numbers: MP.cifry, hobby: MP.hobby, family: MP.family,
-  wishes: MP.wishes, diploma: MP.diploma, back: MP.back,
-  work: MP.work, style: MP.style, kitchen: MP.kitchen, quiz: MP.quiz, horoscope: MP.horoscope,
-  stories: MP.stories, friends: MP.friends, photos2: MP.album, crossword: MP.crossword,
-};
-const SPREAD_ONLY = new Set(['talk', 'then_now', 'family', 'stories', 'photos2']); // эти рубрики всегда разворотом
-
 function pageMap(d) {
   const data = JSON.parse(fs.readFileSync(path.join(SRC, 'resources', 'magazine-data.json'), 'utf8'));
   const map = data.pageMaps[String(d.pages || 16)];
@@ -54,38 +44,12 @@ function pageMap(d) {
   return map;
 }
 
-/** Полосы номера по карте: [{ n, html, spread }]. Неготовые рубрики пропускаются с предупреждением. */
+/**
+ * Полосы номера по карте: [{ n, html, spread, rubric, key }]. Неготовые рубрики пропускаются с предупреждением.
+ * Логика — MagazinePages.renderMap (та же в редакторе текстов в админке).
+ */
 function renderPages(d, opts = {}) {
-  const map = pageMap(d);
-  const out = [];
-  let ad = 0;
-  for (const m of map) {
-    const fn = RENDER[m.rubric];
-    const where = `полоса ${m.pages.join('–')} «${m.rubric}»`;
-    if (!fn) { console.warn(`[предупр.] ${where} — шаблона пока нет, пропущена`); continue; }
-    if (m.pages.length === 3 && m.rubric === 'wishes') {
-      // пожелания на 3 полосы: разворот + полоса-продолжение
-      const o = { map, guides: !!opts.guides };
-      out.push({ n: m.pages[0], spread: true, html: fn(d, Object.assign({ page: m.pages[0], spread: true, part: 1 }, o)) });
-      out.push({ n: m.pages[2], spread: false, html: fn(d, Object.assign({ page: m.pages[2], part: 2 }, o)) });
-      continue;
-    }
-    if (m.pages.length > 2) { console.warn(`[предупр.] ${where} — вариант на ${m.pages.length} полосы пока не сделан, пропущена`); continue; }
-    const spread = m.pages.length === 2;
-    if (spread !== SPREAD_ONLY.has(m.rubric) && !['hobby', 'wishes'].includes(m.rubric)) {
-      console.warn(`[предупр.] ${where} — шаблон рассчитан на ${SPREAD_ONLY.has(m.rubric) ? 'разворот' : 'одну полосу'}`);
-    }
-    if (m.rubric === 'ad') {
-      ad += 1;
-      if (ad > 1 && !d['reklama' + ad]) { console.warn(`[предупр.] ${where} — нет данных reklama${ad}, пропущена`); continue; }
-    }
-    if (m.rubric === 'crossword' && !opts.quiet) {
-      const cw = MP.layoutCrossword((d.crossword || {}).words);
-      if (cw.skipped.length) console.warn(`[предупр.] ${where} — не встали в сетку: ${cw.skipped.map((w) => w.a).join(', ')}`);
-    }
-    out.push({ n: m.pages[0], spread, html: fn(d, { page: m.pages[0], map, spread, ad, guides: !!opts.guides }) });
-  }
-  return out;
+  return MP.renderMap(d, pageMap(d), { guides: !!opts.guides, quiet: !!opts.quiet, warn: (t) => console.warn(`[предупр.] ${t}`) });
 }
 
 /** Печать: полосы по одной. Развороты режутся на две полосы с общим вылетом у корешка. */
@@ -135,15 +99,13 @@ async function checkOverflow(d, quiet) {
   const body = pages.map((p) => `<div class="mz-chk" data-n="${p.n}">${p.html}</div>`).join('');
   let result = [];
   await withPage(pageDoc(body), async (page) => {
+    // MagazinePages.findOverflow — та же проверка, что в редакторе текстов в админке
+    await page.addScriptTag({ path: path.join(SRC, 'resources', 'magazine-pages.js') });
     const bad = await page.evaluate(() => {
-      const sel = '.mzj-in, .mzj-card, .mzj-pageR, .mzj-pageL, .mzj-hb-left, .mzj-notes, .mzj-text, .mzj-letter, .mzj-fields, .mzj-dp-in, .mzj-toc, .mzj-steps, .mzj-fr-list, .mzj-cw-clues, .mzj-sr .mzj-text';
       const out = [];
       document.querySelectorAll('.mz-chk').forEach((box) => {
-        box.querySelectorAll(sel).forEach((e) => {
-          // небольшой запас: повёрнутые карточки и фото «Тогда и сейчас» выступают на несколько px намеренно
-          if (e.scrollHeight > e.clientHeight + 4 || e.scrollWidth > e.clientWidth + 12) {
-            out.push(`полоса ${box.dataset.n}: ${e.className.split(' ').pop()} — ${e.scrollWidth}×${e.scrollHeight} в рамке ${e.clientWidth}×${e.clientHeight}`);
-          }
+        window.MagazinePages.findOverflow(box).forEach((o) => {
+          out.push(`полоса ${box.dataset.n}: ${o.cls} — ${o.w}×${o.h} в рамке ${o.cw}×${o.ch}`);
         });
       });
       return out;

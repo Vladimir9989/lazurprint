@@ -208,11 +208,7 @@ if ($draft) {
         $draft_next++;
     }
 }
-$labels = array('cover' => 'Обложка', 'reklama' => 'Реклама', 'reklama2' => 'Реклама 2', 'reklama3' => 'Реклама 3', 'contents' => 'Содержание',
-    'editor' => 'Письмо редактора', 'dossier' => 'Досье', 'blizkie' => 'Говорят близкие', 'togda' => 'Тогда и сейчас', 'cifry' => 'В цифрах',
-    'hobby' => 'Хобби', 'family' => 'Семья', 'wishes' => 'Пожелания', 'diploma' => 'Диплом', 'back' => 'Последняя страница',
-    'work' => 'Профессионал года', 'style' => 'Стиль', 'kitchen' => 'Кухня', 'quiz' => 'Тест', 'horoscope' => 'Гороскоп',
-    'stories' => 'Истории', 'friends' => 'Друзья', 'album' => 'Фотоальбом', 'crossword' => 'Кроссворд');
+$labels = mze_rubric_labels();
 ?>
 <div class="panel" id="mz-draft">
     <h2>Черновик текстов (ИИ)</h2>
@@ -222,8 +218,12 @@ $labels = array('cover' => 'Обложка', 'reklama' => 'Реклама', 'rek
     <p><b><?php echo $draft_done >= count($draft_parts) ? 'Готов' : 'Собран частично: ' . $draft_done . ' из ' . count($draft_parts); ?></b>
         — <?php echo h(date('d.m.Y H:i', strtotime(isset($draft['_draft']['updated']) ? $draft['_draft']['updated'] : $draft['_draft']['created']))); ?>,
         <?php echo h($draft['_draft']['by']); ?>. Расход по routerai: <?php echo h((string) $draft['_draft']['cost']); ?>.</p>
-    <p><a class="btn btn--sm" href="<?php echo h($file_url); ?>&amp;f=draft">Скачать черновик (draft.json)</a>
-        <span class="dim">Он же лежит в ZIP «Всё для вёрстки». Сборка: <code>node tools/magazine-build.js папка-zip/draft.json --pdf zhurnal.pdf</code></span></p>
+    <?php if (!empty($draft['_draft']['edited'])): ?>
+    <p><b>Правлен вручную</b> <?php echo h(date('d.m.Y H:i', strtotime($draft['_draft']['edited']['at']))); ?>, <?php echo h($draft['_draft']['edited']['by']); ?>.</p>
+    <?php endif; ?>
+    <p><?php if (!$is_viewer): ?><a class="btn btn--sm" href="magazine-edit.php?id=<?php echo h(urlencode($id)); ?>">Редактировать тексты</a><?php endif; ?>
+        <a class="btn btn--sm btn--secondary" href="<?php echo h($file_url); ?>&amp;f=draft">Скачать черновик (draft.json)</a>
+        <span class="dim">Редактор показывает полосу как в печати. Макет с правками: <code>node tools/magazine-order.js proof <?php echo h($id); ?></code></span></p>
     <?php if (!empty($draft['_check'])): ?>
     <h3>Проверить у клиента</h3>
     <ul><?php foreach ($draft['_check'] as $c): ?><li><?php echo h($c); ?></li><?php endforeach; ?></ul>
@@ -279,7 +279,7 @@ $labels = array('cover' => 'Обложка', 'reklama' => 'Реклама', 'rek
             b.addEventListener('click', function () {
                 if (busy) return;
                 var n = parseInt(b.getAttribute('data-mzd-start'), 10);
-                if (n === 0 && <?php echo $draft ? 'true' : 'false'; ?> && !confirm('Собрать черновик заново? Текущий черновик будет заменён.')) return;
+                if (n === 0 && <?php echo $draft ? 'true' : 'false'; ?> && !confirm('Собрать черновик заново? Текущий черновик будет заменён: ручные правки пропадут (копия сохранится в истории версий редактора).')) return;
                 busy = true;
                 Array.prototype.forEach.call(box.querySelectorAll('[data-mzd-start]'), function (x) { x.disabled = true; });
                 run(n);
