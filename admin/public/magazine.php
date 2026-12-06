@@ -25,6 +25,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         redirect('magazine.php?id=' . urlencode($id) . '#mz-more');
     }
+    if (isset($_POST['delete_now'])) {
+        // отзыв согласия: удалить все материалы заявки сразу (запись в magazine/cleanup.log)
+        if (trim((string) (isset($_POST['confirm_id']) ? $_POST['confirm_id'] : '')) !== $id) {
+            flash('error', 'Номер заявки введён неверно — ничего не удалено.');
+            redirect('magazine.php?id=' . urlencode($id) . '#mz-delete');
+        }
+        if (mzc_delete($id, 'удалено вручную (отзыв согласия или по решению)', trim($user['first_name'] . ' ' . $user['last_name']))) {
+            flash('success', 'Материалы заявки удалены. Не забудьте локальную папку: node tools/magazine-order.js clean-local ' . $id . ' --yes');
+            redirect('magazines.php');
+        }
+        flash('error', 'Не удалось удалить материалы.');
+        redirect('magazine.php?id=' . urlencode($id) . '#mz-delete');
+    }
     $name = trim($user['first_name'] . ' ' . $user['last_name']);
     if (mzn_set_admin($id, isset($_POST['status']) ? (string) $_POST['status'] : '', trim((string) (isset($_POST['note']) ? $_POST['note'] : '')), $name)) {
         flash('success', 'Сохранено.');
@@ -97,6 +110,28 @@ flash_messages();
         <?php if ($row['admin']['updated'] !== ''): ?><div class="dim">Изменено: <?php echo h(date('d.m.Y H:i', strtotime($row['admin']['updated']))); ?>, <?php echo h($row['admin']['by']); ?></div><?php endif; ?>
     </form>
 </div>
+
+<?php if (!$is_viewer): $del_ts = mzc_due_ts($row); ?>
+<div class="panel" id="mz-delete">
+    <h2>Удаление материалов</h2>
+    <?php if ($del_ts): $soon = $del_ts - time() < 7 * 86400; ?>
+    <p<?php echo $soon ? ' style="color:#c8372d;"' : ' class="dim"'; ?>>Материалы будут удалены автоматически <b><?php echo h(date('d.m.Y', $del_ts)); ?></b><?php echo $soon ? ' — осталось меньше недели; если нужно сохранить, смените статус' : ''; ?>.</p>
+    <?php else: ?>
+    <p class="dim">По согласию материалы хранятся, пока готовим и печатаем журнал, и ещё 90 дней после выдачи или отказа (статус «Выдан» / «Отказ»), затем удаляются сами.</p>
+    <?php endif; ?>
+    <details>
+        <summary>Удалить материалы сейчас (отзыв согласия — не позднее 10 рабочих дней)</summary>
+        <form method="post" style="margin-top:8px;" onsubmit="return confirm('Удалить анкету, ответы, фото, черновик и макет без возможности восстановления?');">
+            <?php echo csrf_field(); ?>
+            <input type="hidden" name="id" value="<?php echo h($id); ?>">
+            <input type="hidden" name="delete_now" value="1">
+            <p class="dim">Удаляется вся папка заявки. Чтобы подтвердить, введите номер заявки: <code><?php echo h($id); ?></code></p>
+            <input type="text" name="confirm_id" autocomplete="off" style="width:280px;">
+            <button type="submit" class="btn btn--sm btn--secondary">Удалить навсегда</button>
+        </form>
+    </details>
+</div>
+<?php endif; ?>
 
 <div class="panel">
     <h2>Файлы</h2>

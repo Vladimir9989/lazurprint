@@ -17,6 +17,7 @@ require_once __DIR__ . '/samples.php';
 require_once __DIR__ . '/life_books.php';
 require_once __DIR__ . '/magazines.php';
 require_once __DIR__ . '/magazine-draft.php';
+require_once __DIR__ . '/magazine-cleanup.php';
 require_once __DIR__ . '/prepress.php';
 require_once __DIR__ . '/../templates/layout.php';
 
